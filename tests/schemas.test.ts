@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { crewSchema } from "@/features/crews/schemas/crew.schemas";
+import { scheduleSchema } from "@/features/schedules/schemas/schedule.schemas";
+import { buildScheduleMutationFields } from "@/features/schedules/utils/schedule-helpers";
+import { vehicleSchema } from "@/features/vehicles/schemas/vehicle.schemas";
+
+describe("domain schemas", () => {
+  it("validates vehicle schema", () => {
+    const ok = vehicleSchema.safeParse({
+      vehicle_type_id: "1",
+      code: "B-01",
+      name: "Mercedes OH 1626",
+      plate_number: "B 1234 XYZ",
+      seat_capacity: 40,
+      year: 2022,
+      is_active: true,
+    });
+    expect(ok.success).toBe(true);
+
+    const bad = vehicleSchema.safeParse({
+      vehicle_type_id: "",
+      code: "",
+      name: "",
+      plate_number: "",
+      seat_capacity: 0,
+      is_active: true,
+    });
+    expect(bad.success).toBe(false);
+  });
+
+  it("requires SIM fields for driver but not kondektur", () => {
+    const driverMissingSim = crewSchema.safeParse({
+      name: "Budi",
+      type: "driver",
+      is_active: true,
+    });
+    expect(driverMissingSim.success).toBe(false);
+
+    const kondekturNoSim = crewSchema.safeParse({
+      name: "Andi",
+      type: "kondektur",
+      is_active: true,
+    });
+    expect(kondekturNoSim.success).toBe(true);
+  });
+
+  it("validates schedule range limit and distinct crew", () => {
+    const over90 = scheduleSchema.safeParse({
+      mode: "range",
+      vehicle_id: "1",
+      start_date: "2026-01-01",
+      end_date: "2026-06-01",
+      status: "maintenance",
+      assign_standby_crew: false,
+    });
+    expect(over90.success).toBe(false);
+
+    const sameCrew = scheduleSchema.safeParse({
+      mode: "single",
+      vehicle_id: "1",
+      schedule_date: "2026-12-01",
+      status: "in_use",
+      assign_standby_crew: false,
+      driver_id: "5",
+      kondektur_id: "5",
+    });
+    expect(sameCrew.success).toBe(false);
+  });
+
+  it("clears crew/route fields when status is maintenance or off", () => {
+    const payload = buildScheduleMutationFields({
+      mode: "single",
+      vehicle_id: "1",
+      schedule_date: "2026-12-01",
+      status: "maintenance",
+      assign_standby_crew: true,
+      departure_time: "08:00",
+      destination: "Bandung",
+      driver_id: "2",
+      kondektur_id: "3",
+      notes: "Servis rem",
+    });
+
+    expect(payload).toEqual({
+      status: "maintenance",
+      departure_time: null,
+      destination: null,
+      driver_id: null,
+      kondektur_id: null,
+      notes: "Servis rem",
+    });
+  });
+});

@@ -1,0 +1,119 @@
+"use client";
+
+import { useSwipeMonth } from "@/features/schedules/hooks/use-swipe-month";
+import { getDaySummary } from "@/features/schedules/utils/schedule-helpers";
+import { cn } from "@/lib/utils";
+import type { Schedule } from "@/types/domain.types";
+import { shiftMonth, type CalendarGridDay } from "@/utils/date";
+
+interface MonthCalendarMobileProps {
+  ym: string;
+  onMonthChange: (nextYm: string) => void;
+  days: CalendarGridDay[];
+  schedulesByDate: Record<string, Schedule[]>;
+  totalActiveVehicles: number;
+  selectedDateYmd: string;
+  onSelectDay: (ymd: string) => void;
+}
+
+const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+
+export function MonthCalendarMobile({
+  ym,
+  onMonthChange,
+  days,
+  schedulesByDate,
+  totalActiveVehicles,
+  selectedDateYmd,
+  onSelectDay,
+}: MonthCalendarMobileProps): React.JSX.Element {
+  const swipeHandlers = useSwipeMonth(
+    () => {
+      onMonthChange(shiftMonth(ym, -1));
+    },
+    () => {
+      onMonthChange(shiftMonth(ym, 1));
+    }
+  );
+
+  return (
+    <div
+      {...swipeHandlers}
+      className="rounded-2xl border border-border bg-card p-3 shadow-2xs md:hidden"
+    >
+      <div className="mb-1.5 grid grid-cols-7 text-center">
+        {WEEKDAYS.map((d) => (
+          <span
+            key={d}
+            className="py-1 text-[10px] font-bold text-muted-foreground uppercase"
+          >
+            {d}
+          </span>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {days.map((day) => {
+          const daySchedules = schedulesByDate[day.ymd] ?? [];
+          const summary = getDaySummary(daySchedules, totalActiveVehicles);
+          const isSelected = selectedDateYmd === day.ymd;
+
+          return (
+            <button
+              key={day.ymd}
+              type="button"
+              onClick={() => {
+                onSelectDay(day.ymd);
+              }}
+              className={cn(
+                "flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold transition-colors",
+                !day.inCurrentMonth && "opacity-35",
+                isSelected
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "hover:bg-muted",
+                !isSelected &&
+                  day.isToday &&
+                  "border border-primary/50 text-primary",
+                !isSelected &&
+                  summary.isFullBooked &&
+                  "ring-1 ring-rose-500/70"
+              )}
+            >
+              <span className="leading-none tabular-nums">{day.dayNumber}</span>
+              <span className="flex h-1.5 items-center gap-0.5">
+                {summary.booked > 0 ? (
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      isSelected ? "bg-blue-200" : "bg-blue-500"
+                    )}
+                  />
+                ) : null}
+                {summary.maintenance > 0 ? (
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      isSelected ? "bg-amber-200" : "bg-amber-500"
+                    )}
+                  />
+                ) : null}
+                {summary.off > 0 ? (
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      isSelected ? "bg-slate-200" : "bg-slate-400"
+                    )}
+                  />
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="mt-2 text-center text-[10px] text-muted-foreground">
+        Geser kalender kiri/kanan untuk pindah bulan · Ketuk tanggal untuk detail
+      </p>
+    </div>
+  );
+}
