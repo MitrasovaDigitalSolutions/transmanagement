@@ -1,6 +1,14 @@
 "use client";
 
-import { Clock, MapPin, Pencil, User, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Clock,
+  MapPin,
+  Pencil,
+  Phone,
+  User,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { ScheduleStatusBadge } from "@/components/domain/schedule-status-badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { isMissingDriverAlert } from "@/features/schedules/utils/schedule-sorting";
 import type { Schedule, Vehicle } from "@/types/domain.types";
 import { formatDateFullId, toDateOnly, toTime } from "@/utils/date";
 
@@ -37,6 +46,12 @@ export function ScheduleDetailSheet({
   const effectiveDate = schedule ? toDateOnly(schedule.schedule_date) : dateYmd;
   const status = schedule?.status ?? "ready";
   const timeText = toTime(schedule?.departure_time);
+  const missingDriver = isMissingDriverAlert(status, schedule);
+
+  const crewRows = [
+    { label: "Driver", crew: schedule?.driver ?? null, isDriver: true },
+    { label: "Kondektur", crew: schedule?.kondektur ?? null, isDriver: false },
+  ];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -52,21 +67,36 @@ export function ScheduleDetailSheet({
                 {effectiveVehicle.code} · {effectiveVehicle.plate_number}
               </span>
             ) : null}
+            {effectiveVehicle ? (
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {effectiveVehicle.vehicle_type?.name ?? "Unit"} ·{" "}
+                {effectiveVehicle.seat_capacity} kursi
+              </span>
+            ) : null}
           </div>
           <SheetTitle className="pt-1 text-base font-extrabold">
             {effectiveVehicle?.name ?? "Detail Jadwal"}
           </SheetTitle>
-          <SheetDescription className="text-xs">
+          <SheetDescription className="text-xs capitalize">
             {formatDateFullId(effectiveDate)}
           </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-2.5 py-2 text-xs">
+          {missingDriver ? (
+            <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 font-semibold text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="size-4 shrink-0" />
+              <span>Driver belum ditugaskan untuk perjalanan ini.</span>
+            </div>
+          ) : null}
+
           <div className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
             <Clock className="size-4 shrink-0 text-primary" />
             <p className="font-bold text-foreground">
-              <span className="mr-2 font-normal text-muted-foreground">Jam:</span>
-              {timeText || "Belum ditentukan"}
+              <span className="mr-2 font-normal text-muted-foreground">
+                Jam:
+              </span>
+              {timeText ? `${timeText} WIB` : "Belum ditentukan"}
             </p>
           </div>
 
@@ -80,25 +110,35 @@ export function ScheduleDetailSheet({
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
-            <User className="size-4 shrink-0 text-blue-500" />
-            <p className="truncate font-bold text-foreground">
-              <span className="mr-2 font-normal text-muted-foreground">
-                Driver:
-              </span>
-              {schedule?.driver?.name ?? "—"}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
-            <Users className="size-4 shrink-0 text-indigo-500" />
-            <p className="truncate font-bold text-foreground">
-              <span className="mr-2 font-normal text-muted-foreground">
-                Kondektur:
-              </span>
-              {schedule?.kondektur?.name ?? "—"}
-            </p>
-          </div>
+          {crewRows.map((row) => (
+            <div
+              key={row.label}
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 p-3"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                {row.isDriver ? (
+                  <User className="size-4 shrink-0 text-blue-500" />
+                ) : (
+                  <Users className="size-4 shrink-0 text-indigo-500" />
+                )}
+                <p className="truncate font-bold text-foreground">
+                  <span className="mr-2 font-normal text-muted-foreground">
+                    {row.label}:
+                  </span>
+                  {row.crew?.name ?? "—"}
+                </p>
+              </div>
+              {row.crew?.phone ? (
+                <a
+                  href={`tel:${row.crew.phone}`}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-muted"
+                >
+                  <Phone className="size-3" />
+                  <span>{row.crew.phone}</span>
+                </a>
+              ) : null}
+            </div>
+          ))}
 
           {schedule?.notes ? (
             <div className="rounded-xl border border-border bg-muted/30 p-3">

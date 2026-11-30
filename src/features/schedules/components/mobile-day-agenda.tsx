@@ -1,11 +1,18 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DayAgendaActiveSection } from "@/features/schedules/components/day-agenda-active-section";
+import { DayAgendaReadySection } from "@/features/schedules/components/day-agenda-ready-section";
 import { MobileAgendaItem } from "@/features/schedules/components/mobile-agenda-item";
+import {
+  buildSortedDayDetailRows,
+  type DayDetailRow,
+} from "@/features/schedules/utils/schedule-sorting";
 import { cn } from "@/lib/utils";
-import type { Schedule, ScheduleStatus, Vehicle } from "@/types/domain.types";
+import type { Schedule, Vehicle } from "@/types/domain.types";
 import { formatDateFullId } from "@/utils/date";
 
 interface MobileDayAgendaProps {
@@ -17,14 +24,21 @@ interface MobileDayAgendaProps {
   onCreateForVehicle: (vehicleId: number | null, ymd: string) => void;
 }
 
-type ChipFilter = "all" | "in_use" | "ready" | "unavailable";
+type ChipFilter = "all" | "in_use" | "unavailable" | "ready";
 
-const CHIPS: { key: ChipFilter; label: string }[] = [
-  { key: "all", label: "Semua" },
-  { key: "in_use", label: "Dibooking" },
-  { key: "ready", label: "Tersedia (Siap)" },
-  { key: "unavailable", label: "Bengkel / Libur" },
-];
+function getFilteredRows(
+  chip: ChipFilter,
+  active: DayDetailRow[],
+  ready: DayDetailRow[]
+): DayDetailRow[] {
+  if (chip === "in_use") return active.filter((r) => r.status === "in_use");
+  if (chip === "unavailable") {
+    return active.filter(
+      (r) => r.status === "maintenance" || r.status === "off"
+    );
+  }
+  return chip === "ready" ? ready : [];
+}
 
 export function MobileDayAgenda({
   selectedDateYmd,
@@ -36,56 +50,66 @@ export function MobileDayAgenda({
 }: MobileDayAgendaProps): React.JSX.Element {
   const [chip, setChip] = useState<ChipFilter>("all");
 
-  const rows = useMemo(() => {
-    const scheduleByVehicle = new Map<number, Schedule>();
-    for (const item of daySchedules) {
-      scheduleByVehicle.set(item.vehicle_id, item);
-    }
+  const { active, ready, counts } = useMemo(
+    () => buildSortedDayDetailRows(vehicles, daySchedules),
+    [vehicles, daySchedules]
+  );
 
-    return vehicles
-      .map((vehicle) => {
-        const schedule = scheduleByVehicle.get(vehicle.id) ?? null;
-        const status: ScheduleStatus = schedule?.status ?? "ready";
-        return { vehicle, schedule, status };
-      })
-      .filter((row) => {
-        if (chip === "in_use") return row.status === "in_use";
-        if (chip === "ready") return row.status === "ready";
-        if (chip === "unavailable") {
-          return row.status === "maintenance" || row.status === "off";
-        }
-        return true;
-      });
-  }, [vehicles, daySchedules, chip]);
+  const chips: { key: ChipFilter; label: string }[] = [
+    { key: "all", label: `Semua (${counts.all})` },
+    { key: "in_use", label: `Bertugas (${counts.inUse})` },
+    { key: "unavailable", label: `Bengkel / Libur (${counts.unavailable})` },
+    { key: "ready", label: `Siap (${counts.ready})` },
+  ];
+
+  const handleRowClick = (row: DayDetailRow): void => {
+    if (row.schedule) onSelectSchedule(row.schedule);
+    else onCreateForVehicle(row.vehicle.id, selectedDateYmd);
+  };
+
+  const singleRows = getFilteredRows(chip, active, ready);
 
   return (
     <div className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-extrabold text-foreground capitalize">
             {formatDateFullId(selectedDateYmd)}
           </h3>
           <p className="text-[11px] text-muted-foreground">
-            {daySchedules.length} jadwal tercatat · {vehicles.length} unit total
+            {counts.inUse} bertugas · {counts.unavailable} perawatan/libur ·{" "}
+            {counts.ready} siap
           </p>
         </div>
-        {canCreate ? (
+
+        <div className="flex items-center gap-1.5">
           <Button
-            type="button"
+            render={<Link href={`/schedules/daily?date=${selectedDateYmd}`} />}
+            variant="outline"
             size="sm"
-            onClick={() => {
-              onCreateForVehicle(null, selectedDateYmd);
-            }}
-            className="h-8 gap-1 rounded-xl px-3 text-xs font-semibold"
+            className="h-8 gap-1 rounded-xl px-2.5 text-xs font-semibold"
           >
-            <Plus className="size-3.5" />
-            <span>Tambah</span>
+            <CalendarDays className="size-3.5" />
+            <span>Harian</span>
           </Button>
-        ) : null}
+          {canCreate ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                onCreateForVehicle(null, selectedDateYmd);
+              }}
+              className="h-8 gap-1 rounded-xl px-3 text-xs font-semibold"
+            >
+              <Plus className="size-3.5" />
+              <span>Tambah</span>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        {CHIPS.map((item) => (
+        {chips.map((item) => (
           <button
             key={item.key}
             type="button"
@@ -104,29 +128,41 @@ export function MobileDayAgenda({
         ))}
       </div>
 
-      {rows.length === 0 ? (
+      {chip === "all" ? (
+        <div className="space-y-3">
+          <DayAgendaActiveSection rows={active} onSelectRow={handleRowClick} />
+          {ready.length > 0 ? (
+            <DayAgendaReadySection
+              rows={ready}
+              selectedDateYmd={selectedDateYmd}
+              onSelectSchedule={onSelectSchedule}
+              onCreateForVehicle={onCreateForVehicle}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {chip !== "all" && singleRows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-xs text-muted-foreground">
           Tidak ada unit pada kategori filter ini.
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {rows.map(({ vehicle, schedule, status }) => (
+      ) : null}
+
+      {chip !== "all" && singleRows.length > 0 ? (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {singleRows.map((row) => (
             <MobileAgendaItem
-              key={vehicle.id}
-              vehicle={vehicle}
-              schedule={schedule}
-              status={status}
+              key={row.vehicle.id}
+              vehicle={row.vehicle}
+              schedule={row.schedule}
+              status={row.status}
               onClick={() => {
-                if (schedule) {
-                  onSelectSchedule(schedule);
-                } else {
-                  onCreateForVehicle(vehicle.id, selectedDateYmd);
-                }
+                handleRowClick(row);
               }}
             />
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { ScheduleCalendarContent } from "@/features/schedules/components/schedule-calendar-content";
 import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
 import { ScheduleFormModal } from "@/features/schedules/components/schedule-form-modal";
 import { ScheduleToolbar } from "@/features/schedules/components/schedule-toolbar";
 import { useScheduleCalendar } from "@/features/schedules/hooks/use-schedule-calendar";
 import type { Crew, Schedule, Vehicle } from "@/types/domain.types";
+import { shiftMonth } from "@/utils/date";
 
 interface ScheduleCalendarClientProps {
   initialYm: string;
@@ -14,6 +16,17 @@ interface ScheduleCalendarClientProps {
   vehicles: Vehicle[];
   drivers: Crew[];
   kondekturs: Crew[];
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable
+  );
 }
 
 export function ScheduleCalendarClient({
@@ -31,10 +44,31 @@ export function ScheduleCalendarClient({
     vehicles,
   });
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (cal.formOpen || cal.detailOpen || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      if (isEditableTarget(e.target)) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        cal.handleMonthChange(shiftMonth(cal.ym, -1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        cal.handleMonthChange(shiftMonth(cal.ym, 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [cal]);
+
   return (
     <div className="space-y-4">
       <ScheduleToolbar
         ym={cal.ym}
+        selectedDateYmd={cal.selectedDateYmd}
         onMonthChange={cal.handleMonthChange}
         viewMode={cal.viewMode}
         onViewModeChange={cal.setViewMode}
@@ -46,6 +80,8 @@ export function ScheduleCalendarClient({
         typeOptions={cal.typeOptions}
         selectedStatus={cal.selectedStatus}
         onStatusChange={cal.setSelectedStatus}
+        hasActiveFilters={cal.hasActiveFilters}
+        onResetFilters={cal.handleResetFilters}
         canCreate={cal.canCreate}
         onQuickCreate={() => {
           cal.handleOpenCreate(cal.numericVehicleId, cal.selectedDateYmd);

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/error-state";
-import { PageHeader } from "@/components/layout/page-header";
 import { ScheduleCalendarClient } from "@/features/schedules/components/schedule-calendar-client";
 import { schedulesRepository } from "@/features/schedules/repositories/schedules.repository";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
@@ -74,11 +73,7 @@ export default async function SchedulesPage({
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Kalender Jadwal Armada"
-        description="Pantau ketersediaan seluruh unit atau per kendaraan lintas bulan dan tahun."
-      />
+    <div className="space-y-4">
       {hasError ? (
         <ErrorState message="Gagal memuat jadwal kalender dari server." />
       ) : (

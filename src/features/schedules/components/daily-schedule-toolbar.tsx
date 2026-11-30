@@ -4,6 +4,7 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
   Search,
   X,
 } from "lucide-react";
@@ -11,6 +12,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { InputOption, type OptionItem } from "@/components/ui/input-option";
+import { DailyDateStrip } from "@/features/schedules/components/daily-date-strip";
+import { ScheduleStatusFilterPills } from "@/features/schedules/components/schedule-status-filter-pills";
 import { formatDateFullId, shiftDateOnly, todayJakarta } from "@/utils/date";
 
 interface DailyScheduleToolbarProps {
@@ -23,15 +26,9 @@ interface DailyScheduleToolbarProps {
   typeFilter: string;
   onTypeChange: (val: string) => void;
   typeOptions: OptionItem[];
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
 }
-
-const STATUS_OPTIONS: OptionItem[] = [
-  { value: "", label: "Semua Status" },
-  { value: "ready", label: "Siap" },
-  { value: "in_use", label: "Bertugas" },
-  { value: "maintenance", label: "Perawatan" },
-  { value: "off", label: "Libur" },
-];
 
 export function DailyScheduleToolbar({
   date,
@@ -43,10 +40,12 @@ export function DailyScheduleToolbar({
   typeFilter,
   onTypeChange,
   typeOptions,
+  hasActiveFilters,
+  onResetFilters,
 }: DailyScheduleToolbarProps): React.JSX.Element {
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3 shadow-2xs sm:p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
@@ -56,11 +55,11 @@ export function DailyScheduleToolbar({
             onClick={() => {
               onDateChange(shiftDateOnly(date, -1));
             }}
-            className="size-9 rounded-xl"
+            className="size-8 rounded-lg"
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <div className="w-48">
+          <div className="w-44 sm:w-48">
             <DatePicker
               size="sm"
               clearable={false}
@@ -76,7 +75,7 @@ export function DailyScheduleToolbar({
             onClick={() => {
               onDateChange(shiftDateOnly(date, 1));
             }}
-            className="size-9 rounded-xl"
+            className="size-8 rounded-lg"
           >
             <ChevronRight className="size-4" />
           </Button>
@@ -87,38 +86,39 @@ export function DailyScheduleToolbar({
             onClick={() => {
               onDateChange(todayJakarta());
             }}
-            className="h-9 rounded-xl px-3 text-xs font-semibold"
+            className="h-8 rounded-lg px-2.5 text-xs font-semibold"
           >
             Hari Ini
           </Button>
+          <span className="hidden pl-1 text-xs font-semibold text-muted-foreground capitalize lg:inline">
+            {formatDateFullId(date)}
+          </span>
         </div>
 
         <Button
-          render={<Link href="/schedules" />}
+          render={<Link href={`/schedules?month=${date.slice(0, 7)}`} />}
           variant="outline"
           size="sm"
-          className="h-9 gap-1.5 rounded-xl text-xs font-semibold"
+          className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
         >
           <CalendarRange className="size-3.5" />
-          <span>Tampilan Kalender</span>
+          <span>Kalender</span>
         </Button>
       </div>
 
-      <p className="text-xs font-bold text-foreground capitalize">
-        {formatDateFullId(date)}
-      </p>
+      <DailyDateStrip date={date} onDateChange={onDateChange} />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={search}
             onChange={(e) => {
               onSearchChange(e.target.value);
             }}
-            placeholder="Cari kode, nama, atau plat..."
-            className="h-9 w-full rounded-xl border border-border bg-muted/40 pr-8 pl-9 text-xs text-foreground outline-none focus:border-primary"
+            placeholder="Cari bus, plat, tujuan, atau awak..."
+            className="h-8 w-full rounded-xl border border-border bg-muted/40 pr-8 pl-8 text-xs text-foreground outline-none focus:border-primary"
           />
           {search ? (
             <button
@@ -127,27 +127,42 @@ export function DailyScheduleToolbar({
               onClick={() => {
                 onSearchChange("");
               }}
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="size-3.5" />
             </button>
           ) : null}
         </div>
-        <InputOption
-          size="sm"
-          searchable={false}
-          value={statusFilter}
-          options={STATUS_OPTIONS}
-          onValueChange={onStatusChange}
-        />
+
         {typeOptions.length > 1 ? (
-          <InputOption
+          <div className="w-full sm:w-44">
+            <InputOption
+              size="sm"
+              searchable={false}
+              value={typeFilter}
+              options={typeOptions}
+              onValueChange={onTypeChange}
+            />
+          </div>
+        ) : null}
+
+        <ScheduleStatusFilterPills
+          value={statusFilter}
+          onChange={onStatusChange}
+          className="flex-1 lg:justify-end"
+        />
+
+        {hasActiveFilters ? (
+          <Button
+            type="button"
+            variant="ghost"
             size="sm"
-            searchable={false}
-            value={typeFilter}
-            options={typeOptions}
-            onValueChange={onTypeChange}
-          />
+            onClick={onResetFilters}
+            className="h-7 shrink-0 gap-1 rounded-full px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <RotateCcw className="size-3" />
+            <span>Reset</span>
+          </Button>
         ) : null}
       </div>
     </div>

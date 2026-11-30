@@ -57,7 +57,7 @@ export default async function DailySchedulesPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Jadwal Harian Armada"
         description="Status kesiapan dan penugasan seluruh unit kendaraan untuk satu hari."

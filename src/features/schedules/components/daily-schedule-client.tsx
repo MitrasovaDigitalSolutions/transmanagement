@@ -1,27 +1,19 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
-import type { OptionItem } from "@/components/ui/input-option";
-import { fetchDailySchedulesAction } from "@/features/schedules/actions/schedules.actions";
+import { DailyReadyGrid } from "@/features/schedules/components/daily-ready-grid";
 import { DailyScheduleTable } from "@/features/schedules/components/daily-schedule-table";
 import { DailyScheduleToolbar } from "@/features/schedules/components/daily-schedule-toolbar";
-import { DailySummaryStrip } from "@/features/schedules/components/daily-summary-strip";
 import { DailyVehicleCard } from "@/features/schedules/components/daily-vehicle-card";
 import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
 import { ScheduleFormModal } from "@/features/schedules/components/schedule-form-modal";
-import { deriveVehicleTypesFromVehicles } from "@/features/schedules/utils/schedule-helpers";
-import { useUrlFilters } from "@/hooks/use-url-filters";
-import { queryKeys } from "@/lib/query-keys";
-import { useAuth } from "@/providers/auth-provider";
+import { useDailySchedule } from "@/features/schedules/hooks/use-daily-schedule";
 import type {
   Crew,
   DailyScheduleItem,
   DailyScheduleMeta,
-  Schedule,
-  Vehicle,
 } from "@/types/domain.types";
 
 interface DailyScheduleClientProps {
@@ -31,163 +23,129 @@ interface DailyScheduleClientProps {
   kondekturs: Crew[];
 }
 
-function filterDailyItems(
-  items: DailyScheduleItem[],
-  statusFilter: string,
-  typeFilter: string,
-  search: string
-): DailyScheduleItem[] {
-  const q = search.trim().toLowerCase();
-  return items.filter((item) => {
-    if (statusFilter && item.status !== statusFilter) return false;
-    if (typeFilter && String(item.vehicle.vehicle_type_id) !== typeFilter) {
-      return false;
-    }
-    if (!q) return true;
-    return (
-      item.vehicle.code.toLowerCase().includes(q) ||
-      item.vehicle.plate_number.toLowerCase().includes(q) ||
-      item.vehicle.name.toLowerCase().includes(q)
-    );
-  });
-}
-
 export function DailyScheduleClient({
   initialDate,
   initialData,
   drivers,
   kondekturs,
 }: DailyScheduleClientProps): React.JSX.Element {
-  const { can } = useAuth();
-  const { updateFilters } = useUrlFilters();
+  const vm = useDailySchedule({ initialDate, initialData });
 
-  const [date, setDate] = useState(initialDate);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-
-  const canCreate = can("schedules.create");
-  const canUpdate = can("schedules.update");
-
-  const query = useQuery({
-    queryKey: queryKeys.schedules.daily(date),
-    queryFn: async () => {
-      const res = await fetchDailySchedulesAction(date);
-      if (!res.success) throw new Error(res.message);
-      return res.data;
-    },
-    initialData: date === initialDate ? initialData : undefined,
-  });
-
-  const items = useMemo(() => query.data?.data ?? [], [query.data]);
-  const meta: DailyScheduleMeta = query.data?.meta ?? {
-    date,
-    total: 0,
-    ready: 0,
-    recorded: 0,
-  };
-  const allVehicles = useMemo(() => items.map((i) => i.vehicle), [items]);
-  const typeOptions = useMemo<OptionItem[]>(
-    () => [
-      { value: "", label: "Semua Tipe" },
-      ...deriveVehicleTypesFromVehicles(allVehicles).map((t) => ({
-        value: String(t.id),
-        label: t.name,
-      })),
-    ],
-    [allVehicles]
-  );
-  const filteredItems = useMemo(
-    () => filterDailyItems(items, statusFilter, typeFilter, search),
-    [items, statusFilter, typeFilter, search]
-  );
-
-  const handleItemClick = (item: DailyScheduleItem): void => {
-    setSelectedSchedule(item.schedule);
-    setSelectedVehicle(item.vehicle);
-    if (item.schedule ? canUpdate : canCreate) setFormOpen(true);
-    else setDetailOpen(true);
-  };
+  const hasInUse = vm.active.some((item) => item.status === "in_use");
+  const showActiveSection = vm.statusFilter !== "ready";
+  const showReadySection =
+    (vm.statusFilter === "" || vm.statusFilter === "ready") &&
+    vm.ready.length > 0;
 
   return (
     <div className="space-y-4">
       <DailyScheduleToolbar
-        date={date}
-        onDateChange={(nextDate) => {
-          if (!nextDate) return;
-          setDate(nextDate);
-          updateFilters({ date: nextDate }, { resetPage: false });
-        }}
-        search={search}
-        onSearchChange={setSearch}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-        typeFilter={typeFilter}
-        onTypeChange={setTypeFilter}
-        typeOptions={typeOptions}
+        date={vm.date}
+        onDateChange={vm.handleDateChange}
+        search={vm.search}
+        onSearchChange={vm.setSearch}
+        statusFilter={vm.statusFilter}
+        onStatusChange={vm.setStatusFilter}
+        typeFilter={vm.typeFilter}
+        onTypeChange={vm.setTypeFilter}
+        typeOptions={vm.typeOptions}
+        hasActiveFilters={vm.hasActiveFilters}
+        onResetFilters={vm.handleResetFilters}
       />
 
-      {query.isError ? (
+      {vm.isError ? (
         <ErrorState
-          message={query.error.message}
-          onRetry={() => {
-            void query.refetch();
-          }}
+          message={vm.errorMessage ?? "Gagal memuat jadwal harian."}
+          onRetry={vm.refetch}
         />
-      ) : (
-        <>
-          <DailySummaryStrip meta={meta} items={items} />
-          <div className="space-y-3 md:hidden">
-            {filteredItems.length === 0 ? (
-              <EmptyState
-                title="Tidak ada kendaraan"
-                description="Tidak ada unit armada yang sesuai dengan filter."
-              />
-            ) : (
-              filteredItems.map((item) => (
-                <DailyVehicleCard
-                  key={item.vehicle.id}
-                  item={item}
-                  onClick={() => {
-                    handleItemClick(item);
-                  }}
+      ) : null}
+
+      {!vm.isError && vm.filteredItems.length === 0 ? (
+        <EmptyState
+          title="Tidak ada kendaraan"
+          description="Tidak ada unit armada yang sesuai dengan filter."
+          actionLabel={vm.hasActiveFilters ? "Reset Filter" : undefined}
+          onAction={vm.hasActiveFilters ? vm.handleResetFilters : undefined}
+        />
+      ) : null}
+
+      {!vm.isError && vm.filteredItems.length > 0 ? (
+        <div className="space-y-5">
+          {showActiveSection && vm.active.length > 0 ? (
+            <section className="space-y-2.5">
+              <div className="flex items-center gap-2">
+                {hasInUse ? (
+                  <span className="size-2 animate-pulse rounded-full bg-blue-500" />
+                ) : null}
+                <h2 className="text-xs font-extrabold tracking-wide text-foreground uppercase">
+                  Sedang Bertugas & Tidak Tersedia
+                </h2>
+                <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 tabular-nums dark:text-blue-300">
+                  {vm.active.length} unit
+                </span>
+              </div>
+              <div className="space-y-2.5 md:hidden">
+                {vm.active.map((item) => (
+                  <DailyVehicleCard
+                    key={item.vehicle.id}
+                    item={item}
+                    onClick={() => {
+                      vm.handleItemClick(item);
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="hidden md:block">
+                <DailyScheduleTable
+                  items={vm.active}
+                  onSelect={vm.handleItemClick}
                 />
-              ))
-            )}
-          </div>
-          <div className="hidden md:block">
-            <DailyScheduleTable
-              items={filteredItems}
-              onSelect={handleItemClick}
+              </div>
+            </section>
+          ) : null}
+
+          {showActiveSection &&
+            vm.active.length === 0 &&
+            !vm.hasActiveFilters ? (
+            <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+              <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                Belum ada unit bertugas atau perawatan pada tanggal ini — semua
+                armada siap digunakan.
+              </span>
+            </div>
+          ) : null}
+
+          {showReadySection ? (
+            <DailyReadyGrid
+              items={vm.ready}
+              canCreate={vm.canCreate}
+              onSelect={vm.handleItemClick}
             />
-          </div>
-        </>
-      )}
+          ) : null}
+        </div>
+      ) : null}
 
       <ScheduleFormModal
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        schedule={selectedSchedule}
-        defaultVehicleId={selectedVehicle?.id ?? null}
-        defaultDate={date}
+        open={vm.formOpen}
+        onOpenChange={vm.setFormOpen}
+        schedule={vm.selectedSchedule}
+        defaultVehicleId={vm.selectedVehicle?.id ?? null}
+        defaultDate={vm.date}
         lockVehicle
-        vehicles={allVehicles}
+        vehicles={vm.allVehicles}
         drivers={drivers}
         kondekturs={kondekturs}
       />
       <ScheduleDetailSheet
-        open={detailOpen}
-        onOpenChange={setDetailOpen}
-        schedule={selectedSchedule}
-        vehicle={selectedVehicle}
-        dateYmd={date}
-        canEdit={canUpdate}
+        open={vm.detailOpen}
+        onOpenChange={vm.setDetailOpen}
+        schedule={vm.selectedSchedule}
+        vehicle={vm.selectedVehicle}
+        dateYmd={vm.date}
+        canEdit={vm.canUpdate}
         onRequestEdit={() => {
-          setFormOpen(true);
+          vm.setFormOpen(true);
         }}
       />
     </div>

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
 import { schedulesRepository } from "@/features/schedules/repositories/schedules.repository";
 import {
@@ -96,7 +97,8 @@ export async function createScheduleAction(
           };
 
     const result = await schedulesRepository.create(payload, accessToken);
-    revalidateAppPaths(["/schedules", "/schedules/daily", "/"]);
+    revalidateTag("public-schedules", { expire: 0 });
+    revalidateAppPaths(["/schedules", "/schedules/daily", "/", "/jadwal", "/embed/jadwal"]);
     const savedCount = result.meta.saved || result.data.length;
     return {
       success: true,
@@ -130,7 +132,8 @@ export async function updateScheduleAction(
     };
 
     const data = await schedulesRepository.update(id, payload, accessToken);
-    revalidateAppPaths(["/schedules", "/schedules/daily", "/"]);
+    revalidateTag("public-schedules", { expire: 0 });
+    revalidateAppPaths(["/schedules", "/schedules/daily", "/", "/jadwal", "/embed/jadwal"]);
     return {
       success: true,
       data,
@@ -142,7 +145,8 @@ export async function updateScheduleAction(
 export async function deleteScheduleAction(id: number): Promise<ActionResult> {
   return withAuthAction("schedules.delete", async ({ accessToken }) => {
     await schedulesRepository.delete(id, accessToken);
-    revalidateAppPaths(["/schedules", "/schedules/daily", "/"]);
+    revalidateTag("public-schedules", { expire: 0 });
+    revalidateAppPaths(["/schedules", "/schedules/daily", "/", "/jadwal", "/embed/jadwal"]);
     return {
       success: true,
       data: undefined,

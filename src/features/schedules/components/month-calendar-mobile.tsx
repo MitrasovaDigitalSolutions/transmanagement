@@ -18,6 +18,37 @@ interface MonthCalendarMobileProps {
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
+function getMobileCellToneClass(
+  isSelected: boolean,
+  isToday: boolean,
+  isFullBooked: boolean,
+  hasActivity: boolean
+): string {
+  if (isSelected) return "bg-primary text-primary-foreground shadow-xs";
+  if (isFullBooked) {
+    return "bg-rose-500/15 text-rose-700 ring-1 ring-rose-500/50 dark:text-rose-300";
+  }
+  if (hasActivity) {
+    return "bg-amber-500/12 text-amber-800 dark:text-amber-300";
+  }
+  if (isToday) return "border border-primary/50 text-primary";
+  return "hover:bg-muted";
+}
+
+function getMobileDotClass(
+  isSelected: boolean,
+  isFullBooked: boolean,
+  hasActivity: boolean,
+  totalActiveVehicles: number
+): string | null {
+  if (isFullBooked) return isSelected ? "bg-rose-200" : "bg-rose-500";
+  if (hasActivity) return isSelected ? "bg-amber-200" : "bg-amber-500";
+  if (totalActiveVehicles > 0) {
+    return isSelected ? "bg-emerald-200" : "bg-emerald-500";
+  }
+  return null;
+}
+
 export function MonthCalendarMobile({
   ym,
   onMonthChange,
@@ -57,6 +88,14 @@ export function MonthCalendarMobile({
           const daySchedules = schedulesByDate[day.ymd] ?? [];
           const summary = getDaySummary(daySchedules, totalActiveVehicles);
           const isSelected = selectedDateYmd === day.ymd;
+          const hasActivity =
+            summary.booked > 0 || summary.maintenance > 0 || summary.off > 0;
+          const dotClass = getMobileDotClass(
+            isSelected,
+            summary.isFullBooked,
+            hasActivity,
+            totalActiveVehicles
+          );
 
           return (
             <button
@@ -68,42 +107,18 @@ export function MonthCalendarMobile({
               className={cn(
                 "flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold transition-colors",
                 !day.inCurrentMonth && "opacity-35",
-                isSelected
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "hover:bg-muted",
-                !isSelected &&
-                  day.isToday &&
-                  "border border-primary/50 text-primary",
-                !isSelected &&
-                  summary.isFullBooked &&
-                  "ring-1 ring-rose-500/70"
+                getMobileCellToneClass(
+                  isSelected,
+                  day.isToday,
+                  summary.isFullBooked,
+                  hasActivity
+                )
               )}
             >
               <span className="leading-none tabular-nums">{day.dayNumber}</span>
               <span className="flex h-1.5 items-center gap-0.5">
-                {summary.booked > 0 ? (
-                  <span
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      isSelected ? "bg-blue-200" : "bg-blue-500"
-                    )}
-                  />
-                ) : null}
-                {summary.maintenance > 0 ? (
-                  <span
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      isSelected ? "bg-amber-200" : "bg-amber-500"
-                    )}
-                  />
-                ) : null}
-                {summary.off > 0 ? (
-                  <span
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      isSelected ? "bg-slate-200" : "bg-slate-400"
-                    )}
-                  />
+                {dotClass ? (
+                  <span className={cn("size-1.5 rounded-full", dotClass)} />
                 ) : null}
               </span>
             </button>

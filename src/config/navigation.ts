@@ -3,6 +3,7 @@ import {
   Bus,
   CalendarDays,
   CalendarRange,
+  Globe,
   Images,
   LayoutDashboard,
   Shield,
@@ -109,6 +110,12 @@ const APP_NAV_GROUPS: readonly AppNavGroup[] = [
         href: "/roles",
         icon: Shield,
         permission: "roles.view",
+      },
+      {
+        label: "Jadwal Publik",
+        href: "/settings/public-schedule",
+        icon: Globe,
+        permission: "schedules.update",
       },
       {
         label: "Profil Saya",

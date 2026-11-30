@@ -6,8 +6,23 @@ import {
 import { auth } from "@/lib/auth/auth";
 import { can, canAccessDashboard } from "@/lib/auth/permissions";
 
+function isPublicRoute(pathname: string): boolean {
+  return (
+    pathname === "/jadwal" ||
+    pathname.startsWith("/jadwal/") ||
+    pathname === "/embed/jadwal" ||
+    pathname.startsWith("/embed/jadwal/") ||
+    pathname.startsWith("/api/public/")
+  );
+}
+
 export const proxy = auth((request): NextResponse => {
   const { pathname, search } = request.nextUrl;
+
+  if (isPublicRoute(pathname)) {
+    return NextResponse.next();
+  }
+
   const session = request.auth;
   const isAuthenticated = Boolean(session?.accessToken);
   const permissions = session?.user.permissions ?? [];
@@ -50,6 +65,6 @@ export const proxy = auth((request): NextResponse => {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|api/storage|api/files|api/uploads|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+    "/((?!api/auth|api/public|api/storage|api/files|api/uploads|_next/static|_next/image|favicon.ico|.*\\..*).*)",
   ],
 };

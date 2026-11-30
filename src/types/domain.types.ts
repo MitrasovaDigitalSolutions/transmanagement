@@ -125,3 +125,54 @@ export interface Permission {
   id: number;
   name: string;
 }
+
+export interface PublicScheduleCrew {
+  id: number;
+  name: string;
+}
+
+export interface PublicScheduleVehicleType {
+  id: number;
+  name: string;
+}
+
+export interface PublicScheduleVehicle {
+  id: number;
+  code: string;
+  name: string;
+  plate_number: string;
+  seat_capacity: number;
+  year?: number | null;
+  vehicle_type: PublicScheduleVehicleType;
+  thumbnail_url: string | null;
+}
+
+export interface PublicVehicle extends PublicScheduleVehicle {
+  year: number | null;
+}
+
+export interface PublicScheduleItem {
+  id: number;
+  schedule_date: string;
+  departure_time: string | null;
+  destination: string | null;
+  status: ScheduleStatus;
+  vehicle: PublicScheduleVehicle;
+  driver?: PublicScheduleCrew | null;
+  kondektur?: PublicScheduleCrew | null;
+}
+
+export interface PublicScheduleMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  show_crew: boolean;
+  date: string | null;
+  from: string | null;
+  to: string | null;
+}
+
+export interface PublicScheduleSetting {
+  show_crew: boolean;
+}

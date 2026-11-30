@@ -27,6 +27,12 @@ export const queryKeys = {
     daily: (date: string) => ["schedules", "daily", date] as const,
     lookups: ["schedules", "lookups"] as const,
   },
+  publicSchedules: {
+    all: ["public-schedules"] as const,
+    list: (params: Record<string, string>) =>
+      ["public-schedules", "list", params] as const,
+    settings: ["public-schedules", "settings"] as const,
+  },
   media: {
     all: ["media"] as const,
     list: (filters: Record<string, unknown>) =>

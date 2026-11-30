@@ -52,8 +52,10 @@ export interface UseScheduleCalendarResult {
   days: CalendarGridDay[];
   vehicleOptions: OptionItem[];
   typeOptions: OptionItem[];
+  hasActiveFilters: boolean;
   handleMonthChange: (nextYm: string) => void;
   handleVehicleChange: (nextId: string) => void;
+  handleResetFilters: () => void;
   handleOpenSchedule: (schedule: Schedule) => void;
   handleOpenCreate: (vehicleId: number | null, ymd: string) => void;
 }
@@ -166,6 +168,13 @@ export function useScheduleCalendar({
     updateFilters({ vehicle_id: nextId || null }, { resetPage: false });
   };
 
+  const handleResetFilters = (): void => {
+    setSelectedVehicleId("");
+    setSelectedTypeId("");
+    setSelectedStatus("");
+    updateFilters({ vehicle_id: null }, { resetPage: false });
+  };
+
   const handleOpenSchedule = (schedule: Schedule): void => {
     setActiveSchedule(schedule);
     setModalVehicleId(schedule.vehicle_id);
@@ -214,8 +223,12 @@ export function useScheduleCalendar({
     days,
     vehicleOptions,
     typeOptions,
+    hasActiveFilters: Boolean(
+      selectedVehicleId || selectedTypeId || selectedStatus
+    ),
     handleMonthChange,
     handleVehicleChange,
+    handleResetFilters,
     handleOpenSchedule,
     handleOpenCreate,
   };
