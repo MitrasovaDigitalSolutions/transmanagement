@@ -32,7 +32,7 @@ export function ScheduleStatusSelector({
                 onChange(itemStatus);
               }}
               className={cn(
-                "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all",
+                "flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all sm:min-h-0 sm:py-2",
                 active
                   ? cn(meta.cellClass, "ring-2 ring-primary/30")
                   : "border-border bg-card text-muted-foreground hover:border-ring/50 hover:text-foreground"

@@ -3,10 +3,8 @@ import { daysBetween } from "@/utils/date";
 
 export const scheduleSchema = z
   .object({
-    mode: z.enum(["single", "range"]),
     vehicle_id: z.string().trim().min(1, "Kendaraan wajib dipilih."),
-    schedule_date: z.string().trim().optional(),
-    start_date: z.string().trim().optional(),
+    start_date: z.string().trim().min(1, "Tanggal mulai wajib diisi."),
     end_date: z.string().trim().optional(),
     status: z.enum(["ready", "in_use", "maintenance", "off"]),
     assign_standby_crew: z.boolean(),
@@ -28,43 +26,19 @@ export const scheduleSchema = z
     notes: z.string().trim().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.mode === "single") {
-      if (!data.schedule_date) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["schedule_date"],
-          message: "Tanggal jadwal wajib diisi.",
-        });
-      }
-    } else {
-      if (!data.start_date) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["start_date"],
-          message: "Tanggal mulai wajib diisi.",
-        });
-      }
-      if (!data.end_date) {
+    if (data.start_date && data.end_date) {
+      if (data.end_date < data.start_date) {
         ctx.addIssue({
           code: "custom",
           path: ["end_date"],
-          message: "Tanggal selesai wajib diisi.",
+          message: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
         });
-      }
-      if (data.start_date && data.end_date) {
-        if (data.end_date < data.start_date) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["end_date"],
-            message: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
-          });
-        } else if (daysBetween(data.start_date, data.end_date) > 90) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["end_date"],
-            message: "Rentang jadwal dibatasi maksimal 90 hari.",
-          });
-        }
+      } else if (daysBetween(data.start_date, data.end_date) > 90) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["end_date"],
+          message: "Rentang jadwal dibatasi maksimal 90 hari.",
+        });
       }
     }
 

@@ -63,15 +63,15 @@ export function ScheduleToolbar({
 }: ScheduleToolbarProps): React.JSX.Element {
   return (
     <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3 shadow-2xs sm:p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full items-center gap-1.5 sm:w-auto">
           <Button
             type="button"
             variant="outline"
             size="icon-sm"
             aria-label="Bulan sebelumnya"
             onClick={() => { onMonthChange(shiftMonth(ym, -1)); }}
-            className="size-8 rounded-lg"
+            className="size-9 shrink-0 rounded-lg sm:size-8"
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -82,7 +82,7 @@ export function ScheduleToolbar({
             size="icon-sm"
             aria-label="Bulan berikutnya"
             onClick={() => { onMonthChange(shiftMonth(ym, 1)); }}
-            className="size-8 rounded-lg"
+            className="size-9 shrink-0 rounded-lg sm:size-8"
           >
             <ChevronRight className="size-4" />
           </Button>
@@ -91,13 +91,13 @@ export function ScheduleToolbar({
             variant="outline"
             size="sm"
             onClick={() => { onMonthChange(currentMonthJakarta()); }}
-            className="h-8 rounded-lg px-2.5 text-xs font-semibold"
+            className="ml-auto h-9 shrink-0 rounded-lg px-2.5 text-xs font-semibold sm:ml-0 sm:h-8"
           >
             Hari Ini
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="inline-flex rounded-xl bg-muted p-0.5">
             {VIEW_MODES.map((mode) => (
               <button
@@ -105,7 +105,7 @@ export function ScheduleToolbar({
                 type="button"
                 onClick={() => { onViewModeChange(mode.value); }}
                 className={cn(
-                  "rounded-lg px-3 py-1 text-xs font-semibold transition-colors",
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1",
                   viewMode === mode.value
                     ? "bg-card text-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -120,7 +120,7 @@ export function ScheduleToolbar({
             render={<Link href={`/schedules/daily?date=${selectedDateYmd}`} />}
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
+            className="h-9 gap-1.5 rounded-lg text-xs font-semibold sm:h-8"
           >
             <CalendarDays className="size-3.5" />
             <span>Harian</span>
@@ -131,11 +131,10 @@ export function ScheduleToolbar({
               type="button"
               size="sm"
               onClick={onQuickCreate}
-              className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
+              className="h-9 flex-1 justify-center gap-1.5 rounded-lg text-xs font-semibold sm:h-8 sm:flex-none"
             >
               <Plus className="size-3.5" />
-              <span className="hidden sm:inline">Tambah Jadwal</span>
-              <span className="sm:hidden">Jadwal</span>
+              <span>Tambah Jadwal</span>
             </Button>
           ) : null}
         </div>

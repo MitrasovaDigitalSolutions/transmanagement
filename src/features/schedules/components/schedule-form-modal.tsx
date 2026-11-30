@@ -57,11 +57,9 @@ function buildFormValues(
   else if (defaultVehicleId) vehicleId = String(defaultVehicleId);
 
   return {
-    mode: "single",
     vehicle_id: vehicleId,
-    schedule_date: initialDate,
     start_date: initialDate,
-    end_date: initialDate,
+    end_date: "",
     status: schedule?.status ?? "in_use",
     assign_standby_crew: Boolean(
       schedule?.status === "ready" &&
@@ -161,7 +159,7 @@ export function ScheduleFormModal({
   const title = isEdit ? "Edit Jadwal Armada" : "Atur Jadwal Armada";
   const description = isEdit
     ? "Perbarui status, rute, atau awak bertugas pada tanggal ini."
-    : "Tetapkan jadwal satu tanggal atau rentang tanggal sekaligus.";
+    : "Pilih tanggal mulai; isi tanggal selesai hanya jika jadwal berlangsung lebih dari 1 hari.";
 
   const formContent = (
     <FormProvider {...methods}>

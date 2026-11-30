@@ -53,6 +53,7 @@ export interface UseDailyScheduleResult {
   handleDateChange: (nextDate: string) => void;
   handleResetFilters: () => void;
   handleItemClick: (item: DailyScheduleItem) => void;
+  handleQuickCreate: () => void;
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -168,6 +169,12 @@ export function useDailySchedule({
     else setDetailOpen(true);
   };
 
+  const handleQuickCreate = (): void => {
+    setSelectedSchedule(null);
+    setSelectedVehicle(null);
+    setFormOpen(true);
+  };
+
   return {
     date,
     search,
@@ -198,5 +205,6 @@ export function useDailySchedule({
     handleDateChange,
     handleResetFilters,
     handleItemClick,
+    handleQuickCreate,
   };
 }

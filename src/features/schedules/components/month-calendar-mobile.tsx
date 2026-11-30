@@ -70,7 +70,7 @@ export function MonthCalendarMobile({
   return (
     <div
       {...swipeHandlers}
-      className="rounded-2xl border border-border bg-card p-3 shadow-2xs md:hidden"
+      className="touch-pan-y rounded-2xl border border-border bg-card p-3 shadow-2xs md:hidden"
     >
       <div className="mb-1.5 grid grid-cols-7 text-center">
         {WEEKDAYS.map((d) => (

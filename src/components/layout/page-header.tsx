@@ -21,7 +21,11 @@ export function PageHeader({
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="flex flex-wrap items-center gap-2.5">{action}</div> : null}
+      {action ? (
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

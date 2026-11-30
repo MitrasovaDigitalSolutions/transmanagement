@@ -44,9 +44,44 @@ describe("domain schemas", () => {
     expect(kondekturNoSim.success).toBe(true);
   });
 
-  it("validates schedule range limit and distinct crew", () => {
+  it("validates unified schedule dates, range limit, and distinct crew", () => {
+    const singleEmptyEnd = scheduleSchema.safeParse({
+      vehicle_id: "1",
+      start_date: "2026-12-01",
+      end_date: "",
+      status: "in_use",
+      assign_standby_crew: false,
+    });
+    expect(singleEmptyEnd.success).toBe(true);
+
+    const singleSameEnd = scheduleSchema.safeParse({
+      vehicle_id: "1",
+      start_date: "2026-12-01",
+      end_date: "2026-12-01",
+      status: "in_use",
+      assign_standby_crew: false,
+    });
+    expect(singleSameEnd.success).toBe(true);
+
+    const validRange = scheduleSchema.safeParse({
+      vehicle_id: "1",
+      start_date: "2026-12-01",
+      end_date: "2026-12-05",
+      status: "in_use",
+      assign_standby_crew: false,
+    });
+    expect(validRange.success).toBe(true);
+
+    const endBeforeStart = scheduleSchema.safeParse({
+      vehicle_id: "1",
+      start_date: "2026-12-05",
+      end_date: "2026-12-01",
+      status: "in_use",
+      assign_standby_crew: false,
+    });
+    expect(endBeforeStart.success).toBe(false);
+
     const over90 = scheduleSchema.safeParse({
-      mode: "range",
       vehicle_id: "1",
       start_date: "2026-01-01",
       end_date: "2026-06-01",
@@ -56,9 +91,8 @@ describe("domain schemas", () => {
     expect(over90.success).toBe(false);
 
     const sameCrew = scheduleSchema.safeParse({
-      mode: "single",
       vehicle_id: "1",
-      schedule_date: "2026-12-01",
+      start_date: "2026-12-01",
       status: "in_use",
       assign_standby_crew: false,
       driver_id: "5",
@@ -69,9 +103,9 @@ describe("domain schemas", () => {
 
   it("clears crew/route fields when status is maintenance or off", () => {
     const payload = buildScheduleMutationFields({
-      mode: "single",
       vehicle_id: "1",
-      schedule_date: "2026-12-01",
+      start_date: "2026-12-01",
+      end_date: "",
       status: "maintenance",
       assign_standby_crew: true,
       departure_time: "08:00",

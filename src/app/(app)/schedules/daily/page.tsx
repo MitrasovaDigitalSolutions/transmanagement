@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/error-state";
-import { PageHeader } from "@/components/layout/page-header";
 import { DailyScheduleClient } from "@/features/schedules/components/daily-schedule-client";
 import { schedulesRepository } from "@/features/schedules/repositories/schedules.repository";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
@@ -58,10 +57,6 @@ export default async function DailySchedulesPage({
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Jadwal Harian Armada"
-        description="Status kesiapan dan penugasan seluruh unit kendaraan untuk satu hari."
-      />
       {hasError ? (
         <ErrorState message="Gagal memuat jadwal harian dari server." />
       ) : (

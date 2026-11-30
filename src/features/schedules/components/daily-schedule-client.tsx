@@ -51,6 +51,8 @@ export function DailyScheduleClient({
         typeOptions={vm.typeOptions}
         hasActiveFilters={vm.hasActiveFilters}
         onResetFilters={vm.handleResetFilters}
+        canCreate={vm.canCreate}
+        onQuickCreate={vm.handleQuickCreate}
       />
 
       {vm.isError ? (
@@ -132,7 +134,7 @@ export function DailyScheduleClient({
         schedule={vm.selectedSchedule}
         defaultVehicleId={vm.selectedVehicle?.id ?? null}
         defaultDate={vm.date}
-        lockVehicle
+        lockVehicle={Boolean(vm.selectedVehicle)}
         vehicles={vm.allVehicles}
         drivers={drivers}
         kondekturs={kondekturs}

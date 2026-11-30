@@ -7,6 +7,7 @@ import { ExpiringAlertsPanel } from "@/features/dashboard/components/expiring-al
 import { MaintenanceVehiclesPanel } from "@/features/dashboard/components/maintenance-vehicles-panel";
 import { QuickActionsBar } from "@/features/dashboard/components/quick-actions-bar";
 import { getDashboardSummary } from "@/features/dashboard/repositories/dashboard.repository";
+import { QuickAddScheduleButton } from "@/features/schedules/components/quick-add-schedule-button";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
 import { can, canAccessDashboard } from "@/lib/auth/permissions";
 
@@ -41,10 +42,12 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
       <PageHeader
         title="Dashboard Operasional"
         description={`Selamat datang, ${user.name}. Ringkasan kesiapan armada dan awak hari ini.`}
-        action={<QuickActionsBar />}
+        action={
+          <QuickActionsBar primaryAction={<QuickAddScheduleButton />} />
+        }
       />
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
         <DashboardStatsCard
           label="Total Kendaraan"
           value={summary.totalVehicles ?? 0}

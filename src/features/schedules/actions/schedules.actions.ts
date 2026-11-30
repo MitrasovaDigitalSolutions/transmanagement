@@ -82,19 +82,21 @@ export async function createScheduleAction(
 
   return withAuthAction("schedules.create", async ({ accessToken }) => {
     const fields = buildScheduleMutationFields(parsed.data);
-    const payload =
-      parsed.data.mode === "single"
-        ? {
-            vehicle_id: Number(parsed.data.vehicle_id),
-            schedule_date: parsed.data.schedule_date,
-            ...fields,
-          }
-        : {
-            vehicle_id: Number(parsed.data.vehicle_id),
-            start_date: parsed.data.start_date,
-            end_date: parsed.data.end_date,
-            ...fields,
-          };
+    const isRange = Boolean(
+      parsed.data.end_date && parsed.data.end_date > parsed.data.start_date
+    );
+    const payload = isRange
+      ? {
+          vehicle_id: Number(parsed.data.vehicle_id),
+          start_date: parsed.data.start_date,
+          end_date: parsed.data.end_date,
+          ...fields,
+        }
+      : {
+          vehicle_id: Number(parsed.data.vehicle_id),
+          schedule_date: parsed.data.start_date,
+          ...fields,
+        };
 
     const result = await schedulesRepository.create(payload, accessToken);
     revalidateTag("public-schedules", { expire: 0 });
@@ -127,7 +129,7 @@ export async function updateScheduleAction(
     const fields = buildScheduleMutationFields(parsed.data);
     const payload = {
       vehicle_id: Number(parsed.data.vehicle_id),
-      schedule_date: parsed.data.schedule_date,
+      schedule_date: parsed.data.start_date,
       ...fields,
     };
 

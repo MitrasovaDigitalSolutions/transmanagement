@@ -6,6 +6,7 @@ import { FormInput } from "@/components/forms/form-input";
 import { FormInputOption } from "@/components/forms/form-input-option";
 import { FormSwitch } from "@/components/forms/form-switch";
 import { FormTextarea } from "@/components/forms/form-textarea";
+import { FormTimePicker } from "@/components/forms/form-time-picker";
 import type { OptionItem } from "@/components/ui/input-option";
 import { ScheduleDateFields } from "@/features/schedules/components/schedule-date-fields";
 import { ScheduleStatusSelector } from "@/features/schedules/components/schedule-status-selector";
@@ -76,11 +77,11 @@ export function ScheduleFormFields({
 
       {status === "in_use" ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <FormInput<ScheduleFormValues>
+          <FormTimePicker<ScheduleFormValues>
             name="departure_time"
-            type="time"
             label="Jam Berangkat"
-            placeholder="08:00"
+            placeholder="Pilih jam..."
+            clearable
           />
           <FormInput<ScheduleFormValues>
             name="destination"

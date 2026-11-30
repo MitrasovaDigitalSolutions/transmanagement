@@ -51,7 +51,7 @@ export function ScheduleStatusFilterPills({
               onChange(opt.value);
             }}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
+              "inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:py-1 sm:text-[11px]",
               isActive
                 ? "border-primary bg-primary text-primary-foreground shadow-2xs"
                 : "border-border bg-muted/40 text-muted-foreground hover:border-border/80 hover:text-foreground"
