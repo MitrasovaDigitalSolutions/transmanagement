@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, CalendarRange, CalendarSearch, Check, Users } from "lucide-react";
+import { Bus, CalendarRange, CalendarSearch, Users } from "lucide-react";
 import { SmartImage } from "@/components/shared/smart-image";
 import { Button } from "@/components/ui/button";
 import type { PublicVehicle } from "@/types/domain.types";
@@ -8,15 +8,11 @@ import { toStorageProxyUrl } from "@/utils/media";
 
 interface PublicFleetPreviewProps {
   vehicles: PublicVehicle[];
-  selectedVehicleId: string;
-  onSelectVehicle: (vehicleId: number) => void;
   onInspectCalendar: (vehicleId: number) => void;
 }
 
 export function PublicFleetPreview({
   vehicles,
-  selectedVehicleId,
-  onSelectVehicle,
   onInspectCalendar,
 }: PublicFleetPreviewProps): React.JSX.Element {
   return (
@@ -26,7 +22,8 @@ export function PublicFleetPreview({
         <p className="leading-relaxed">
           Pilih <strong>Tanggal Mulai</strong> &{" "}
           <strong>Tanggal Selesai</strong> di atas, lalu ketuk{" "}
-          <strong>Cek Ketersediaan</strong> untuk melihat unit yang masih tersedia
+          <strong>Cek Ketersediaan</strong> untuk melihat unit yang bebas
+          jadwal.
         </p>
       </div>
 
@@ -42,7 +39,6 @@ export function PublicFleetPreview({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {vehicles.map((vehicle) => {
           const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
-          const isPicked = selectedVehicleId === String(vehicle.id);
           return (
             <article
               key={vehicle.id}
@@ -86,26 +82,16 @@ export function PublicFleetPreview({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2.5">
-                <Button
-                  type="button"
-                  variant={isPicked ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => { onSelectVehicle(vehicle.id); }}
-                  className="h-9 gap-1 rounded-xl text-xs font-semibold"
-                >
-                  {isPicked ? <Check className="size-3.5" /> : null}
-                  <span>{isPicked ? "Dipilih" : "Pilih Unit"}</span>
-                </Button>
+              <div className="border-t border-border/60 pt-2.5">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => { onInspectCalendar(vehicle.id); }}
-                  className="h-9 gap-1 rounded-xl text-xs font-semibold"
+                  className="h-9 w-full gap-1.5 rounded-xl text-xs font-semibold"
                 >
                   <CalendarRange className="size-3.5" />
-                  <span>Kalender</span>
+                  <span>Lihat Kalender</span>
                 </Button>
               </div>
             </article>

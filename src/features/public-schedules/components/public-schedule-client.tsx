@@ -139,11 +139,6 @@ export function PublicScheduleClient({
           ) : (
             <PublicFleetPreview
               vehicles={vm.filteredVehicles}
-              selectedVehicleId={vm.vehicleId}
-              onSelectVehicle={(id) => {
-                vm.handleVehicleChange(String(id));
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
               onInspectCalendar={vm.handleInspectCalendar}
             />
           )}

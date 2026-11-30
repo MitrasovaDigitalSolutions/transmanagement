@@ -124,18 +124,17 @@ describe("public fleet availability & calendar helpers", () => {
   it("renders fleet preview and availability cards cleanly with conditional crew", () => {
     const v1 = makeVehicle(1, "BUS-01");
     const onInspect = vi.fn();
-    const onSelect = vi.fn();
 
     render(
       <PublicFleetPreview
         vehicles={[v1]}
-        selectedVehicleId=""
-        onSelectVehicle={onSelect}
         onInspectCalendar={onInspect}
       />
     );
     expect(screen.getByText("Daftar Armada Kami")).toBeInTheDocument();
     expect(screen.getByText("Mitra BUS-01")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lihat Kalender" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pilih Unit" })).not.toBeInTheDocument();
 
     render(
       <PublicAvailableVehicleCard
