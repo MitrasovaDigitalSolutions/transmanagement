@@ -24,6 +24,8 @@ export default async function NewVehiclePage(): Promise<React.JSX.Element> {
   return (
     <div className="space-y-6">
       <PageHeader
+        backHref="/vehicles"
+        backLabel="Daftar Kendaraan"
         title="Tambah Kendaraan Baru"
         description="Daftarkan unit armada baru ke sistem. Foto & dokumen bisa diunggah setelah unit tersimpan."
       />

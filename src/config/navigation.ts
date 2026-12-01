@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Building2,
   Bus,
   CalendarDays,
   CalendarRange,
@@ -110,6 +111,12 @@ const APP_NAV_GROUPS: readonly AppNavGroup[] = [
         href: "/roles",
         icon: Shield,
         permission: "roles.view",
+      },
+      {
+        label: "Profil Perusahaan",
+        href: "/settings/company",
+        icon: Building2,
+        permission: "settings.update",
       },
       {
         label: "Jadwal Publik",

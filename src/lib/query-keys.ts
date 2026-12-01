@@ -33,6 +33,9 @@ export const queryKeys = {
       ["public-schedules", "list", params] as const,
     settings: ["public-schedules", "settings"] as const,
   },
+  companySetting: {
+    all: ["company-setting"] as const,
+  },
   media: {
     all: ["media"] as const,
     list: (filters: Record<string, unknown>) =>

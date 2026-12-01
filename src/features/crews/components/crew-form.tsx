@@ -25,9 +25,14 @@ import { toDateOnly } from "@/utils/date";
 interface CrewFormProps {
   crew?: Crew;
   onSaved?: (crew: Crew) => void;
+  onCancel?: () => void;
 }
 
-export function CrewForm({ crew, onSaved }: CrewFormProps): React.JSX.Element {
+export function CrewForm({
+  crew,
+  onSaved,
+  onCancel,
+}: CrewFormProps): React.JSX.Element {
   const router = useRouter();
   const isEdit = Boolean(crew);
 
@@ -127,11 +132,15 @@ export function CrewForm({ crew, onSaved }: CrewFormProps): React.JSX.Element {
               type="button"
               variant="outline"
               onClick={() => {
-                router.push("/crews");
+                if (onCancel) {
+                  onCancel();
+                } else {
+                  router.push("/crews");
+                }
               }}
               className="h-9 rounded-xl px-4 text-xs font-semibold"
             >
-              Kembali
+              {onCancel ? "Batal" : "Kembali"}
             </Button>
             <Button
               type="submit"

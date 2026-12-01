@@ -1,18 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bus, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormInput } from "@/components/forms/form-input";
+import { CompanyBrandMark } from "@/components/shared/company-brand-mark";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import {
   loginSchema,
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema";
+
+interface LoginFormProps {
+  companyName?: string;
+  companyLogoUrl?: string | null;
+}
 
 function resolveSafeCallbackUrl(rawUrl: string | null): string {
   if (!rawUrl || !rawUrl.startsWith("/") || rawUrl.startsWith("//")) {
@@ -21,7 +28,10 @@ function resolveSafeCallbackUrl(rawUrl: string | null): string {
   return rawUrl;
 }
 
-export function LoginForm(): React.JSX.Element {
+export function LoginForm({
+  companyName = env.NEXT_PUBLIC_APP_NAME,
+  companyLogoUrl,
+}: LoginFormProps): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
@@ -64,11 +74,15 @@ export function LoginForm(): React.JSX.Element {
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
       <div className="mb-6 space-y-2 text-center">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <Bus className="size-6" />
-        </div>
+        <CompanyBrandMark
+          name={companyName}
+          logoUrl={companyLogoUrl}
+          size="lg"
+          fallbackTone="soft"
+          className="mx-auto"
+        />
         <h1 className="text-xl font-bold tracking-tight text-foreground">
-          TransManagement
+          {companyName}
         </h1>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Masuk untuk memantau armada kendaraan, data crew, dokumen, dan jadwal operasional.

@@ -38,6 +38,7 @@ export function formatModuleLabel(moduleKey: string): string {
     users: "Pengguna",
     roles: "Role & Akses",
     media: "Galeri Media",
+    settings: "Pengaturan",
   };
   return map[moduleKey] ?? moduleKey;
 }

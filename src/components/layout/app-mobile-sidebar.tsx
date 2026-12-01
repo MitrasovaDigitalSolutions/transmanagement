@@ -1,8 +1,8 @@
 "use client";
 
-import { Bus } from "lucide-react";
 import Link from "next/link";
 import { AppNavList } from "@/components/layout/app-nav-list";
+import { CompanyBrandMark } from "@/components/shared/company-brand-mark";
 import { Scrollable } from "@/components/ui/scrollable";
 import {
   Sheet,
@@ -14,10 +14,12 @@ import { useSidebarStore } from "@/stores/sidebar-store";
 
 interface AppMobileSidebarProps {
   brandName: string;
+  logoUrl?: string | null;
 }
 
 export function AppMobileSidebar({
   brandName,
+  logoUrl,
 }: AppMobileSidebarProps): React.JSX.Element {
   const { isMobileOpen, setMobileOpen } = useSidebarStore();
 
@@ -36,10 +38,8 @@ export function AppMobileSidebar({
               />
             }
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
-              <Bus className="size-4" />
-            </span>
-            <span>{brandName}</span>
+            <CompanyBrandMark name={brandName} logoUrl={logoUrl} size="sm" />
+            <span className="truncate">{brandName}</span>
           </SheetTitle>
         </SheetHeader>
 

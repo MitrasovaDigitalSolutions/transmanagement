@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { CrewBottomNav } from "@/components/layout/crew-bottom-nav";
+import { getPublicCompanySetting } from "@/features/company-settings/repositories/company-setting.repository";
+import { resolveCompanyDisplayName } from "@/features/company-settings/utils/company-brand";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
 import { AuthProvider } from "@/providers/auth-provider";
 
@@ -13,7 +15,10 @@ interface AppLayoutProps {
 export default async function AppLayout({
   children,
 }: AppLayoutProps): Promise<React.JSX.Element> {
-  const session = await getAppSession();
+  const [session, company] = await Promise.all([
+    getAppSession(),
+    getPublicCompanySetting(),
+  ]);
   if (!session?.accessToken) {
     redirect("/login");
   }
@@ -23,10 +28,15 @@ export default async function AppLayout({
     redirect("/api/auth/signout?callbackUrl=/login");
   }
 
+  const companyName = resolveCompanyDisplayName(company.name);
+
   return (
     <AuthProvider user={user}>
       <div className="flex min-h-screen w-full bg-background text-foreground">
-        <AppSidebar />
+        <AppSidebar
+          companyName={companyName}
+          companyLogoUrl={company.logo_url}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader />

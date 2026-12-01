@@ -10,6 +10,8 @@ export default function NewCrewPage(): React.JSX.Element {
   return (
     <div className="space-y-6">
       <PageHeader
+        backHref="/crews"
+        backLabel="Daftar Crew"
         title="Tambah Crew Baru"
         description="Daftarkan driver atau kondektur baru. Foto SIM dapat diunggah setelah data tersimpan."
       />

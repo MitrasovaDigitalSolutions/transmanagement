@@ -176,3 +176,8 @@ export interface PublicScheduleMeta {
 export interface PublicScheduleSetting {
   show_crew: boolean;
 }
+
+export interface CompanySetting {
+  name: string | null;
+  logo_url: string | null;
+}

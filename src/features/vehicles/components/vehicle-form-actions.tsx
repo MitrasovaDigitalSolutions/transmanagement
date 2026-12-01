@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 interface VehicleFormActionsProps {
   isEdit: boolean;
   isPending: boolean;
+  onCancel?: () => void;
 }
 
 export function VehicleFormActions({
   isEdit,
   isPending,
+  onCancel,
 }: VehicleFormActionsProps): React.JSX.Element {
   const router = useRouter();
 
@@ -21,11 +23,15 @@ export function VehicleFormActions({
         type="button"
         variant="outline"
         onClick={() => {
-          router.push("/vehicles");
+          if (onCancel) {
+            onCancel();
+          } else {
+            router.push("/vehicles");
+          }
         }}
         className="h-9 rounded-xl px-4 text-xs font-semibold"
       >
-        Kembali
+        {onCancel ? "Batal" : "Kembali"}
       </Button>
       <Button
         type="submit"

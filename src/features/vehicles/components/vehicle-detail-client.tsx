@@ -77,6 +77,9 @@ export function VehicleDetailClient({
                 setIsEditing(false);
                 router.refresh();
               }}
+              onCancel={() => {
+                setIsEditing(false);
+              }}
             />
           ) : (
             <VehicleInfoCard

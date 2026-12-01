@@ -26,12 +26,14 @@ interface VehicleFormProps {
   vehicle?: Vehicle;
   vehicleTypes: VehicleType[];
   onSaved?: (vehicle: Vehicle) => void;
+  onCancel?: () => void;
 }
 
 export function VehicleForm({
   vehicle,
   vehicleTypes,
   onSaved,
+  onCancel,
 }: VehicleFormProps): React.JSX.Element {
   const router = useRouter();
   const isEdit = Boolean(vehicle);
@@ -151,7 +153,11 @@ export function VehicleForm({
             description="Nonaktifkan jika unit sudah dijual atau pensiun permanen."
           />
 
-          <VehicleFormActions isEdit={isEdit} isPending={mutation.isPending} />
+          <VehicleFormActions
+            isEdit={isEdit}
+            isPending={mutation.isPending}
+            onCancel={onCancel}
+          />
         </form>
       </FormProvider>
     </Card>

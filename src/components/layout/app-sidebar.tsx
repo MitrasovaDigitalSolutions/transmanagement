@@ -1,14 +1,24 @@
 "use client";
 
-import { Bus, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import Link from "next/link";
 import { AppMobileSidebar } from "@/components/layout/app-mobile-sidebar";
 import { AppNavList } from "@/components/layout/app-nav-list";
+import { CompanyBrandMark } from "@/components/shared/company-brand-mark";
 import { Scrollable } from "@/components/ui/scrollable";
+import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/stores/sidebar-store";
 
-export function AppSidebar(): React.JSX.Element {
+interface AppSidebarProps {
+  companyName?: string;
+  companyLogoUrl?: string | null;
+}
+
+export function AppSidebar({
+  companyName = env.NEXT_PUBLIC_APP_NAME,
+  companyLogoUrl,
+}: AppSidebarProps): React.JSX.Element {
   const { isCollapsed, toggle } = useSidebarStore();
 
   return (
@@ -46,13 +56,15 @@ export function AppSidebar(): React.JSX.Element {
               isCollapsed && "justify-center"
             )}
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
-              <Bus className="size-4" />
-            </span>
+            <CompanyBrandMark
+              name={companyName}
+              logoUrl={companyLogoUrl}
+              size="sm"
+            />
             {isCollapsed ? null : (
               <span className="min-w-0">
                 <span className="block truncate text-sm font-bold tracking-tight text-foreground">
-                  TransManagement
+                  {companyName}
                 </span>
                 <span className="block truncate text-[10px] font-medium text-muted-foreground">
                   Fleet Console
@@ -67,7 +79,7 @@ export function AppSidebar(): React.JSX.Element {
         </Scrollable>
       </aside>
 
-      <AppMobileSidebar brandName="TransManagement" />
+      <AppMobileSidebar brandName={companyName} logoUrl={companyLogoUrl} />
     </>
   );
 }

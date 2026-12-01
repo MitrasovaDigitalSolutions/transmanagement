@@ -1,9 +1,11 @@
-import { ArrowLeft, Bus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { CompanyBrandMark } from "@/components/shared/company-brand-mark";
 import { Button } from "@/components/ui/button";
-import { env } from "@/config/env";
+import { getPublicCompanySetting } from "@/features/company-settings/repositories/company-setting.repository";
+import { resolveCompanyDisplayName } from "@/features/company-settings/utils/company-brand";
 import { PublicScheduleClient } from "@/features/public-schedules/components/public-schedule-client";
 import { loadPublicPageInitialData } from "@/features/public-schedules/utils/public-page-params";
 import { LANDING_PAGE_URL } from "@/features/public-schedules/utils/public-schedule-helpers";
@@ -32,20 +34,25 @@ export default async function PublicJadwalPage({
 }: PublicJadwalPageProps): Promise<React.JSX.Element> {
   const params = await searchParams;
   const state = parsePublicPageParams(params);
-  const { vehicles, schedules, hasError } =
-    await loadPublicPageInitialData(state);
+  const [{ vehicles, schedules, hasError }, company] = await Promise.all([
+    loadPublicPageInitialData(state),
+    getPublicCompanySetting(),
+  ]);
+  const companyName = resolveCompanyDisplayName(company.name);
 
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between gap-2.5 px-3.5 sm:max-w-3xl sm:px-6 lg:max-w-5xl">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Bus className="size-4" />
-            </div>
+            <CompanyBrandMark
+              name={companyName}
+              logoUrl={company.logo_url}
+              size="sm"
+            />
             <div className="min-w-0">
               <p className="truncate text-xs font-extrabold text-foreground sm:text-sm">
-                {env.NEXT_PUBLIC_APP_NAME}
+                {companyName}
               </p>
               <p className="hidden text-[11px] text-muted-foreground sm:block">
                 Cek Ketersediaan & Jadwal Armada

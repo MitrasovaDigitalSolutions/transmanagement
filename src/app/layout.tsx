@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import { env } from "@/config/env";
+import { getPublicCompanySetting } from "@/features/company-settings/repositories/company-setting.repository";
+import { resolveCompanyDisplayName } from "@/features/company-settings/utils/company-brand";
 import { ProgressProvider } from "@/providers/progress-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
@@ -13,14 +14,19 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: env.NEXT_PUBLIC_APP_NAME,
-    template: `%s | ${env.NEXT_PUBLIC_APP_NAME}`,
-  },
-  description:
-    "Sistem manajemen operasional armada kendaraan, crew, dokumen, dan jadwal perjalanan.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const company = await getPublicCompanySetting();
+  const brandName = resolveCompanyDisplayName(company.name);
+
+  return {
+    title: {
+      default: brandName,
+      template: `%s | ${brandName}`,
+    },
+    description:
+      "Sistem manajemen operasional armada kendaraan, crew, dokumen, dan jadwal perjalanan.",
+  };
+}
 
 interface RootLayoutProps {
   children: React.ReactNode;

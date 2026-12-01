@@ -71,6 +71,9 @@ export function CrewDetailClient({
             setIsEditing(false);
             router.refresh();
           }}
+          onCancel={() => {
+            setIsEditing(false);
+          }}
         />
       ) : (
         <CrewInfoCard

@@ -38,6 +38,8 @@ export default async function CrewDetailPage({
   return (
     <div className="space-y-6">
       <PageHeader
+        backHref="/crews"
+        backLabel="Daftar Crew"
         title={crew.name}
         description={
           crew.type === "driver"
