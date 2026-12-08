@@ -106,8 +106,8 @@ export function useScheduleCalendar({
   const [modalVehicleId, setModalVehicleId] = useState<number | null>(null);
   const [modalDateYmd, setModalDateYmd] = useState(todayJakarta());
 
-  const canCreate = can("schedules.create");
-  const canUpdate = can("schedules.update");
+  const canCreate = can("bookings.create");
+  const canUpdate = can("bookings.update");
   const numericVehicleId = selectedVehicleId ? Number(selectedVehicleId) : null;
 
   const query = useQuery({
@@ -179,8 +179,7 @@ export function useScheduleCalendar({
     setActiveSchedule(schedule);
     setModalVehicleId(schedule.vehicle_id);
     setModalDateYmd(schedule.schedule_date.slice(0, 10));
-    if (canUpdate) setFormOpen(true);
-    else setDetailOpen(true);
+    setDetailOpen(true);
   };
 
   const handleOpenCreate = (vehicleId: number | null, ymd: string): void => {

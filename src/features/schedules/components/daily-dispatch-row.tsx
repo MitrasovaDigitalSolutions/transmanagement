@@ -47,7 +47,9 @@ export function DailyDispatchRow({
           </div>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {status === "in_use" ? "Jam belum diisi" : "—"}
+            {status === "booked" || status === "in_use"
+              ? "Jam belum diisi"
+              : "—"}
           </span>
         )}
       </td>

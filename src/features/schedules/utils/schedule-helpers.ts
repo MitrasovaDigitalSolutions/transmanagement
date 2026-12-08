@@ -22,8 +22,8 @@ export const SCHEDULE_STATUS_META: Record<ScheduleStatus, ScheduleStatusStyle> =
     dotClass: "bg-emerald-500",
     cardAccentClass: "border-l-4 border-l-emerald-500",
   },
-  in_use: {
-    label: "Bertugas",
+  booked: {
+    label: "Terbooking",
     shortLabel: "Booking",
     pillClass:
       "border-blue-500/30 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
@@ -31,6 +31,16 @@ export const SCHEDULE_STATUS_META: Record<ScheduleStatus, ScheduleStatusStyle> =
       "border-blue-500/30 bg-blue-50/80 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200",
     dotClass: "bg-blue-500",
     cardAccentClass: "border-l-4 border-l-blue-500",
+  },
+  in_use: {
+    label: "Bertugas",
+    shortLabel: "Bertugas",
+    pillClass:
+      "border-sky-500/30 bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+    cellClass:
+      "border-sky-500/30 bg-sky-50/80 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200",
+    dotClass: "bg-sky-500",
+    cardAccentClass: "border-l-4 border-l-sky-500",
   },
   maintenance: {
     label: "Perawatan",
@@ -88,7 +98,7 @@ export function getDaySummary(
   let off = 0;
 
   for (const s of daySchedules) {
-    if (s.status === "in_use") {
+    if (s.status === "booked" || s.status === "in_use") {
       booked += 1;
     } else if (s.status === "maintenance") {
       maintenance += 1;

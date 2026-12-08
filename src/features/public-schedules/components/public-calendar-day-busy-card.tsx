@@ -18,9 +18,10 @@ export function PublicCalendarDayBusyCard({
   const first = busySchedules.at(0);
   const timeStr = toTime(first?.departure_time);
   const destination = first?.destination ?? null;
-  const driver = showCrew && first?.status === "in_use" ? first.driver : null;
-  const kondektur =
-    showCrew && first?.status === "in_use" ? first.kondektur : null;
+  const isBookedStatus =
+    first?.status === "booked" || first?.status === "in_use";
+  const driver = showCrew && isBookedStatus ? first.driver : null;
+  const kondektur = showCrew && isBookedStatus ? first.kondektur : null;
 
   return (
     <div className="space-y-1 rounded-xl border border-border border-l-4 border-l-rose-500 bg-muted/25 p-2.5">

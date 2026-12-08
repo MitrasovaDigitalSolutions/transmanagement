@@ -5,16 +5,17 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fetchScheduleLookupsAction } from "@/features/schedules/actions/schedules.actions";
-import { ScheduleFormModal } from "@/features/schedules/components/schedule-form-modal";
+import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuth } from "@/providers/auth-provider";
-import type { Crew, Vehicle } from "@/types/domain.types";
+import type { Crew, Facility, Vehicle } from "@/types/domain.types";
 import { todayJakarta } from "@/utils/date";
 
 interface ScheduleLookupsData {
   vehicles: Vehicle[];
   drivers: Crew[];
   kondekturs: Crew[];
+  facilities: Facility[];
 }
 
 async function loadScheduleLookups(): Promise<ScheduleLookupsData> {
@@ -27,7 +28,7 @@ async function loadScheduleLookups(): Promise<ScheduleLookupsData> {
 
 export function QuickAddScheduleButton(): React.JSX.Element | null {
   const { can } = useAuth();
-  const canCreate = can("schedules.create");
+  const canCreate = can("bookings.create");
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -68,15 +69,16 @@ export function QuickAddScheduleButton(): React.JSX.Element | null {
         <span>Tambah Jadwal</span>
       </Button>
 
-      <ScheduleFormModal
+      <BookingFormModal
         open={open}
         onOpenChange={setOpen}
-        schedule={null}
+        booking={null}
         defaultVehicleId={null}
         defaultDate={todayJakarta()}
         vehicles={data?.vehicles ?? []}
         drivers={data?.drivers ?? []}
         kondekturs={data?.kondekturs ?? []}
+        facilities={data?.facilities ?? []}
       />
     </>
   );

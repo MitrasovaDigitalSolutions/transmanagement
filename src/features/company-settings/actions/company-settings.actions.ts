@@ -36,15 +36,29 @@ export async function updateCompanyNameAction(
   }
 
   return withAuthAction("settings.update", async ({ accessToken }) => {
-    const data = await companySettingRepository.updateName(
-      parsed.data.name,
+    const data = await companySettingRepository.update(
+      {
+        name: parsed.data.name,
+        bank_name: parsed.data.bank_name?.trim()
+          ? parsed.data.bank_name.trim()
+          : null,
+        bank_account_number: parsed.data.bank_account_number?.trim()
+          ? parsed.data.bank_account_number.trim()
+          : null,
+        bank_account_name: parsed.data.bank_account_name?.trim()
+          ? parsed.data.bank_account_name.trim()
+          : null,
+        office_address: parsed.data.office_address?.trim()
+          ? parsed.data.office_address.trim()
+          : null,
+      },
       accessToken
     );
     revalidateCompanyBrandingCache();
     return {
       success: true,
       data,
-      message: "Nama perusahaan berhasil diperbarui.",
+      message: "Profil perusahaan berhasil diperbarui.",
     };
   });
 }

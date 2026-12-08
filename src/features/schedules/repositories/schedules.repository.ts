@@ -2,9 +2,9 @@ import "server-only";
 import { serverApi } from "@/lib/http/server-api";
 import type {
   Crew,
-  CrewType,
   DailyScheduleItem,
   DailyScheduleMeta,
+  Facility,
   Schedule,
   ScheduleStatus,
   Vehicle,
@@ -136,11 +136,18 @@ export const schedulesRepository = {
     return [...first.data, ...rest.flatMap((r) => r.data)];
   },
 
-  async listActiveCrews(type: CrewType, token?: string): Promise<Crew[]> {
+  async listActiveCrews(token?: string): Promise<Crew[]> {
     const res = await serverApi.getPaginated<Crew>("/crews", {
       token,
-      query: { type, status: "active", per_page: 100 },
+      query: { status: "active", per_page: 100 },
     });
     return res.data;
+  },
+
+  async listActiveFacilities(token?: string): Promise<Facility[]> {
+    return serverApi.get<Facility[]>("/facilities", {
+      token,
+      query: { active: 1 },
+    });
   },
 };

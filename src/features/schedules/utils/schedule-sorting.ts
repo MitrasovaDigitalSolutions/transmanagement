@@ -7,6 +7,7 @@ import type {
 import { formatDateId, shiftDateOnly, toTime } from "@/utils/date";
 
 export const STATUS_MONITORING_WEIGHT: Record<ScheduleStatus, number> = {
+  booked: 0,
   in_use: 0,
   maintenance: 1,
   off: 2,
@@ -36,7 +37,7 @@ export function isMissingDriverAlert(
   status: ScheduleStatus,
   schedule: Schedule | null
 ): boolean {
-  if (status !== "in_use") return false;
+  if (status !== "booked" && status !== "in_use") return false;
   return !schedule?.driver && !schedule?.driver_id;
 }
 
@@ -48,7 +49,7 @@ export function sortDailyItemsForMonitoring(
       STATUS_MONITORING_WEIGHT[a.status] - STATUS_MONITORING_WEIGHT[b.status];
     if (weightDiff !== 0) return weightDiff;
 
-    if (a.status === "in_use") {
+    if (a.status === "booked" || a.status === "in_use") {
       const timeDiff = compareDepartureTime(
         a.schedule?.departure_time,
         b.schedule?.departure_time
@@ -100,6 +101,9 @@ export function matchesDailySearch(
     item.schedule?.driver?.name,
     item.schedule?.kondektur?.name,
     item.schedule?.notes,
+    item.schedule?.bookingDetail?.customer_name,
+    item.schedule?.bookingDetail?.customer_phone,
+    item.schedule?.bookingDetail?.marketing?.name,
   ];
 
   return fields.some(
@@ -113,7 +117,7 @@ export function sortSchedulesByPriority(schedules: Schedule[]): Schedule[] {
       STATUS_MONITORING_WEIGHT[a.status] - STATUS_MONITORING_WEIGHT[b.status];
     if (weightDiff !== 0) return weightDiff;
 
-    if (a.status === "in_use") {
+    if (a.status === "booked" || a.status === "in_use") {
       const timeDiff = compareDepartureTime(a.departure_time, b.departure_time);
       if (timeDiff !== 0) return timeDiff;
     }
@@ -164,7 +168,7 @@ export function buildSortedDayDetailRows(
       ready.push(row);
     } else {
       active.push(row);
-      if (status === "in_use") inUse += 1;
+      if (status === "booked" || status === "in_use") inUse += 1;
       else unavailable += 1;
     }
   }
@@ -174,7 +178,7 @@ export function buildSortedDayDetailRows(
       STATUS_MONITORING_WEIGHT[a.status] - STATUS_MONITORING_WEIGHT[b.status];
     if (weightDiff !== 0) return weightDiff;
 
-    if (a.status === "in_use") {
+    if (a.status === "booked" || a.status === "in_use") {
       const timeDiff = compareDepartureTime(
         a.schedule?.departure_time,
         b.schedule?.departure_time

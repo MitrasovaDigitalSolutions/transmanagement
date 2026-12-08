@@ -64,8 +64,7 @@ export function PublicUnavailableVehicleCard({
             {vehicle.name}
           </h3>
           <p className="truncate text-[11px] text-muted-foreground">
-            {vehicle.vehicle_type.name} · {vehicle.code} (
-            <span className="font-mono">{vehicle.plate_number}</span>)
+            {vehicle.vehicle_type.name} · {vehicle.code}
           </p>
         </div>
       </div>
@@ -78,7 +77,7 @@ export function PublicUnavailableVehicleCard({
           const timeStr = toTime(sched.departure_time);
           const showItemCrew =
             showCrew &&
-            sched.status === "in_use" &&
+            (sched.status === "booked" || sched.status === "in_use") &&
             Boolean(sched.driver ?? sched.kondektur);
           return (
             <div

@@ -5,10 +5,12 @@ import { Building2, Loader2, Save } from "lucide-react";
 import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { FormInput } from "@/components/forms/form-input";
+import { FormTextarea } from "@/components/forms/form-textarea";
 import { CompanyBrandMark } from "@/components/shared/company-brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { updateCompanyNameAction } from "@/features/company-settings/actions/company-settings.actions";
+import { CompanyBankFields } from "@/features/company-settings/components/company-bank-fields";
 import { CompanyLogoCard } from "@/features/company-settings/components/company-logo-card";
 import {
   companySettingSchema,
@@ -33,6 +35,10 @@ export function CompanySettingsClient({
     resolver: zodResolver(companySettingSchema),
     defaultValues: {
       name: initialSetting.name ?? "",
+      bank_name: initialSetting.bank_name ?? "",
+      bank_account_number: initialSetting.bank_account_number ?? "",
+      bank_account_name: initialSetting.bank_account_name ?? "",
+      office_address: initialSetting.office_address ?? "",
     },
   });
 
@@ -45,7 +51,13 @@ export function CompanySettingsClient({
     invalidateKeys: [queryKeys.companySetting.all],
     onSuccess: (data) => {
       setCompany(data);
-      methods.reset({ name: data.name ?? "" });
+      methods.reset({
+        name: data.name ?? "",
+        bank_name: data.bank_name ?? "",
+        bank_account_number: data.bank_account_number ?? "",
+        bank_account_name: data.bank_account_name ?? "",
+        office_address: data.office_address ?? "",
+      });
     },
     onError: (result) => {
       applyServerErrors(result.fieldErrors);
@@ -91,12 +103,7 @@ export function CompanySettingsClient({
         </div>
 
         <FormProvider {...methods}>
-          <form
-            onSubmit={(e) => {
-              void handleSubmit(e);
-            }}
-            className="space-y-4"
-          >
+          <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-4">
             <FormInput<CompanySettingFormValues>
               name="name"
               label="Nama Perusahaan"
@@ -105,7 +112,13 @@ export function CompanySettingsClient({
               helperText="Maksimal 150 karakter."
               required
             />
-
+            <FormTextarea<CompanySettingFormValues>
+              name="office_address"
+              label="Alamat Kantor (Opsional)"
+              placeholder="Contoh: Jl. Sudirman No. 12, Surakarta"
+              rows={2}
+            />
+            <CompanyBankFields />
             <div className="flex justify-end border-t border-border pt-3">
               <Button
                 type="submit"
@@ -120,7 +133,7 @@ export function CompanySettingsClient({
                 ) : (
                   <>
                     <Save className="size-3.5" />
-                    <span>Simpan Nama</span>
+                    <span>Simpan Profil</span>
                   </>
                 )}
               </Button>

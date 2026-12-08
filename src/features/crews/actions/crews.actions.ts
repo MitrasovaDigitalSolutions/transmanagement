@@ -23,24 +23,21 @@ export async function saveCrewAction(
 
   const permission = id ? "crews.update" : "crews.create";
   return withAuthAction(permission, async ({ accessToken }) => {
-    const isDriver = parsed.data.type === "driver";
+    const rawSimType = parsed.data.sim_type;
     const simTypeValue: SimType | null =
-      isDriver && parsed.data.sim_type ? parsed.data.sim_type : null;
+      rawSimType && rawSimType.length > 0 ? rawSimType : null;
 
     const payload = {
       name: parsed.data.name.trim(),
-      type: parsed.data.type,
       nik: parsed.data.nik?.trim() ? parsed.data.nik.trim() : null,
       phone: parsed.data.phone?.trim() ? parsed.data.phone.trim() : null,
-      sim_number:
-        isDriver && parsed.data.sim_number?.trim()
-          ? parsed.data.sim_number.trim()
-          : null,
+      sim_number: parsed.data.sim_number?.trim()
+        ? parsed.data.sim_number.trim()
+        : null,
       sim_type: simTypeValue,
-      sim_expires_at:
-        isDriver && parsed.data.sim_expires_at?.trim()
-          ? parsed.data.sim_expires_at.trim()
-          : null,
+      sim_expires_at: parsed.data.sim_expires_at?.trim()
+        ? parsed.data.sim_expires_at.trim()
+        : null,
       address: parsed.data.address?.trim() ? parsed.data.address.trim() : null,
       status: parsed.data.is_active ? ("active" as const) : ("inactive" as const),
     };

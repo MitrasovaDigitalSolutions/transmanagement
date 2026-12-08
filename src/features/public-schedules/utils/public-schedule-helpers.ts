@@ -91,7 +91,9 @@ export function computeRangeAvailability(
       vehicle,
       busySchedules: sortedBusy,
       busyDates,
-      hasBooked: sortedBusy.some((s) => s.status === "in_use"),
+      hasBooked: sortedBusy.some(
+        (s) => s.status === "booked" || s.status === "in_use"
+      ),
       totalDays,
     });
   }
@@ -128,29 +130,12 @@ export function groupBusySchedulesByDate(
   return map;
 }
 
-export function derivePublicVehicleTypesFromVehicles(
-  vehicles: PublicVehicle[]
-): { id: number; name: string }[] {
-  const seen = new Map<number, string>();
-  for (const vehicle of vehicles) {
-    if (!seen.has(vehicle.vehicle_type.id)) {
-      seen.set(vehicle.vehicle_type.id, vehicle.vehicle_type.name);
-    }
-  }
-  return Array.from(seen.entries())
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
 export function filterVehiclesBySelection(
   vehicles: PublicVehicle[],
-  typeId: string,
   vehicleId: string
 ): PublicVehicle[] {
-  return vehicles.filter((v) => {
-    if (vehicleId && String(v.id) !== vehicleId) return false;
-    return !typeId || String(v.vehicle_type.id) === typeId;
-  });
+  if (!vehicleId) return vehicles;
+  return vehicles.filter((v) => String(v.id) === vehicleId);
 }
 
 export function getUpcomingWeekendRange(todayYmd: string): {

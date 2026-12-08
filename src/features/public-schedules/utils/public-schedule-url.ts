@@ -1,5 +1,4 @@
 import type { OptionItem } from "@/components/ui/input-option";
-import { derivePublicVehicleTypesFromVehicles } from "@/features/public-schedules/utils/public-schedule-helpers";
 import type {
   PublicScheduleItem,
   PublicScheduleMeta,
@@ -9,10 +8,10 @@ import {
   buildMonthGrid,
   type CalendarGridDay,
   currentMonthJakarta,
-  monthRange,
+  monthGridRange,
 } from "@/utils/date";
 
-export type PublicViewTab = "availability" | "calendar";
+export type PublicViewTab = "availability" | "calendar" | "fleet";
 
 export interface PublicUrlState {
   tab: PublicViewTab;
@@ -20,7 +19,6 @@ export interface PublicUrlState {
   to: string;
   ym: string;
   vehicleId: string;
-  typeId: string;
 }
 
 interface PublicSchedulesApiPayload {
@@ -40,8 +38,10 @@ function readParam(val: string | string[] | undefined): string {
 export function parsePublicPageParams(
   params: Record<string, string | string[] | undefined>
 ): PublicUrlState {
-  const tab: PublicViewTab =
-    readParam(params.tab) === "calendar" ? "calendar" : "availability";
+  const rawTab = readParam(params.tab);
+  let tab: PublicViewTab = "availability";
+  if (rawTab === "calendar") tab = "calendar";
+  else if (rawTab === "fleet") tab = "fleet";
 
   const rawFrom = readParam(params.from) || readParam(params.date);
   const from = YMD_PATTERN.test(rawFrom) ? rawFrom : "";
@@ -61,12 +61,15 @@ export function parsePublicPageParams(
     to,
     ym,
     vehicleId: readParam(params.vehicle),
-    typeId: readParam(params.type),
   };
 }
 
 export function buildPublicQueryString(state: PublicUrlState): string {
   const params = new URLSearchParams();
+  if (state.tab === "fleet") {
+    params.set("tab", "fleet");
+    return params.toString();
+  }
   if (state.tab === "calendar") {
     params.set("tab", "calendar");
     params.set("month", state.ym);
@@ -74,7 +77,6 @@ export function buildPublicQueryString(state: PublicUrlState): string {
     params.set("from", state.from);
     params.set("to", state.to || state.from);
   }
-  if (state.typeId) params.set("type", state.typeId);
   if (state.vehicleId) params.set("vehicle", state.vehicleId);
   return params.toString();
 }
@@ -88,16 +90,6 @@ export function syncPublicBrowserUrl(state: PublicUrlState): void {
   window.history.replaceState(null, "", nextUrl);
 }
 
-export function buildPublicTypeOptions(vehicles: PublicVehicle[]): OptionItem[] {
-  return [
-    { value: "", label: "Semua Tipe Armada" },
-    ...derivePublicVehicleTypesFromVehicles(vehicles).map((t) => ({
-      value: String(t.id),
-      label: t.name,
-    })),
-  ];
-}
-
 export function buildPublicVehicleOptions(
   vehicles: PublicVehicle[]
 ): OptionItem[] {
@@ -106,7 +98,7 @@ export function buildPublicVehicleOptions(
     ...vehicles.map((v) => ({
       value: String(v.id),
       label: `${v.name} (${v.seat_capacity} kursi)`,
-      description: `${v.code} · ${v.plate_number}`,
+      description: `${v.code} · ${v.vehicle_type.name}`,
     })),
   ];
 }
@@ -130,8 +122,11 @@ export function resolvePublicFetchWindow(
   ym: string,
   submittedRange: { from: string; to: string } | null
 ): Record<string, string> | null {
+  if (tab === "fleet") {
+    return null;
+  }
   if (tab === "calendar") {
-    const r = monthRange(ym);
+    const r = monthGridRange(ym);
     return { from: r.from, to: r.to };
   }
   return submittedRange

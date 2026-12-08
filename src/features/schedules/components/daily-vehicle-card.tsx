@@ -35,7 +35,7 @@ export function DailyVehicleCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        {status === "in_use" ? (
+        {status === "booked" || status === "in_use" ? (
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {timeStr ? (
               <span className="inline-flex items-center gap-1 font-mono text-sm font-extrabold text-foreground tabular-nums">

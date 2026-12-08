@@ -35,10 +35,23 @@ export function formatModuleLabel(moduleKey: string): string {
     "vehicle-types": "Tipe Kendaraan",
     crews: "Crew",
     schedules: "Jadwal",
+    bookings: "Booking",
+    facilities: "Fasilitas",
     users: "Pengguna",
     roles: "Role & Akses",
     media: "Galeri Media",
     settings: "Pengaturan",
   };
   return map[moduleKey] ?? moduleKey;
+}
+
+export function formatRupiah(amount: number): string {
+  if (!Number.isFinite(amount)) {
+    return "Rp 0";
+  }
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Math.round(amount));
 }

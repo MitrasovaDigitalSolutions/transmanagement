@@ -1,7 +1,6 @@
 "use client";
 
 import { Phone, User } from "lucide-react";
-import { CrewTypeBadge } from "@/components/domain/crew-type-badge";
 import { ExpiryBadge } from "@/components/domain/expiry-badge";
 import type { DataTableColumnDef } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -16,8 +15,7 @@ export function buildCrewColumns(): DataTableColumnDef<Crew>[] {
       header: "Nama Crew",
       cell: ({ row }) => {
         const crew = row.original;
-        const simState =
-          crew.type === "driver" ? getExpiryState(crew.sim_expires_at) : null;
+        const simState = getExpiryState(crew.sim_expires_at);
         return (
           <div
             className={cn(
@@ -40,11 +38,6 @@ export function buildCrewColumns(): DataTableColumnDef<Crew>[] {
       },
     },
     {
-      accessorKey: "type",
-      header: "Posisi",
-      cell: ({ row }) => <CrewTypeBadge type={row.original.type} />,
-    },
-    {
       accessorKey: "phone",
       header: "Telepon",
       cell: ({ row }) =>
@@ -62,8 +55,11 @@ export function buildCrewColumns(): DataTableColumnDef<Crew>[] {
       header: "Data SIM",
       cell: ({ row }) => {
         const crew = row.original;
-        if (crew.type !== "driver") {
-          return <span className="text-muted-foreground">Tidak wajib</span>;
+        const hasSimData = Boolean(
+          crew.sim_number ?? crew.sim_type ?? crew.sim_expires_at
+        );
+        if (!hasSimData) {
+          return <span className="text-muted-foreground">Belum ada SIM</span>;
         }
         return (
           <div className="space-y-1">

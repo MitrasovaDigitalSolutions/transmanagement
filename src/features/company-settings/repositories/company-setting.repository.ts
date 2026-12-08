@@ -9,7 +9,19 @@ const COMPANY_REVALIDATE_SECONDS = 60;
 const EMPTY_COMPANY_SETTING: CompanySetting = {
   name: null,
   logo_url: null,
+  bank_name: null,
+  bank_account_number: null,
+  bank_account_name: null,
+  office_address: null,
 };
+
+export interface CompanySettingUpdatePayload {
+  name: string;
+  bank_name: string | null;
+  bank_account_number: string | null;
+  bank_account_name: string | null;
+  office_address: string | null;
+}
 
 interface CompanyApiEnvelope {
   success?: boolean;
@@ -29,6 +41,22 @@ function parseCompanyResponse(payload: unknown): CompanySetting {
     logo_url:
       typeof envelope.data.logo_url === "string"
         ? envelope.data.logo_url
+        : null,
+    bank_name:
+      typeof envelope.data.bank_name === "string"
+        ? envelope.data.bank_name
+        : null,
+    bank_account_number:
+      typeof envelope.data.bank_account_number === "string"
+        ? envelope.data.bank_account_number
+        : null,
+    bank_account_name:
+      typeof envelope.data.bank_account_name === "string"
+        ? envelope.data.bank_account_name
+        : null,
+    office_address:
+      typeof envelope.data.office_address === "string"
+        ? envelope.data.office_address
         : null,
   };
 }
@@ -58,12 +86,13 @@ export const companySettingRepository = {
     return serverApi.get<CompanySetting>("/settings/company", { token });
   },
 
-  updateName(name: string, token?: string): Promise<CompanySetting> {
-    return serverApi.put<CompanySetting>(
-      "/settings/company",
-      { name },
-      { token }
-    );
+  update(
+    payload: CompanySettingUpdatePayload,
+    token?: string
+  ): Promise<CompanySetting> {
+    return serverApi.put<CompanySetting>("/settings/company", payload, {
+      token,
+    });
   },
 
   uploadLogo(formData: FormData, token?: string): Promise<CompanySetting> {

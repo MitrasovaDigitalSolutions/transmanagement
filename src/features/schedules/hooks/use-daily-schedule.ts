@@ -83,8 +83,8 @@ export function useDailySchedule({
   const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
-  const canCreate = can("schedules.create");
-  const canUpdate = can("schedules.update");
+  const canCreate = can("bookings.create");
+  const canUpdate = can("bookings.update");
 
   const handleDateChange = useCallback(
     (nextDate: string): void => {
@@ -165,8 +165,13 @@ export function useDailySchedule({
   const handleItemClick = (item: DailyScheduleItem): void => {
     setSelectedSchedule(item.schedule);
     setSelectedVehicle(item.vehicle);
-    if (item.schedule ? canUpdate : canCreate) setFormOpen(true);
-    else setDetailOpen(true);
+    if (item.schedule) {
+      setDetailOpen(true);
+    } else if (canCreate) {
+      setFormOpen(true);
+    } else {
+      setDetailOpen(true);
+    }
   };
 
   const handleQuickCreate = (): void => {

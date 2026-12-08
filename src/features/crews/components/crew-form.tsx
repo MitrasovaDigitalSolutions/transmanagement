@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { FormInput } from "@/components/forms/form-input";
 import { FormSwitch } from "@/components/forms/form-switch";
 import { FormTextarea } from "@/components/forms/form-textarea";
@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { saveCrewAction } from "@/features/crews/actions/crews.actions";
 import { CrewSimFields } from "@/features/crews/components/crew-sim-fields";
-import { CrewTypeSelector } from "@/features/crews/components/crew-type-selector";
 import {
   crewSchema,
   type CrewFormValues,
@@ -40,7 +39,6 @@ export function CrewForm({
     resolver: zodResolver(crewSchema),
     defaultValues: {
       name: crew?.name ?? "",
-      type: crew?.type ?? "driver",
       nik: crew?.nik ?? "",
       phone: crew?.phone ?? "",
       sim_number: crew?.sim_number ?? "",
@@ -51,7 +49,6 @@ export function CrewForm({
     },
   });
 
-  const selectedType = useWatch({ control: methods.control, name: "type" });
   const applyServerErrors = useServerErrors(methods.setError);
 
   const mutation = useCrudMutation({
@@ -82,13 +79,6 @@ export function CrewForm({
           }}
           className="space-y-4"
         >
-          <CrewTypeSelector
-            value={selectedType}
-            onChange={(val) => {
-              methods.setValue("type", val, { shouldValidate: true });
-            }}
-          />
-
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormInput<CrewFormValues>
               name="name"
@@ -112,7 +102,7 @@ export function CrewForm({
             maxLength={16}
           />
 
-          {selectedType === "driver" ? <CrewSimFields /> : null}
+          <CrewSimFields />
 
           <FormTextarea<CrewFormValues>
             name="address"

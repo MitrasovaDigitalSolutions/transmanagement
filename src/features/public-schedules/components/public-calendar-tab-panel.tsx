@@ -21,9 +21,6 @@ export function PublicCalendarTabPanel({
       <PublicCalendarToolbar
         ym={vm.ym}
         onMonthChange={vm.handleMonthChange}
-        typeId={vm.typeId}
-        onTypeChange={vm.handleTypeChange}
-        typeOptions={vm.typeOptions}
         vehicleId={vm.vehicleId}
         onVehicleChange={vm.handleVehicleChange}
         vehicleOptions={vm.vehicleOptions}

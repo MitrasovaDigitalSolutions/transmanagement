@@ -13,9 +13,6 @@ interface PublicAvailabilityToolbarProps {
   to: string;
   onRangeChange: (nextFrom: string, nextTo: string) => void;
   onSubmitSearch: () => void;
-  typeId: string;
-  onTypeChange: (val: string) => void;
-  typeOptions: OptionItem[];
   vehicleId: string;
   onVehicleChange: (val: string) => void;
   vehicleOptions: OptionItem[];
@@ -29,9 +26,6 @@ export function PublicAvailabilityToolbar({
   to,
   onRangeChange,
   onSubmitSearch,
-  typeId,
-  onTypeChange,
-  typeOptions,
   vehicleId,
   onVehicleChange,
   vehicleOptions,
@@ -120,26 +114,14 @@ export function PublicAvailabilityToolbar({
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {typeOptions.length > 1 ? (
-          <InputOption
-            size="md"
-            searchable={false}
-            value={typeId}
-            options={typeOptions}
-            onValueChange={onTypeChange}
-          />
-        ) : null}
-
-        <InputOption
-          size="md"
-          value={vehicleId}
-          options={vehicleOptions}
-          placeholder="Semua Armada"
-          searchPlaceholder="Cari nama, kode, atau plat..."
-          onValueChange={onVehicleChange}
-        />
-      </div>
+      <InputOption
+        size="md"
+        value={vehicleId}
+        options={vehicleOptions}
+        placeholder="Semua Armada"
+        searchPlaceholder="Cari nama atau kode armada..."
+        onValueChange={onVehicleChange}
+      />
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button

@@ -57,8 +57,7 @@ export function PublicAvailableVehicleCard({
             {vehicle.year ? ` · Tahun ${vehicle.year}` : ""} ·{" "}
             <span className="font-semibold text-foreground/85">
               {vehicle.code}
-            </span>{" "}
-            (<span className="font-mono">{vehicle.plate_number}</span>)
+            </span>
           </p>
         </div>
       </div>

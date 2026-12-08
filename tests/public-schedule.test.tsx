@@ -1,19 +1,41 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PublicAvailableVehicleCard } from "@/features/public-schedules/components/public-available-vehicle-card";
-import { PublicFleetPreview } from "@/features/public-schedules/components/public-fleet-preview";
+import { PublicFleetCatalog } from "@/features/public-schedules/components/public-fleet-catalog";
+import { PublicScheduleClient } from "@/features/public-schedules/components/public-schedule-client";
 import { PublicUnavailableVehicleCard } from "@/features/public-schedules/components/public-unavailable-vehicle-card";
 import {
   computeRangeAvailability,
   getUpcomingWeekendRange,
   groupBusySchedulesByDate,
 } from "@/features/public-schedules/utils/public-schedule-helpers";
-import { parsePublicPageParams } from "@/features/public-schedules/utils/public-schedule-url";
+import {
+  buildPublicQueryString,
+  parsePublicPageParams,
+  resolvePublicFetchWindow,
+} from "@/features/public-schedules/utils/public-schedule-url";
 import type {
   PublicScheduleItem,
   PublicVehicle,
   ScheduleStatus,
 } from "@/types/domain.types";
+
+beforeAll(() => {
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe(): void {
+        /* noop for jsdom */
+      }
+      unobserve(): void {
+        /* noop for jsdom */
+      }
+      disconnect(): void {
+        /* noop for jsdom */
+      }
+    };
+  }
+});
 
 function makeVehicle(id: number, code: string): PublicVehicle {
   return {
@@ -56,17 +78,22 @@ describe("public fleet availability & calendar helpers", () => {
     const rangeState = parsePublicPageParams({
       from: "2026-12-01",
       to: "2026-12-03",
-      type: "2",
+      vehicle: "2",
     });
     expect(rangeState.from).toBe("2026-12-01");
     expect(rangeState.to).toBe("2026-12-03");
-    expect(rangeState.typeId).toBe("2");
+    expect(rangeState.vehicleId).toBe("2");
 
     const invalidEndState = parsePublicPageParams({
       from: "2026-12-05",
       to: "2026-12-01",
     });
     expect(invalidEndState.to).toBe("2026-12-05");
+
+    const fleetState = parsePublicPageParams({ tab: "fleet" });
+    expect(fleetState.tab).toBe("fleet");
+    expect(buildPublicQueryString(fleetState)).toBe("tab=fleet");
+    expect(resolvePublicFetchWindow("fleet", "2026-12", null)).toBeNull();
   });
 
   it("splits available and unavailable vehicles across a date range", () => {
@@ -121,20 +148,30 @@ describe("public fleet availability & calendar helpers", () => {
     });
   });
 
-  it("renders fleet preview and availability cards cleanly with conditional crew", () => {
+  it("renders fleet catalog specs with gallery modal and availability cards cleanly", () => {
     const v1 = makeVehicle(1, "BUS-01");
     const onInspect = vi.fn();
 
-    render(
-      <PublicFleetPreview
-        vehicles={[v1]}
-        onInspectCalendar={onInspect}
-      />
-    );
-    expect(screen.getByText("Daftar Armada Kami")).toBeInTheDocument();
+    render(<PublicFleetCatalog vehicles={[v1]} />);
+    expect(screen.getByText("1 Unit Armada")).toBeInTheDocument();
     expect(screen.getByText("Mitra BUS-01")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Lihat Kalender" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Pilih Unit" })).not.toBeInTheDocument();
+    expect(screen.getByText("BUS-01")).toBeInTheDocument();
+    expect(screen.queryByText("B 7201 MSV")).not.toBeInTheDocument();
+    expect(screen.getByText("47 Kursi")).toBeInTheDocument();
+    expect(screen.getByText("Big Bus SHD")).toBeInTheDocument();
+    expect(screen.queryByText("2024")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Lihat Kalender" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Pilih Unit" })
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Galeri Foto" }));
+    expect(screen.getByText("Galeri Mitra BUS-01")).toBeInTheDocument();
+    expect(
+      screen.getByText("Belum ada foto untuk armada ini.")
+    ).toBeInTheDocument();
 
     render(
       <PublicAvailableVehicleCard
@@ -178,5 +215,80 @@ describe("public fleet availability & calendar helpers", () => {
     );
     expect(screen.getByText("Pak Budi")).toBeInTheDocument();
     expect(screen.getByText("Mas Andi")).toBeInTheDocument();
+  });
+
+  it("preserves original availability filter when returning from Lihat Kalender", () => {
+    const v1 = makeVehicle(2, "BUS-02");
+    const v2 = makeVehicle(3, "BUS-03");
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: [],
+            meta: {
+              current_page: 1,
+              last_page: 1,
+              per_page: 100,
+              total: 0,
+              show_crew: false,
+              date: null,
+              from: "2026-12-01",
+              to: "2026-12-31",
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <PublicScheduleClient
+          initialTab="availability"
+          initialFrom="2026-12-08"
+          initialTo="2026-12-10"
+          initialYm="2026-12"
+          initialVehicleId=""
+          initialVehicles={[v1, v2]}
+          initialSchedules={{
+            data: [],
+            meta: {
+              current_page: 1,
+              last_page: 1,
+              per_page: 100,
+              total: 0,
+              show_crew: false,
+              date: null,
+              from: "2026-12-08",
+              to: "2026-12-10",
+            },
+          }}
+          isEmbed
+        />
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText("Mitra BUS-02")).toBeInTheDocument();
+    expect(screen.getByText("Mitra BUS-03")).toBeInTheDocument();
+
+    const inspectButtons = screen.getAllByRole("button", {
+      name: "Lihat Kalender",
+    });
+    fireEvent.click(inspectButtons[1]);
+
+    expect(
+      screen.getByText("Mitra BUS-03 (47 kursi)")
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Cek Ketersediaan/i }));
+    expect(screen.getByText("Mitra BUS-02")).toBeInTheDocument();
+    expect(screen.getByText("Mitra BUS-03")).toBeInTheDocument();
+
+    fetchSpy.mockRestore();
   });
 });

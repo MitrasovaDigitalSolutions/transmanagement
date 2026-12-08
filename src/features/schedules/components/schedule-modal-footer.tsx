@@ -11,6 +11,8 @@ interface ScheduleModalFooterProps {
   canDelete: boolean;
   isSaving: boolean;
   isDeleting: boolean;
+  deleteLabel?: string;
+  createLabel?: string;
   onDelete: () => void;
   onCancel: () => void;
 }
@@ -20,6 +22,8 @@ export function ScheduleModalFooter({
   canDelete,
   isSaving,
   isDeleting,
+  deleteLabel = "Hapus",
+  createLabel = "Simpan Jadwal",
   onDelete,
   onCancel,
 }: ScheduleModalFooterProps): React.JSX.Element {
@@ -32,11 +36,11 @@ export function ScheduleModalFooter({
   );
   const rangeDays = isMultiDay ? daysBetween(startDate, endDate) : 1;
 
-  let submitLabel = "Simpan Jadwal";
+  let submitLabel = createLabel;
   if (isEdit) {
     submitLabel = "Simpan Perubahan";
   } else if (isMultiDay) {
-    submitLabel = `Simpan ${rangeDays} Hari`;
+    submitLabel = `${createLabel} (${rangeDays} Hari)`;
   }
 
   return (
@@ -51,7 +55,7 @@ export function ScheduleModalFooter({
           className="h-10 gap-1.5 rounded-xl text-xs sm:h-9"
         >
           <Trash2 className="size-3.5" />
-          <span>Hapus</span>
+          <span>{deleteLabel}</span>
         </Button>
       ) : (
         <span />

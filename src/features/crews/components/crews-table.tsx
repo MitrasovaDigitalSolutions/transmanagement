@@ -25,15 +25,8 @@ interface CrewsTableProps {
   crews: Crew[];
   meta: PaginationMeta;
   initialSearch: string;
-  initialType: string;
   initialStatus: string;
 }
-
-const TYPE_OPTIONS = [
-  { value: "", label: "Semua Posisi" },
-  { value: "driver", label: "Driver" },
-  { value: "kondektur", label: "Kondektur" },
-];
 
 const STATUS_OPTIONS = [
   { value: "", label: "Semua Status" },
@@ -45,7 +38,6 @@ export function CrewsTable({
   crews,
   meta,
   initialSearch,
-  initialType,
   initialStatus,
 }: CrewsTableProps): React.JSX.Element {
   const router = useRouter();
@@ -80,11 +72,6 @@ export function CrewsTable({
       <CrewMobileFilters
         search={searchInput}
         onSearchChange={setSearchInput}
-        typeValue={initialType}
-        onTypeChange={(val) => {
-          updateFilters({ type: val });
-        }}
-        typeOptions={TYPE_OPTIONS}
         statusValue={initialStatus}
         onStatusChange={(val) => {
           updateFilters({ status: val });
@@ -106,29 +93,16 @@ export function CrewsTable({
           onSearchChange={setSearchInput}
           searchPlaceholder="Cari nama, NIK, atau telepon..."
           filterContent={
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="w-36">
-                <InputOption
-                  size="sm"
-                  searchable={false}
-                  value={initialType}
-                  options={TYPE_OPTIONS}
-                  onValueChange={(val) => {
-                    updateFilters({ type: val });
-                  }}
-                />
-              </div>
-              <div className="w-36">
-                <InputOption
-                  size="sm"
-                  searchable={false}
-                  value={initialStatus}
-                  options={STATUS_OPTIONS}
-                  onValueChange={(val) => {
-                    updateFilters({ status: val });
-                  }}
-                />
-              </div>
+            <div className="w-36">
+              <InputOption
+                size="sm"
+                searchable={false}
+                value={initialStatus}
+                options={STATUS_OPTIONS}
+                onValueChange={(val) => {
+                  updateFilters({ status: val });
+                }}
+              />
             </div>
           }
           toolbarRight={

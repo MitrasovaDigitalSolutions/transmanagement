@@ -31,7 +31,9 @@ function getFilteredRows(
   active: DayDetailRow[],
   ready: DayDetailRow[]
 ): DayDetailRow[] {
-  if (chip === "in_use") return active.filter((r) => r.status === "in_use");
+  if (chip === "in_use") {
+    return active.filter((r) => r.status === "booked" || r.status === "in_use");
+  }
   if (chip === "unavailable") {
     return active.filter(
       (r) => r.status === "maintenance" || r.status === "off"
@@ -57,8 +59,7 @@ export function MobileDayAgenda({
 
   const chips: { key: ChipFilter; label: string }[] = [
     { key: "all", label: `Semua (${counts.all})` },
-    { key: "in_use", label: `Bertugas (${counts.inUse})` },
-    { key: "unavailable", label: `Bengkel / Libur (${counts.unavailable})` },
+    { key: "in_use", label: `Terbooking (${counts.inUse})` },
     { key: "ready", label: `Siap (${counts.ready})` },
   ];
 

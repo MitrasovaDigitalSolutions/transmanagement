@@ -12,9 +12,6 @@ import {
 interface PublicCalendarToolbarProps {
   ym: string;
   onMonthChange: (nextYm: string) => void;
-  typeId: string;
-  onTypeChange: (val: string) => void;
-  typeOptions: OptionItem[];
   vehicleId: string;
   onVehicleChange: (val: string) => void;
   vehicleOptions: OptionItem[];
@@ -25,9 +22,6 @@ interface PublicCalendarToolbarProps {
 export function PublicCalendarToolbar({
   ym,
   onMonthChange,
-  typeId,
-  onTypeChange,
-  typeOptions,
   vehicleId,
   onVehicleChange,
   vehicleOptions,
@@ -89,25 +83,13 @@ export function PublicCalendarToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-2.5">
-        {typeOptions.length > 1 ? (
-          <div className="w-full sm:w-48">
-            <InputOption
-              size="sm"
-              searchable={false}
-              value={typeId}
-              options={typeOptions}
-              onValueChange={onTypeChange}
-            />
-          </div>
-        ) : null}
-
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-72">
           <InputOption
             size="sm"
             value={vehicleId}
             options={vehicleOptions}
             placeholder="Semua Armada"
-            searchPlaceholder="Cari nama, kode, atau plat..."
+            searchPlaceholder="Cari nama atau kode armada..."
             onValueChange={onVehicleChange}
           />
         </div>

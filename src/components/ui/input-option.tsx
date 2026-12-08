@@ -10,6 +10,7 @@ export interface OptionItem {
   value: string;
   label: string;
   description?: string;
+  badge?: string;
   icon?: React.ReactNode;
   disabled?: boolean;
 }
@@ -108,7 +109,7 @@ function InputOptionDropdown({
               className={cn(
                 "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors outline-none",
                 opt.disabled
-                  ? "cursor-not-allowed opacity-45"
+                  ? "cursor-not-allowed bg-muted/35 opacity-65"
                   : "cursor-pointer hover:bg-muted/80",
                 isSelected &&
                   "bg-primary/10 font-semibold text-primary hover:bg-primary/15"
@@ -120,17 +121,37 @@ function InputOptionDropdown({
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{opt.label}</span>
                 {opt.description && (
-                  <span className="block truncate text-[11px] font-normal text-muted-foreground">
+                  <span
+                    className={cn(
+                      "block truncate text-[11px] font-normal",
+                      opt.disabled
+                        ? "text-rose-600/90 dark:text-rose-400/90"
+                        : "text-muted-foreground"
+                    )}
+                  >
                     {opt.description}
                   </span>
                 )}
               </span>
-              <Check
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0 text-primary transition-opacity",
-                  isSelected ? "opacity-100" : "opacity-0"
-                )}
-              />
+              {opt.badge ? (
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                    opt.disabled
+                      ? "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                      : "border-border bg-muted text-muted-foreground"
+                  )}
+                >
+                  {opt.badge}
+                </span>
+              ) : (
+                <Check
+                  className={cn(
+                    "h-3.5 w-3.5 shrink-0 text-primary transition-opacity",
+                    isSelected ? "opacity-100" : "opacity-0"
+                  )}
+                />
+              )}
             </button>
           );
         })}

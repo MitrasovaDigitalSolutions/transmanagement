@@ -77,7 +77,7 @@ export async function getDashboardSummary(
       ),
       serverApi.getPaginated<Crew>("/crews", {
         token,
-        query: { type: "driver", per_page: 100 },
+        query: { per_page: 100 },
       }),
       canViewMedia
         ? serverApi.getPaginated<Attachment>("/media", {

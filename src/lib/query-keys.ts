@@ -5,6 +5,9 @@ export const queryKeys = {
   vehicleTypes: {
     all: ["vehicle-types"] as const,
   },
+  facilities: {
+    all: ["facilities"] as const,
+  },
   vehicles: {
     all: ["vehicles"] as const,
     list: (filters: Record<string, unknown>) =>
@@ -17,8 +20,7 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) =>
       ["crews", "list", filters] as const,
     detail: (id: number) => ["crews", "detail", id] as const,
-    options: (type: "driver" | "kondektur", q?: string) =>
-      ["crews", "options", type, q ?? ""] as const,
+    options: (q?: string) => ["crews", "options", q ?? ""] as const,
   },
   schedules: {
     all: ["schedules"] as const,
@@ -26,6 +28,13 @@ export const queryKeys = {
       ["schedules", "month", ym, vehicleId ?? "all", status] as const,
     daily: (date: string) => ["schedules", "daily", date] as const,
     lookups: ["schedules", "lookups"] as const,
+  },
+  bookings: {
+    all: ["bookings"] as const,
+    confirmed: ["bookings", "confirmed"] as const,
+    list: (filters: Record<string, unknown>) =>
+      ["bookings", "list", filters] as const,
+    detail: (id: number) => ["bookings", "detail", id] as const,
   },
   publicSchedules: {
     all: ["public-schedules"] as const,

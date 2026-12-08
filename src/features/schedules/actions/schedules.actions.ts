@@ -1,31 +1,58 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
-import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
+import { bookingsRepository } from "@/features/schedules/repositories/bookings.repository";
 import { schedulesRepository } from "@/features/schedules/repositories/schedules.repository";
 import {
   scheduleSchema,
   type ScheduleFormValues,
 } from "@/features/schedules/schemas/schedule.schemas";
+import {
+  buildDailyItemsFromBookings,
+  expandBookingsToSchedules,
+} from "@/features/schedules/utils/booking-schedule-adapter";
 import { buildScheduleMutationFields } from "@/features/schedules/utils/schedule-helpers";
+import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
 import type {
   Crew,
   DailyScheduleItem,
   DailyScheduleMeta,
+  Facility,
   Schedule,
   ScheduleStatus,
   Vehicle,
 } from "@/types/domain.types";
 import type { ActionResult } from "@/types/http.types";
-import { monthRange } from "@/utils/date";
+import { monthGridRange } from "@/utils/date";
 
 export async function fetchMonthSchedulesAction(params: {
   ym: string;
   vehicleId: number | null;
   status: ScheduleStatus | "";
 }): Promise<ActionResult<Schedule[]>> {
-  return withAuthAction("schedules.view", async ({ accessToken }) => {
-    const { from, to } = monthRange(params.ym);
+  return withAuthAction("schedules.view", async ({ accessToken, user }) => {
+    const { from, to } = monthGridRange(params.ym);
+    if (user.permissions.includes("bookings.view")) {
+      const canViewCrews = user.permissions.includes("crews.view");
+      const [bookings, vehicles, activeCrews] = await Promise.all([
+        bookingsRepository.listAllConfirmed(accessToken, params.vehicleId),
+        schedulesRepository.listAllVehicles(accessToken),
+        canViewCrews
+          ? schedulesRepository.listActiveCrews(accessToken)
+          : Promise.resolve([]),
+      ]);
+      const data = expandBookingsToSchedules({
+        bookings,
+        vehicles,
+        crews: activeCrews,
+        fromYmd: from,
+        toYmd: to,
+        vehicleId: params.vehicleId,
+        status: params.status,
+      });
+      return { success: true, data };
+    }
+
     const data = await schedulesRepository.listRange(
       {
         from,
@@ -42,29 +69,58 @@ export async function fetchMonthSchedulesAction(params: {
 export async function fetchDailySchedulesAction(
   date: string
 ): Promise<ActionResult<{ data: DailyScheduleItem[]; meta: DailyScheduleMeta }>> {
-  return withAuthAction("schedules.view", async ({ accessToken }) => {
+  return withAuthAction("schedules.view", async ({ accessToken, user }) => {
+    if (user.permissions.includes("bookings.view")) {
+      const canViewCrews = user.permissions.includes("crews.view");
+      const [bookings, vehicles, activeCrews] = await Promise.all([
+        bookingsRepository.listAllConfirmed(accessToken),
+        schedulesRepository.listAllVehicles(accessToken),
+        canViewCrews
+          ? schedulesRepository.listActiveCrews(accessToken)
+          : Promise.resolve([]),
+      ]);
+      const result = buildDailyItemsFromBookings({
+        bookings,
+        vehicles,
+        crews: activeCrews,
+        dateYmd: date,
+      });
+      return { success: true, data: result };
+    }
+
     const result = await schedulesRepository.getDaily(date, accessToken);
     return { success: true, data: result };
   });
 }
 
 export async function fetchScheduleLookupsAction(): Promise<
-  ActionResult<{ vehicles: Vehicle[]; drivers: Crew[]; kondekturs: Crew[] }>
+  ActionResult<{
+    vehicles: Vehicle[];
+    drivers: Crew[];
+    kondekturs: Crew[];
+    facilities: Facility[];
+  }>
 > {
   return withAuthAction("schedules.view", async ({ accessToken, user }) => {
     const canViewCrews = user.permissions.includes("crews.view");
-    const [vehicles, drivers, kondekturs] = await Promise.all([
+    const canViewFacilities = user.permissions.includes("facilities.view");
+    const [vehicles, activeCrews, facilities] = await Promise.all([
       schedulesRepository.listAllVehicles(accessToken),
       canViewCrews
-        ? schedulesRepository.listActiveCrews("driver", accessToken)
+        ? schedulesRepository.listActiveCrews(accessToken)
         : Promise.resolve([]),
-      canViewCrews
-        ? schedulesRepository.listActiveCrews("kondektur", accessToken)
+      canViewFacilities
+        ? schedulesRepository.listActiveFacilities(accessToken)
         : Promise.resolve([]),
     ]);
     return {
       success: true,
-      data: { vehicles, drivers, kondekturs },
+      data: {
+        vehicles,
+        drivers: activeCrews,
+        kondekturs: activeCrews,
+        facilities,
+      },
     };
   });
 }

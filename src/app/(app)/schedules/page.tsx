@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/error-state";
 import { ScheduleCalendarClient } from "@/features/schedules/components/schedule-calendar-client";
+import { bookingsRepository } from "@/features/schedules/repositories/bookings.repository";
 import { schedulesRepository } from "@/features/schedules/repositories/schedules.repository";
+import { expandBookingsToSchedules } from "@/features/schedules/utils/booking-schedule-adapter";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
 import { can } from "@/lib/auth/permissions";
-import type { Crew, Schedule, Vehicle } from "@/types/domain.types";
-import { currentMonthJakarta, monthRange } from "@/utils/date";
+import type { Crew, Facility, Schedule, Vehicle } from "@/types/domain.types";
+import { currentMonthJakarta, monthGridRange } from "@/utils/date";
 
 export const metadata: Metadata = {
   title: "Kalender Jadwal",
@@ -35,39 +37,57 @@ export default async function SchedulesPage({
     getCurrentUser(),
   ]);
   const canViewCrews = user ? can(user.permissions, "crews.view") : false;
+  const canViewBookings = user ? can(user.permissions, "bookings.view") : false;
+  const canViewFacilities = user
+    ? can(user.permissions, "facilities.view")
+    : false;
+  const validVehicleId =
+    numericVehicleId && Number.isInteger(numericVehicleId)
+      ? numericVehicleId
+      : null;
 
-  const { from, to } = monthRange(ym);
+  const { from, to } = monthGridRange(ym);
   let schedules: Schedule[] = [];
   let vehicles: Vehicle[] = [];
   let drivers: Crew[] = [];
   let kondekturs: Crew[] = [];
+  let facilities: Facility[] = [];
   let hasError = false;
 
   try {
-    const [schedRes, vehRes, drvRes, kndRes] = await Promise.all([
-      schedulesRepository.listRange(
-        {
-          from,
-          to,
-          vehicleId:
-            numericVehicleId && Number.isInteger(numericVehicleId)
-              ? numericVehicleId
-              : null,
-        },
-        session?.accessToken
-      ),
+    const [vehRes, activeCrews, facRes] = await Promise.all([
       schedulesRepository.listAllVehicles(session?.accessToken),
       canViewCrews
-        ? schedulesRepository.listActiveCrews("driver", session?.accessToken)
+        ? schedulesRepository.listActiveCrews(session?.accessToken)
         : Promise.resolve([]),
-      canViewCrews
-        ? schedulesRepository.listActiveCrews("kondektur", session?.accessToken)
+      canViewFacilities
+        ? schedulesRepository.listActiveFacilities(session?.accessToken)
         : Promise.resolve([]),
     ]);
-    schedules = schedRes;
     vehicles = vehRes;
-    drivers = drvRes;
-    kondekturs = kndRes;
+    drivers = activeCrews;
+    kondekturs = activeCrews;
+    facilities = facRes;
+
+    if (canViewBookings) {
+      const bookings = await bookingsRepository.listAllConfirmed(
+        session?.accessToken,
+        validVehicleId
+      );
+      schedules = expandBookingsToSchedules({
+        bookings,
+        vehicles,
+        crews: activeCrews,
+        fromYmd: from,
+        toYmd: to,
+        vehicleId: validVehicleId,
+      });
+    } else {
+      schedules = await schedulesRepository.listRange(
+        { from, to, vehicleId: validVehicleId },
+        session?.accessToken
+      );
+    }
   } catch {
     hasError = true;
   }
@@ -84,6 +104,7 @@ export default async function SchedulesPage({
           vehicles={vehicles}
           drivers={drivers}
           kondekturs={kondekturs}
+          facilities={facilities}
         />
       )}
     </div>

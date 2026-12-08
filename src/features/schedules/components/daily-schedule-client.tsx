@@ -3,17 +3,18 @@
 import { CheckCircle2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { DailyReadyGrid } from "@/features/schedules/components/daily-ready-grid";
 import { DailyScheduleTable } from "@/features/schedules/components/daily-schedule-table";
 import { DailyScheduleToolbar } from "@/features/schedules/components/daily-schedule-toolbar";
 import { DailyVehicleCard } from "@/features/schedules/components/daily-vehicle-card";
 import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
-import { ScheduleFormModal } from "@/features/schedules/components/schedule-form-modal";
 import { useDailySchedule } from "@/features/schedules/hooks/use-daily-schedule";
 import type {
   Crew,
   DailyScheduleItem,
   DailyScheduleMeta,
+  Facility,
 } from "@/types/domain.types";
 
 interface DailyScheduleClientProps {
@@ -21,6 +22,7 @@ interface DailyScheduleClientProps {
   initialData: { data: DailyScheduleItem[]; meta: DailyScheduleMeta };
   drivers: Crew[];
   kondekturs: Crew[];
+  facilities?: Facility[];
 }
 
 export function DailyScheduleClient({
@@ -28,10 +30,13 @@ export function DailyScheduleClient({
   initialData,
   drivers,
   kondekturs,
+  facilities = [],
 }: DailyScheduleClientProps): React.JSX.Element {
   const vm = useDailySchedule({ initialDate, initialData });
 
-  const hasInUse = vm.active.some((item) => item.status === "in_use");
+  const hasInUse = vm.active.some(
+    (item) => item.status === "booked" || item.status === "in_use"
+  );
   const showActiveSection = vm.statusFilter !== "ready";
   const showReadySection =
     (vm.statusFilter === "" || vm.statusFilter === "ready") &&
@@ -128,16 +133,16 @@ export function DailyScheduleClient({
         </div>
       ) : null}
 
-      <ScheduleFormModal
+      <BookingFormModal
         open={vm.formOpen}
         onOpenChange={vm.setFormOpen}
-        schedule={vm.selectedSchedule}
+        booking={vm.selectedSchedule?.bookingDetail ?? null}
         defaultVehicleId={vm.selectedVehicle?.id ?? null}
         defaultDate={vm.date}
-        lockVehicle={Boolean(vm.selectedVehicle)}
         vehicles={vm.allVehicles}
         drivers={drivers}
         kondekturs={kondekturs}
+        facilities={facilities}
       />
       <ScheduleDetailSheet
         open={vm.detailOpen}

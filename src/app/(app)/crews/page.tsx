@@ -24,7 +24,6 @@ export default async function CrewsPage({
 }: CrewsPageProps): Promise<React.JSX.Element> {
   const params = await searchParams;
   const q = readParam(params.q);
-  const type = readParam(params.type);
   const status = readParam(params.status);
   const page = Number(readParam(params.page)) || 1;
   const perPage = Number(readParam(params.per_page)) || 20;
@@ -43,7 +42,6 @@ export default async function CrewsPage({
     const res = await crewsRepository.list(
       {
         q: q || undefined,
-        type: type || undefined,
         status: status || undefined,
         page,
         per_page: perPage,
@@ -59,8 +57,8 @@ export default async function CrewsPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Daftar Crew (Driver & Kondektur)"
-        description="Kelola data awak armada, masa berlaku SIM pengemudi, dan dokumen identitas."
+        title="Daftar Crew"
+        description="Kelola data crew untuk penugasan driver, kondektur, dan marketing, beserta data SIM dan dokumen."
       />
       {hasError ? (
         <ErrorState message="Gagal memuat daftar crew dari server." />
@@ -69,7 +67,6 @@ export default async function CrewsPage({
           crews={crews}
           meta={meta}
           initialSearch={q}
-          initialType={type}
           initialStatus={status}
         />
       )}

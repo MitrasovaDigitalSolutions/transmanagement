@@ -7,6 +7,7 @@ export interface RoutePermissionRule {
 
 export const ROUTE_PERMISSIONS: readonly RoutePermissionRule[] = [
   { prefix: "/vehicle-types", permission: "vehicle-types.view" },
+  { prefix: "/facilities", permission: "facilities.view" },
   { prefix: "/vehicles/new", permission: "vehicles.create" },
   { prefix: "/vehicles", permission: "vehicles.view" },
   { prefix: "/crews/new", permission: "crews.create" },

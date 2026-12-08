@@ -62,7 +62,9 @@ export function ScheduleFormFields({
       <ScheduleStatusSelector
         value={status}
         onChange={(nextStatus) => {
-          setValue("status", nextStatus, { shouldValidate: true });
+          if (nextStatus !== "booked") {
+            setValue("status", nextStatus, { shouldValidate: true });
+          }
         }}
       />
 

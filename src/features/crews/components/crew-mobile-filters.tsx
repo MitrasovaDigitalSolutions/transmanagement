@@ -8,9 +8,6 @@ import { InputOption, type OptionItem } from "@/components/ui/input-option";
 interface CrewMobileFiltersProps {
   search: string;
   onSearchChange: (val: string) => void;
-  typeValue: string;
-  onTypeChange: (val: string) => void;
-  typeOptions: OptionItem[];
   statusValue: string;
   onStatusChange: (val: string) => void;
   statusOptions: OptionItem[];
@@ -20,9 +17,6 @@ interface CrewMobileFiltersProps {
 export function CrewMobileFilters({
   search,
   onSearchChange,
-  typeValue,
-  onTypeChange,
-  typeOptions,
   statusValue,
   onStatusChange,
   statusOptions,
@@ -54,22 +48,13 @@ export function CrewMobileFilters({
           </button>
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <InputOption
-          size="sm"
-          searchable={false}
-          value={typeValue}
-          options={typeOptions}
-          onValueChange={onTypeChange}
-        />
-        <InputOption
-          size="sm"
-          searchable={false}
-          value={statusValue}
-          options={statusOptions}
-          onValueChange={onStatusChange}
-        />
-      </div>
+      <InputOption
+        size="sm"
+        searchable={false}
+        value={statusValue}
+        options={statusOptions}
+        onValueChange={onStatusChange}
+      />
       {canCreate ? (
         <Button
           render={<Link href="/crews/new" />}

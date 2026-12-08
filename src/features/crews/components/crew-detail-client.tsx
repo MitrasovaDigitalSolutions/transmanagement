@@ -32,13 +32,9 @@ export function CrewDetailClient({
   const canDelete = can("crews.delete");
   const canViewMedia = can("media.view");
 
-  const simState =
-    crew.type === "driver" ? getExpiryState(crew.sim_expires_at) : null;
+  const simState = getExpiryState(crew.sim_expires_at);
   const documents = crew.documents ?? [];
-  const defaultDocLabel =
-    crew.type === "driver" && crew.sim_type
-      ? `SIM ${crew.sim_type}`
-      : "Dokumen Crew";
+  const defaultDocLabel = crew.sim_type ? `SIM ${crew.sim_type}` : "Dokumen Crew";
 
   const deleteMutation = useCrudMutation({
     mutationFn: () => deleteCrewAction(crew.id),

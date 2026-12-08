@@ -42,9 +42,9 @@ export default async function CrewDetailPage({
         backLabel="Daftar Crew"
         title={crew.name}
         description={
-          crew.type === "driver"
-            ? `Driver · SIM ${crew.sim_type ?? "—"}`
-            : "Kondektur"
+          crew.sim_type
+            ? `Crew · SIM ${crew.sim_type}`
+            : "Crew (Driver / Kondektur / Marketing)"
         }
       />
       <CrewDetailClient crew={crew} />

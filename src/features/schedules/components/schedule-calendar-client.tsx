@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { ScheduleCalendarContent } from "@/features/schedules/components/schedule-calendar-content";
 import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
-import { ScheduleFormModal } from "@/features/schedules/components/schedule-form-modal";
 import { ScheduleToolbar } from "@/features/schedules/components/schedule-toolbar";
 import { useScheduleCalendar } from "@/features/schedules/hooks/use-schedule-calendar";
-import type { Crew, Schedule, Vehicle } from "@/types/domain.types";
+import type { Crew, Facility, Schedule, Vehicle } from "@/types/domain.types";
 import { shiftMonth } from "@/utils/date";
 
 interface ScheduleCalendarClientProps {
@@ -16,6 +16,7 @@ interface ScheduleCalendarClientProps {
   vehicles: Vehicle[];
   drivers: Crew[];
   kondekturs: Crew[];
+  facilities?: Facility[];
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -36,6 +37,7 @@ export function ScheduleCalendarClient({
   vehicles,
   drivers,
   kondekturs,
+  facilities = [],
 }: ScheduleCalendarClientProps): React.JSX.Element {
   const cal = useScheduleCalendar({
     initialYm,
@@ -107,16 +109,16 @@ export function ScheduleCalendarClient({
         onOpenCreate={cal.handleOpenCreate}
       />
 
-      <ScheduleFormModal
+      <BookingFormModal
         open={cal.formOpen}
         onOpenChange={cal.setFormOpen}
-        schedule={cal.activeSchedule}
+        booking={cal.activeSchedule?.bookingDetail ?? null}
         defaultVehicleId={cal.modalVehicleId}
         defaultDate={cal.modalDateYmd}
-        lockVehicle={Boolean(cal.activeSchedule) || Boolean(cal.modalVehicleId)}
         vehicles={vehicles}
         drivers={drivers}
         kondekturs={kondekturs}
+        facilities={facilities}
       />
 
       <ScheduleDetailSheet

@@ -64,7 +64,9 @@ export function PublicMonthDayCell({
     "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
   if (singleBusy) {
     singleBadgeLabel =
-      singleBusy.status === "in_use" ? "Terbooking" : "Tidak Tersedia";
+      singleBusy.status === "booked" || singleBusy.status === "in_use"
+        ? "Terbooking"
+        : "Tidak Tersedia";
     singleBadgeClass = "bg-rose-500/15 text-rose-700 dark:text-rose-300";
   }
 

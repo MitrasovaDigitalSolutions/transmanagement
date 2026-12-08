@@ -1,7 +1,6 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { CrewTypeBadge } from "@/components/domain/crew-type-badge";
 import { ExpiryBadge } from "@/components/domain/expiry-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,12 +22,15 @@ export function CrewInfoCard({
   onEdit,
   onDelete,
 }: CrewInfoCardProps): React.JSX.Element {
+  const hasSimData = Boolean(
+    crew.sim_number ?? crew.sim_type ?? crew.sim_expires_at
+  );
+
   return (
     <Card className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <CrewTypeBadge type={crew.type} />
             <StatusBadge status={crew.status} />
           </div>
           <h2 className="text-lg font-extrabold text-foreground">{crew.name}</h2>
@@ -74,17 +76,21 @@ export function CrewInfoCard({
             {crew.phone ?? "—"}
           </dd>
         </div>
-        {crew.type === "driver" ? (
-          <div>
-            <dt className="text-muted-foreground">SIM</dt>
-            <dd className="mt-0.5 space-y-1">
-              <p className="font-mono font-bold text-foreground">
-                SIM {crew.sim_type ?? "—"} · {crew.sim_number ?? "—"}
-              </p>
-              <ExpiryBadge expiresAt={crew.sim_expires_at} />
-            </dd>
-          </div>
-        ) : null}
+        <div>
+          <dt className="text-muted-foreground">SIM</dt>
+          <dd className="mt-0.5 space-y-1">
+            {hasSimData ? (
+              <>
+                <p className="font-mono font-bold text-foreground">
+                  SIM {crew.sim_type ?? "—"} · {crew.sim_number ?? "—"}
+                </p>
+                <ExpiryBadge expiresAt={crew.sim_expires_at} />
+              </>
+            ) : (
+              <span className="text-muted-foreground">Belum ada SIM</span>
+            )}
+          </dd>
+        </div>
         <div className="sm:col-span-3">
           <dt className="text-muted-foreground">Alamat</dt>
           <dd className="mt-0.5 whitespace-pre-line text-foreground/90">

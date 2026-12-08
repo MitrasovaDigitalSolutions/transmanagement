@@ -102,6 +102,16 @@ export function monthRange(ym: string): { from: string; to: string } {
   };
 }
 
+export function monthGridRange(ym: string): { from: string; to: string } {
+  const parsed = parseDateOnly(`${ym}-01`) ?? new Date();
+  const gridStart = startOfWeek(startOfMonth(parsed), { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(endOfMonth(parsed), { weekStartsOn: 1 });
+  return {
+    from: format(gridStart, "yyyy-MM-dd"),
+    to: format(gridEnd, "yyyy-MM-dd"),
+  };
+}
+
 export interface CalendarGridDay {
   ymd: string;
   dayNumber: number;

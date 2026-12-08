@@ -16,9 +16,7 @@ const FILTER_OPTIONS: {
   status?: ScheduleStatus;
 }[] = [
   { value: "", label: "Semua" },
-  { value: "in_use", label: "Bertugas", status: "in_use" },
-  { value: "maintenance", label: "Perawatan", status: "maintenance" },
-  { value: "off", label: "Libur", status: "off" },
+  { value: "booked", label: "Terbooking", status: "booked" },
   { value: "ready", label: "Siap", status: "ready" },
 ];
 

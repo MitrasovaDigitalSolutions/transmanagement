@@ -20,7 +20,7 @@ export function DesktopDayCellBody({
 
   if (selectedVehicleId && singleRecord) {
     const singleCellClass =
-      singleRecord.status === "in_use"
+      singleRecord.status === "booked" || singleRecord.status === "in_use"
         ? "border-rose-500/35 bg-rose-50/85 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
         : SCHEDULE_STATUS_META[singleRecord.status].cellClass;
     return (

@@ -1,7 +1,13 @@
 export type VehicleStatus = "active" | "inactive";
-export type CrewType = "driver" | "kondektur";
 export type SimType = "A" | "B1" | "B2" | "C";
-export type ScheduleStatus = "ready" | "in_use" | "maintenance" | "off";
+export type ScheduleStatus =
+  | "ready"
+  | "booked"
+  | "in_use"
+  | "maintenance"
+  | "off";
+export type BookingStatus = "confirmed" | "cancelled";
+export type PaymentStatus = "unpaid" | "dp_paid" | "paid";
 export type AttachmentCategory = "thumbnail" | "document";
 
 export interface VehicleType {
@@ -53,12 +59,12 @@ export interface Vehicle {
 export interface Crew {
   id: number;
   name: string;
-  type: CrewType;
   nik: string | null;
   phone: string | null;
   sim_number: string | null;
   sim_type: SimType | null;
   sim_expires_at: string | null;
+  has_sim?: boolean;
   address: string | null;
   status: VehicleStatus;
   documents?: Attachment[];
@@ -66,9 +72,82 @@ export interface Crew {
   updated_at: string;
 }
 
+export interface ScheduleBookingSummary {
+  id: number;
+  status: BookingStatus;
+  start_date: string;
+  end_date: string;
+}
+
+export interface BookingCrewSummary {
+  id: number;
+  name: string;
+}
+
+export interface BookingVehicleSummary {
+  id: number;
+  code: string;
+  name: string;
+  plate_number: string;
+  thumbnail_url: string | null;
+}
+
+export interface BookingVehicle {
+  id: number;
+  vehicle: BookingVehicleSummary;
+  driver: BookingCrewSummary | null;
+  kondektur: BookingCrewSummary | null;
+}
+
+export interface BookingSchedule {
+  id: number;
+  schedule_date: string;
+  status: "booked";
+}
+
+export interface Facility {
+  id: number;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BookingFacilitySummary {
+  id: number;
+  name: string;
+}
+
+export interface Booking {
+  id: number;
+  customer_name: string;
+  customer_phone: string;
+  customer_email: string | null;
+  customer_address: string | null;
+  marketing: BookingCrewSummary | null;
+  start_date: string;
+  end_date: string;
+  departure_time: string | null;
+  destination: string | null;
+  pickup_point?: string | null;
+  passenger_count?: number | null;
+  total_price: number;
+  dp_amount: number;
+  remaining_amount: number;
+  payment_status: PaymentStatus;
+  status: BookingStatus;
+  notes: string | null;
+  vehicles: BookingVehicle[];
+  facilities?: BookingFacilitySummary[];
+  schedules: BookingSchedule[];
+}
+
 export interface Schedule {
   id: number;
   vehicle_id: number;
+  booking_id?: number | null;
+  booking_vehicle_id?: number | null;
   schedule_date: string;
   status: ScheduleStatus;
   departure_time: string | null;
@@ -79,6 +158,8 @@ export interface Schedule {
   vehicle?: Vehicle;
   driver?: Crew | null;
   kondektur?: Crew | null;
+  booking?: ScheduleBookingSummary | null;
+  bookingDetail?: Booking;
   created_at: string;
   updated_at: string;
 }
@@ -149,6 +230,7 @@ export interface PublicScheduleVehicle {
 
 export interface PublicVehicle extends PublicScheduleVehicle {
   year: number | null;
+  gallery_urls?: string[];
 }
 
 export interface PublicScheduleItem {
@@ -180,4 +262,8 @@ export interface PublicScheduleSetting {
 export interface CompanySetting {
   name: string | null;
   logo_url: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  bank_account_name?: string | null;
+  office_address?: string | null;
 }

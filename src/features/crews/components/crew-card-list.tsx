@@ -2,7 +2,6 @@
 
 import { ChevronRight, Phone, Users } from "lucide-react";
 import Link from "next/link";
-import { CrewTypeBadge } from "@/components/domain/crew-type-badge";
 import { ExpiryBadge } from "@/components/domain/expiry-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -28,8 +27,10 @@ export function CrewCardList({ crews }: CrewCardListProps): React.JSX.Element {
   return (
     <div className="space-y-3">
       {crews.map((crew) => {
-        const simState =
-          crew.type === "driver" ? getExpiryState(crew.sim_expires_at) : null;
+        const simState = getExpiryState(crew.sim_expires_at);
+        const hasSimData = Boolean(
+          crew.sim_number ?? crew.sim_type ?? crew.sim_expires_at
+        );
         return (
           <Link
             key={crew.id}
@@ -45,7 +46,6 @@ export function CrewCardList({ crews }: CrewCardListProps): React.JSX.Element {
                 <span className="truncate text-sm font-bold text-foreground">
                   {crew.name}
                 </span>
-                <CrewTypeBadge type={crew.type} />
                 <StatusBadge status={crew.status} />
               </div>
 
@@ -56,7 +56,7 @@ export function CrewCardList({ crews }: CrewCardListProps): React.JSX.Element {
                 </p>
               ) : null}
 
-              {crew.type === "driver" ? (
+              {hasSimData ? (
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <span className="font-mono text-[11px] font-semibold text-foreground/90">
                     SIM {crew.sim_type ?? "—"} · {crew.sim_number ?? "—"}

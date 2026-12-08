@@ -28,20 +28,28 @@ describe("domain schemas", () => {
     expect(bad.success).toBe(false);
   });
 
-  it("requires SIM fields for driver but not kondektur", () => {
-    const driverMissingSim = crewSchema.safeParse({
+  it("validates generic crew schema with optional SIM fields", () => {
+    const crewWithoutSim = crewSchema.safeParse({
       name: "Budi",
-      type: "driver",
       is_active: true,
     });
-    expect(driverMissingSim.success).toBe(false);
+    expect(crewWithoutSim.success).toBe(true);
 
-    const kondekturNoSim = crewSchema.safeParse({
+    const crewWithSim = crewSchema.safeParse({
       name: "Andi",
-      type: "kondektur",
+      sim_type: "B2",
+      sim_number: "1234567890",
+      sim_expires_at: "2028-01-01",
       is_active: true,
     });
-    expect(kondekturNoSim.success).toBe(true);
+    expect(crewWithSim.success).toBe(true);
+
+    const crewInvalidNik = crewSchema.safeParse({
+      name: "Andi",
+      nik: "12345",
+      is_active: true,
+    });
+    expect(crewInvalidNik.success).toBe(false);
   });
 
   it("validates unified schedule dates, range limit, and distinct crew", () => {

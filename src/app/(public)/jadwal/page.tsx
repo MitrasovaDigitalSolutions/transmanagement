@@ -86,7 +86,6 @@ export default async function PublicJadwalPage({
             initialTo={state.to}
             initialYm={state.ym}
             initialVehicleId={state.vehicleId}
-            initialTypeId={state.typeId}
             initialVehicles={vehicles}
             initialSchedules={schedules}
           />

@@ -4,7 +4,7 @@ import { Bus, CalendarDays, CalendarSearch, ExternalLink } from "lucide-react";
 import { PublicAvailabilityResults } from "@/features/public-schedules/components/public-availability-results";
 import { PublicAvailabilityToolbar } from "@/features/public-schedules/components/public-availability-toolbar";
 import { PublicCalendarTabPanel } from "@/features/public-schedules/components/public-calendar-tab-panel";
-import { PublicFleetPreview } from "@/features/public-schedules/components/public-fleet-preview";
+import { PublicFleetCatalog } from "@/features/public-schedules/components/public-fleet-catalog";
 import {
   type PublicViewTab,
   usePublicSchedule,
@@ -22,7 +22,6 @@ interface PublicScheduleClientProps {
   initialTo: string;
   initialYm: string;
   initialVehicleId: string;
-  initialTypeId: string;
   initialVehicles: PublicVehicle[];
   initialSchedules: {
     data: PublicScheduleItem[];
@@ -34,10 +33,27 @@ interface PublicScheduleClientProps {
 const MODE_TABS: {
   key: PublicViewTab;
   label: string;
+  shortLabel: string;
   icon: typeof CalendarSearch;
 }[] = [
-  { key: "availability", label: "Cek Ketersediaan", icon: CalendarSearch },
-  { key: "calendar", label: "Mode Kalender", icon: CalendarDays },
+  {
+    key: "availability",
+    label: "Cek Ketersediaan",
+    shortLabel: "Cek Jadwal",
+    icon: CalendarSearch,
+  },
+  {
+    key: "calendar",
+    label: "Kalender",
+    shortLabel: "Kalender",
+    icon: CalendarDays,
+  },
+  {
+    key: "fleet",
+    label: "Daftar Armada",
+    shortLabel: "Armada",
+    icon: Bus,
+  },
 ];
 
 export function PublicScheduleClient({
@@ -46,7 +62,6 @@ export function PublicScheduleClient({
   initialTo,
   initialYm,
   initialVehicleId,
-  initialTypeId,
   initialVehicles,
   initialSchedules,
   isEmbed = false,
@@ -57,7 +72,6 @@ export function PublicScheduleClient({
     initialTo,
     initialYm,
     initialVehicleId,
-    initialTypeId,
     initialVehicles,
     initialSchedules,
     isEmbed,
@@ -66,7 +80,7 @@ export function PublicScheduleClient({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="grid w-full grid-cols-2 rounded-2xl border border-border bg-muted/60 p-1 sm:inline-flex sm:w-auto">
+        <div className="grid w-full grid-cols-3 rounded-2xl border border-border bg-muted/60 p-1 sm:inline-flex sm:w-auto">
           {MODE_TABS.map((item) => {
             const Icon = item.icon;
             const active = vm.tab === item.key;
@@ -76,14 +90,15 @@ export function PublicScheduleClient({
                 type="button"
                 onClick={() => { vm.handleTabChange(item.key); }}
                 className={cn(
-                  "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors sm:h-9",
+                  "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold transition-colors sm:h-9 sm:px-3.5",
                   active
                     ? "bg-card text-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Icon className="size-3.5 text-primary" />
-                <span>{item.label}</span>
+                <Icon className="size-3.5 shrink-0 text-primary" />
+                <span className="hidden truncate sm:inline">{item.label}</span>
+                <span className="truncate sm:hidden">{item.shortLabel}</span>
               </button>
             );
           })}
@@ -110,9 +125,6 @@ export function PublicScheduleClient({
             to={vm.to}
             onRangeChange={vm.handleRangeChange}
             onSubmitSearch={vm.handleSubmitSearch}
-            typeId={vm.typeId}
-            onTypeChange={vm.handleTypeChange}
-            typeOptions={vm.typeOptions}
             vehicleId={vm.vehicleId}
             onVehicleChange={vm.handleVehicleChange}
             vehicleOptions={vm.vehicleOptions}
@@ -136,16 +148,15 @@ export function PublicScheduleClient({
               onInspectCalendar={vm.handleInspectCalendar}
               onSwitchToCalendar={() => { vm.handleTabChange("calendar"); }}
             />
-          ) : (
-            <PublicFleetPreview
-              vehicles={vm.filteredVehicles}
-              onInspectCalendar={vm.handleInspectCalendar}
-            />
-          )}
+          ) : null}
         </div>
-      ) : (
-        <PublicCalendarTabPanel vm={vm} />
-      )}
+      ) : null}
+
+      {vm.tab === "calendar" ? <PublicCalendarTabPanel vm={vm} /> : null}
+
+      {vm.tab === "fleet" ? (
+        <PublicFleetCatalog vehicles={vm.allVehicles} />
+      ) : null}
     </div>
   );
 }

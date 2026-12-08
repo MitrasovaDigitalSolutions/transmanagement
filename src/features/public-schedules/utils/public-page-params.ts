@@ -6,7 +6,7 @@ import type {
   PublicScheduleMeta,
   PublicVehicle,
 } from "@/types/domain.types";
-import { monthRange } from "@/utils/date";
+import { monthGridRange } from "@/utils/date";
 
 export async function loadPublicPageInitialData(
   state: PublicUrlState
@@ -17,8 +17,8 @@ export async function loadPublicPageInitialData(
 }> {
   let fetchWindow: { from: string; to: string } | null = null;
   if (state.tab === "calendar") {
-    fetchWindow = monthRange(state.ym);
-  } else if (state.from) {
+    fetchWindow = monthGridRange(state.ym);
+  } else if (state.tab === "availability" && state.from) {
     fetchWindow = { from: state.from, to: state.to || state.from };
   }
 

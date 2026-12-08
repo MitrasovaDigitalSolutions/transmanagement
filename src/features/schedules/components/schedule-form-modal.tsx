@@ -56,11 +56,16 @@ function buildFormValues(
   if (schedule) vehicleId = String(schedule.vehicle_id);
   else if (defaultVehicleId) vehicleId = String(defaultVehicleId);
 
+  const safeStatus: ScheduleFormValues["status"] =
+    schedule?.status && schedule.status !== "booked"
+      ? schedule.status
+      : "in_use";
+
   return {
     vehicle_id: vehicleId,
     start_date: initialDate,
     end_date: "",
-    status: schedule?.status ?? "in_use",
+    status: safeStatus,
     assign_standby_crew: Boolean(
       schedule?.status === "ready" &&
         (schedule.driver_id ?? schedule.kondektur_id)

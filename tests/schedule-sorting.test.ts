@@ -35,11 +35,10 @@ function makeVehicle(id: number, code: string, overrides?: Partial<Vehicle>): Ve
   };
 }
 
-function makeCrew(id: number, name: string, type: "driver" | "kondektur"): Crew {
+function makeCrew(id: number, name: string): Crew {
   return {
     id,
     name,
-    type,
     nik: null,
     phone: "08123456789",
     sim_number: null,
@@ -158,8 +157,8 @@ describe("schedule-sorting utilities", () => {
       }),
       schedule: makeSchedule(10, 1, "in_use", {
         destination: "Yogyakarta",
-        driver: makeCrew(1, "Pak Budi", "driver"),
-        kondektur: makeCrew(2, "Mas Andi", "kondektur"),
+        driver: makeCrew(1, "Pak Budi"),
+        kondektur: makeCrew(2, "Mas Andi"),
         notes: "Jemput rombongan VIP",
       }),
       status: "in_use",
@@ -210,7 +209,10 @@ describe("schedule-sorting utilities", () => {
     });
   });
 
-  it("flags missing driver only when status is in_use without driver", () => {
+  it("flags missing driver when status is booked or in_use without driver", () => {
+    expect(isMissingDriverAlert("booked", makeSchedule(1, 1, "booked"))).toBe(
+      true
+    );
     expect(isMissingDriverAlert("in_use", makeSchedule(1, 1, "in_use"))).toBe(
       true
     );
