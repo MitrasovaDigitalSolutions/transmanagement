@@ -61,31 +61,32 @@ export function BookingVehiclesFields({
   driverOptions,
   kondekturOptions,
 }: BookingVehiclesFieldsProps): React.JSX.Element {
-  const {
-    control,
-    formState: { errors },
-  } = useFormContext<BookingFormValues>();
-
+  const { control, formState: { errors } } = useFormContext<BookingFormValues>();
   const { fields, append, remove } = useFieldArray({ control, name: "vehicles" });
   const watchedVehicles = useWatch({ control, name: "vehicles" });
-
-  const vehicleMap = useMemo(
-    () => new Map(vehicles.map((v) => [String(v.id), v])),
-    [vehicles]
-  );
-
+  const vehicleMap = useMemo(() => new Map(vehicles.map((v) => [String(v.id), v])), [vehicles]);
+  const availableCount = useMemo(() => vehicleOptions.filter((opt) => !opt.disabled).length, [vehicleOptions]);
   const vehiclesRootError =
     errors.vehicles?.root?.message ??
-    (typeof errors.vehicles?.message === "string"
-      ? errors.vehicles.message
-      : undefined);
+    (typeof errors.vehicles?.message === "string" ? errors.vehicles.message : undefined);
 
   return (
-    <div className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-3">
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold tracking-wide text-foreground uppercase">
-          Armada & Crew ({fields.length} Unit)
-        </p>
+        <div className="flex items-center gap-2">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[11px] font-extrabold text-primary">
+            2
+          </span>
+          <div>
+            <h3 className="flex items-center gap-1.5 text-xs font-extrabold text-foreground">
+              <Bus className="size-3.5 text-primary" />
+              <span>Armada & Crew ({fields.length} Unit)</span>
+            </h3>
+            <p className="text-[11px] text-muted-foreground">
+              {availableCount} armada tersedia pada tanggal dipilih · crew opsional.
+            </p>
+          </div>
+        </div>
         <Button
           type="button"
           variant="outline"
@@ -93,7 +94,7 @@ export function BookingVehiclesFields({
           onClick={() => {
             append({ vehicle_id: "", driver_id: "", kondektur_id: "" });
           }}
-          className="h-8 gap-1 rounded-lg px-2.5 text-xs font-semibold"
+          className="h-8 shrink-0 gap-1 rounded-lg px-2.5 text-xs font-semibold"
         >
           <Plus className="size-3.5" />
           <span>Tambah Bus</span>
@@ -125,7 +126,7 @@ export function BookingVehiclesFields({
           return (
             <div
               key={field.id}
-              className="space-y-2.5 rounded-xl border border-border bg-card p-3"
+              className="space-y-2.5 rounded-xl border border-border/80 bg-muted/20 p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -141,7 +142,7 @@ export function BookingVehiclesFields({
                       <Bus className="size-4" />
                     </div>
                   )}
-                  <span className="truncate text-xs font-semibold text-foreground">
+                  <span className="truncate text-xs font-bold text-foreground">
                     Armada #{index + 1}
                     {selectedVehicle ? ` · ${selectedVehicle.code}` : ""}
                   </span>
@@ -166,7 +167,7 @@ export function BookingVehiclesFields({
               <FormInputOption<BookingFormValues>
                 name={`vehicles.${index}.vehicle_id`}
                 label="Unit Kendaraan"
-                placeholder="Pilih unit armada..."
+                placeholder="Pilih unit armada yang tersedia..."
                 searchPlaceholder="Cari kode / plat bus..."
                 options={rowVehicleOptions}
                 required
@@ -182,7 +183,7 @@ export function BookingVehiclesFields({
                 />
                 <FormInputOption<BookingFormValues>
                   name={`vehicles.${index}.kondektur_id`}
-                  label="Kondektur (Opsional)"
+                  label="Kondektur / Co-Driver (Opsional)"
                   placeholder="Pilih kondektur..."
                   clearable
                   options={rowKondekturOptions}
@@ -192,6 +193,6 @@ export function BookingVehiclesFields({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

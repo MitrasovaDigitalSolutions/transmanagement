@@ -7,6 +7,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { BaseDialog } from "@/components/ui/base-dialog";
 import type { OptionItem } from "@/components/ui/input-option";
+import { Scrollable } from "@/components/ui/scrollable";
 import {
   Sheet,
   SheetContent,
@@ -161,8 +162,7 @@ export function BookingFormModal({
 
   const formContent = (
     <FormProvider {...methods}>
-      <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-3">
-        <BookingCustomerFields marketingOptions={marketingOptions} />
+      <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-3 pt-1">
         <BookingTripFields />
         <BookingVehiclesFields
           vehicles={vehicles}
@@ -170,6 +170,7 @@ export function BookingFormModal({
           driverOptions={driverOptions}
           kondekturOptions={kondekturOptions}
         />
+        <BookingCustomerFields marketingOptions={marketingOptions} />
         <BookingPricingFields facilities={facilities} />
         <ScheduleModalFooter
           isEdit={isEdit}
@@ -191,15 +192,15 @@ export function BookingFormModal({
         <Sheet open={open} onOpenChange={onOpenChange}>
           <SheetContent
             side="bottom"
-            className="max-h-[92vh] overflow-y-auto rounded-t-3xl p-5"
+            className="flex max-h-[92vh] flex-col rounded-t-3xl p-5"
           >
-            <SheetHeader className="p-0 pb-3 text-left">
+            <SheetHeader className="shrink-0 border-b border-border p-0 pb-3 text-left">
               <SheetTitle className="text-base font-bold">{title}</SheetTitle>
               <SheetDescription className="text-xs">
                 {description}
               </SheetDescription>
             </SheetHeader>
-            {formContent}
+            <Scrollable className="min-h-0 flex-1 pr-1">{formContent}</Scrollable>
           </SheetContent>
         </Sheet>
       ) : (

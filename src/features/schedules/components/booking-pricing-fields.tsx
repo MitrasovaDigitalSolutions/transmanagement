@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck2, Check } from "lucide-react";
+import { CalendarCheck2, Check, Wallet } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { FormNominalInput } from "@/components/forms/form-nominal-input";
 import { FormTextarea } from "@/components/forms/form-textarea";
@@ -51,10 +51,38 @@ export function BookingPricingFields({
   };
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-border/80 bg-muted/20 p-3">
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs">
+      <div className="flex items-center gap-2">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[11px] font-extrabold text-primary">
+          4
+        </span>
+        <div>
+          <h3 className="flex items-center gap-1.5 text-xs font-extrabold text-foreground">
+            <Wallet className="size-3.5 text-primary" />
+            <span>Pembayaran, Fasilitas & Catatan</span>
+          </h3>
+          <p className="text-[11px] text-muted-foreground">
+            Semua kolom di bagian ini opsional, bisa dilengkapi nanti.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <FormNominalInput<BookingFormValues>
+          name="total_price"
+          label="Total Harga (Opsional)"
+          placeholder="0"
+        />
+        <FormNominalInput<BookingFormValues>
+          name="dp_amount"
+          label="DP / Uang Muka (Opsional)"
+          placeholder="0"
+        />
+      </div>
+
       {facilities.length > 0 ? (
-        <div className="space-y-1.5 pb-1">
-          <p className="text-xs font-bold tracking-wide text-foreground uppercase">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold text-foreground/90">
             Fasilitas Tambahan (Opsional)
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -72,7 +100,7 @@ export function BookingPricingFields({
                     "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors sm:min-h-0",
                     active
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      : "border-border bg-muted/30 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                   )}
                 >
                   {active ? <Check className="size-3" /> : null}
@@ -84,60 +112,37 @@ export function BookingPricingFields({
         </div>
       ) : null}
 
-      <p className="text-xs font-bold tracking-wide text-foreground uppercase">
-        Pembayaran & Catatan
-      </p>
+      <FormTextarea<BookingFormValues>
+        name="notes"
+        label="Catatan (Opsional)"
+        placeholder="Catatan perjalanan, permintaan khusus, atau info tambahan..."
+        rows={2}
+      />
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <FormNominalInput<BookingFormValues>
-          name="total_price"
-          label="Total Harga (Opsional)"
-          placeholder="0"
-        />
-        <FormNominalInput<BookingFormValues>
-          name="dp_amount"
-          label="DP / Uang Muka (Opsional)"
-          placeholder="0"
-        />
-      </div>
-
-      <div className="space-y-2 rounded-xl border border-border bg-card p-2.5 text-xs">
+      <div className="space-y-1.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs">
         {hasPricing ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-muted-foreground">Status Pembayaran</span>
-              <StatusBadge status={paymentStatus} />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Sisa Pembayaran</span>
-              <span className="font-bold text-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 pb-2">
+            <div>
+              <p className="text-[11px] text-muted-foreground">
+                Sisa Pembayaran
+              </p>
+              <p className="font-mono text-sm font-extrabold text-foreground">
                 {formatRupiah(remainingAmount)}
-              </span>
+              </p>
             </div>
-          </>
+            <StatusBadge status={paymentStatus} />
+          </div>
         ) : null}
-        <div
-          className={
-            hasPricing
-              ? "flex items-center gap-1.5 border-t border-border pt-2 text-[11px] text-muted-foreground"
-              : "flex items-center gap-1.5 text-[11px] text-muted-foreground"
-          }
-        >
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <CalendarCheck2 className="size-3.5 shrink-0 text-primary" />
           <span>
-            {busCount} armada × {dayCount} hari ={" "}
+            Ringkasan: <strong className="text-foreground">{busCount} bus</strong>{" "}
+            × <strong className="text-foreground">{dayCount} hari</strong> ={" "}
             <strong className="text-foreground">{totalSchedules} jadwal</strong>{" "}
             akan terkunci di kalender.
           </span>
         </div>
       </div>
-
-      <FormTextarea<BookingFormValues>
-        name="notes"
-        label="Catatan (Opsional)"
-        placeholder="Catatan perjalanan, titik jemput, atau permintaan khusus..."
-        rows={2}
-      />
-    </div>
+    </section>
   );
 }
