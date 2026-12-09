@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, CalendarDays, CalendarRange, UserCircle } from "lucide-react";
+import { CalendarDays, CalendarRange, ReceiptText, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isNavItemActive } from "@/config/navigation";
@@ -26,12 +26,12 @@ export function CrewBottomNav(): React.JSX.Element | null {
           },
         ]
       : []),
-    ...(can("vehicles.view")
+    ...(can("bookings.view")
       ? [
           {
-            label: "Kendaraan",
-            href: "/vehicles",
-            icon: Bus,
+            label: "Booking",
+            href: "/bookings",
+            icon: ReceiptText,
           },
         ]
       : []),

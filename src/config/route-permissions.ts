@@ -12,6 +12,7 @@ export const ROUTE_PERMISSIONS: readonly RoutePermissionRule[] = [
   { prefix: "/vehicles", permission: "vehicles.view" },
   { prefix: "/crews/new", permission: "crews.create" },
   { prefix: "/crews", permission: "crews.view" },
+  { prefix: "/bookings", permission: "bookings.view" },
   { prefix: "/schedules", permission: "schedules.view" },
   { prefix: "/settings/company", permission: "settings.update" },
   { prefix: "/settings/public-schedule", permission: "schedules.update" },

@@ -6,6 +6,11 @@ export const companySettingSchema = z.object({
     .trim()
     .min(1, "Nama perusahaan wajib diisi.")
     .max(150, "Nama perusahaan maksimal 150 karakter."),
+  tagline: z
+    .string()
+    .trim()
+    .max(100, "Tagline maksimal 100 karakter.")
+    .optional(),
   bank_name: z
     .string()
     .trim()

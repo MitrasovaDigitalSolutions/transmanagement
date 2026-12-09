@@ -2,13 +2,14 @@ import "server-only";
 import { serverApi } from "@/lib/http/server-api";
 import type {
   Attachment,
+  Booking,
   Crew,
   DailyScheduleItem,
   DailyScheduleMeta,
   Schedule,
   Vehicle,
 } from "@/types/domain.types";
-import { getExpiryState, todayJakarta } from "@/utils/date";
+import { getExpiryState, shiftDateOnly, toDateOnly, todayJakarta } from "@/utils/date";
 
 export interface ExpiringDocumentItem {
   id: number;
@@ -32,66 +33,114 @@ export interface DashboardSummary {
   totalVehicles: number | null;
   totalCrews: number | null;
   dailyMeta: DailyScheduleMeta | null;
-  maintenanceItems: DailyScheduleItem[];
+  todayBookings: Booking[];
+  upcomingBookings: Booking[];
+  activeBookingsCount: number;
+  unpaidBookingsCount: number;
+  totalRemainingAmount: number;
   expiringDocuments: ExpiringDocumentItem[];
   expiringSims: ExpiringSimItem[];
   errors: {
     vehicles: boolean;
     crews: boolean;
     daily: boolean;
+    bookings: boolean;
     media: boolean;
   };
 }
 
 function mapOwnerHref(att: Attachment): string | null {
-  if (!att.owner) {
-    return null;
-  }
+  if (!att.owner) return null;
   return att.owner.type === "vehicle"
     ? `/vehicles/${att.owner.id}`
     : `/crews/${att.owner.id}`;
 }
 
+function summarizeBookings(
+  bookings: Booking[],
+  today: string
+): {
+  todayBookings: Booking[];
+  upcomingBookings: Booking[];
+  activeBookingsCount: number;
+  unpaidBookingsCount: number;
+  totalRemainingAmount: number;
+} {
+  const nextWeek = shiftDateOnly(today, 7);
+  const todayBookings: Booking[] = [];
+  const upcomingBookings: Booking[] = [];
+  let activeBookingsCount = 0;
+  let unpaidBookingsCount = 0;
+  let totalRemainingAmount = 0;
+
+  for (const b of bookings) {
+    if (b.status !== "confirmed") continue;
+    const start = toDateOnly(b.start_date);
+    const end = toDateOnly(b.end_date) || start;
+    if (!start || end < today) continue;
+
+    activeBookingsCount += 1;
+    if (b.total_price > 0 && b.payment_status !== "paid") {
+      unpaidBookingsCount += 1;
+      totalRemainingAmount += Math.max(0, b.remaining_amount);
+    }
+
+    if (start <= today && end >= today) {
+      todayBookings.push(b);
+    } else if (start > today && start <= nextWeek) {
+      upcomingBookings.push(b);
+    }
+  }
+
+  todayBookings.sort((a, b) =>
+    (a.departure_time ?? "99:99").localeCompare(b.departure_time ?? "99:99")
+  );
+  upcomingBookings.sort((a, b) => a.start_date.localeCompare(b.start_date));
+
+  return {
+    todayBookings,
+    upcomingBookings: upcomingBookings.slice(0, 6),
+    activeBookingsCount,
+    unpaidBookingsCount,
+    totalRemainingAmount,
+  };
+}
+
 export async function getDashboardSummary(
   token: string,
-  canViewMedia: boolean
+  canViewMedia: boolean,
+  canViewBookings: boolean
 ): Promise<DashboardSummary> {
   const today = todayJakarta();
 
-  const [vehiclesRes, crewsCountRes, dailyRes, driversRes, mediaRes] =
+  const [vehiclesRes, crewsCountRes, dailyRes, driversRes, mediaRes, bookingsRes] =
     await Promise.allSettled([
-      serverApi.getPaginated<Vehicle>("/vehicles", {
-        token,
-        query: { per_page: 1 },
-      }),
-      serverApi.getPaginated<Crew>("/crews", {
-        token,
-        query: { per_page: 1 },
-      }),
+      serverApi.getPaginated<Vehicle>("/vehicles", { token, query: { per_page: 1 } }),
+      serverApi.getPaginated<Crew>("/crews", { token, query: { per_page: 1 } }),
       serverApi.getWithMeta<DailyScheduleItem[], DailyScheduleMeta>(
         "/schedules/daily",
-        {
-          token,
-          query: { date: today },
-        }
+        { token, query: { date: today } }
       ),
-      serverApi.getPaginated<Crew>("/crews", {
-        token,
-        query: { per_page: 100 },
-      }),
+      serverApi.getPaginated<Crew>("/crews", { token, query: { per_page: 100 } }),
       canViewMedia
         ? serverApi.getPaginated<Attachment>("/media", {
             token,
             query: { category: "document", per_page: 100 },
           })
         : Promise.resolve(null),
+      canViewBookings
+        ? serverApi.getPaginated<Booking>("/bookings", {
+            token,
+            query: { status: "confirmed", per_page: 100 },
+          })
+        : Promise.resolve(null),
     ]);
 
-  const dailyItems =
-    dailyRes.status === "fulfilled" ? dailyRes.value.data : [];
-  const maintenanceItems = dailyItems.filter(
-    (item) => item.status === "maintenance" || item.status === "off"
-  );
+  const confirmedBookings =
+    bookingsRes.status === "fulfilled" && bookingsRes.value
+      ? bookingsRes.value.data
+      : [];
+  const bookingStats = summarizeBookings(confirmedBookings, today);
 
   const expiringSims: ExpiringSimItem[] = [];
   if (driversRes.status === "fulfilled") {
@@ -131,17 +180,16 @@ export async function getDashboardSummary(
     totalVehicles:
       vehiclesRes.status === "fulfilled" ? vehiclesRes.value.meta.total : null,
     totalCrews:
-      crewsCountRes.status === "fulfilled"
-        ? crewsCountRes.value.meta.total
-        : null,
+      crewsCountRes.status === "fulfilled" ? crewsCountRes.value.meta.total : null,
     dailyMeta: dailyRes.status === "fulfilled" ? dailyRes.value.meta : null,
-    maintenanceItems,
+    ...bookingStats,
     expiringDocuments,
     expiringSims,
     errors: {
       vehicles: vehiclesRes.status === "rejected",
       crews: crewsCountRes.status === "rejected",
       daily: dailyRes.status === "rejected",
+      bookings: bookingsRes.status === "rejected",
       media: mediaRes.status === "rejected",
     },
   };

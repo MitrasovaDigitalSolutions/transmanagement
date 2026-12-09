@@ -2,14 +2,14 @@
 
 import { CalendarCheck2, Check, Wallet } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { FormNominalInput } from "@/components/forms/form-nominal-input";
 import { FormTextarea } from "@/components/forms/form-textarea";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { BookingFormValues } from "@/features/schedules/schemas/booking.schemas";
 import {
   computeBookingPricing,
   countBookingDays,
-  parseRupiahInput,
+  sumVehicleDps,
+  sumVehiclePrices,
 } from "@/features/schedules/utils/booking-helpers";
 import { cn } from "@/lib/utils";
 import type { Facility } from "@/types/domain.types";
@@ -23,15 +23,13 @@ export function BookingPricingFields({
   facilities,
 }: BookingPricingFieldsProps): React.JSX.Element {
   const { control, setValue } = useFormContext<BookingFormValues>();
-  const totalPriceRaw = useWatch({ control, name: "total_price" });
-  const dpAmountRaw = useWatch({ control, name: "dp_amount" });
   const startDate = useWatch({ control, name: "start_date" });
   const endDate = useWatch({ control, name: "end_date" });
   const vehicles = useWatch({ control, name: "vehicles" });
   const selectedFacilityIds = useWatch({ control, name: "facility_ids" });
 
-  const totalPrice = parseRupiahInput(totalPriceRaw);
-  const dpAmount = parseRupiahInput(dpAmountRaw);
+  const totalPrice = sumVehiclePrices(vehicles);
+  const dpAmount = sumVehicleDps(vehicles);
   const { remainingAmount, paymentStatus } = computeBookingPricing(
     totalPrice,
     dpAmount
@@ -68,16 +66,22 @@ export function BookingPricingFields({
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <FormNominalInput<BookingFormValues>
-          name="total_price"
-          label="Total Harga (Opsional)"
-          placeholder="0"
-        />
-        <FormNominalInput<BookingFormValues>
-          name="dp_amount"
-          label="DP / Uang Muka (Opsional)"
-          placeholder="0"
-        />
+        <div className="space-y-1.5">
+          <span className="block text-xs font-semibold text-foreground/90">
+            Total Harga ({busCount} Bus)
+          </span>
+          <div className="flex h-10 items-center justify-between rounded-xl border border-border bg-muted/40 px-3 font-mono text-xs font-extrabold text-foreground sm:h-9">
+            <span>{formatRupiah(totalPrice)}</span>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <span className="block text-xs font-semibold text-foreground/90">
+            Total DP ({busCount} Bus)
+          </span>
+          <div className="flex h-10 items-center justify-between rounded-xl border border-border bg-muted/40 px-3 font-mono text-xs font-extrabold text-foreground sm:h-9">
+            <span>{formatRupiah(dpAmount)}</span>
+          </div>
+        </div>
       </div>
 
       {facilities.length > 0 ? (

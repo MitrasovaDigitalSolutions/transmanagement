@@ -1,6 +1,7 @@
 import "server-only";
 import { serverApi } from "@/lib/http/server-api";
 import type { Booking, BookingStatus } from "@/types/domain.types";
+import type { PaginatedResult } from "@/types/http.types";
 
 export interface BookingListFilters {
   status?: BookingStatus;
@@ -9,12 +10,16 @@ export interface BookingListFilters {
   q?: string;
   vehicleId?: number | null;
   marketingId?: number | null;
+  sort?: "start_date" | "created_at";
+  direction?: "asc" | "desc";
   page?: number;
   perPage?: number;
 }
 
 export interface BookingVehiclePayload {
   vehicle_id: number;
+  price: number;
+  dp_amount: number;
   driver_id: number | null;
   kondektur_id: number | null;
 }
@@ -31,14 +36,38 @@ export interface BookingWritePayload {
   destination: string | null;
   pickup_point: string | null;
   passenger_count: number | null;
-  total_price: number;
-  dp_amount: number;
   notes: string | null;
   vehicles: BookingVehiclePayload[];
   facility_ids: number[];
 }
 
+export interface BulkSettleMeta {
+  settled: number;
+  already_paid: number;
+  total: number;
+}
+
 export const bookingsRepository = {
+  list(
+    filters: BookingListFilters,
+    token?: string
+  ): Promise<PaginatedResult<Booking>> {
+    return serverApi.getPaginated<Booking>("/bookings", {
+      token,
+      query: {
+        status: filters.status,
+        from: filters.from,
+        to: filters.to,
+        q: filters.q,
+        vehicle_id: filters.vehicleId ?? undefined,
+        marketing_id: filters.marketingId ?? undefined,
+        sort: filters.sort ?? "start_date",
+        direction: filters.direction ?? "desc",
+        page: filters.page ?? 1,
+        per_page: filters.perPage ?? 20,
+      },
+    });
+  },
   async listAllConfirmed(
     token?: string,
     vehicleId?: number | null
@@ -93,5 +122,20 @@ export const bookingsRepository = {
 
   cancel(id: number, token?: string): Promise<undefined> {
     return serverApi.delete(`/bookings/${id}`, { token });
+  },
+
+  settle(id: number, token?: string): Promise<Booking> {
+    return serverApi.post<Booking>(`/bookings/${id}/settle`, {}, { token });
+  },
+
+  bulkSettle(
+    bookingIds: number[],
+    token?: string
+  ): Promise<{ data: Booking[]; meta: BulkSettleMeta; message?: string }> {
+    return serverApi.postWithMeta<Booking[], BulkSettleMeta>(
+      "/bookings/bulk-settle",
+      { booking_ids: bookingIds },
+      { token }
+    );
   },
 };

@@ -18,6 +18,18 @@ export function parseRupiahInput(raw: string | undefined): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
+export function sumVehiclePrices(
+  vehicles: readonly { price?: string }[]
+): number {
+  return vehicles.reduce((sum, row) => sum + parseRupiahInput(row.price), 0);
+}
+
+export function sumVehicleDps(
+  vehicles: readonly { dp_amount?: string }[]
+): number {
+  return vehicles.reduce((sum, row) => sum + parseRupiahInput(row.dp_amount), 0);
+}
+
 export function computeBookingPricing(
   totalPrice: number,
   dpAmount: number
@@ -66,12 +78,12 @@ export function buildBookingMutationPayload(
       parsedPassengers && Number.isFinite(parsedPassengers) && parsedPassengers >= 1
         ? parsedPassengers
         : null,
-    total_price: parseRupiahInput(values.total_price),
-    dp_amount: parseRupiahInput(values.dp_amount),
     notes: values.notes.trim() || null,
     facility_ids: values.facility_ids,
     vehicles: values.vehicles.map((row) => ({
       vehicle_id: Number(row.vehicle_id),
+      price: parseRupiahInput(row.price),
+      dp_amount: parseRupiahInput(row.dp_amount),
       driver_id: row.driver_id ? Number(row.driver_id) : null,
       kondektur_id: row.kondektur_id ? Number(row.kondektur_id) : null,
     })),
@@ -101,18 +113,27 @@ export function bookingToFormValues(
       passenger_count: booking.passenger_count
         ? String(booking.passenger_count)
         : "",
-      total_price: booking.total_price > 0 ? String(booking.total_price) : "",
-      dp_amount: booking.dp_amount > 0 ? String(booking.dp_amount) : "",
       notes: booking.notes ?? "",
       facility_ids: booking.facilities?.map((f) => f.id) ?? [],
       vehicles:
         booking.vehicles.length > 0
           ? booking.vehicles.map((bv) => ({
               vehicle_id: String(bv.vehicle.id),
+              price: bv.price && bv.price > 0 ? String(bv.price) : "",
+              dp_amount:
+                bv.dp_amount && bv.dp_amount > 0 ? String(bv.dp_amount) : "",
               driver_id: bv.driver ? String(bv.driver.id) : "",
               kondektur_id: bv.kondektur ? String(bv.kondektur.id) : "",
             }))
-          : [{ vehicle_id: "", driver_id: "", kondektur_id: "" }],
+          : [
+              {
+                vehicle_id: "",
+                price: "",
+                dp_amount: "",
+                driver_id: "",
+                kondektur_id: "",
+              },
+            ],
     };
   }
 
@@ -129,13 +150,13 @@ export function bookingToFormValues(
     destination: "",
     pickup_point: "",
     passenger_count: "",
-    total_price: "",
-    dp_amount: "",
     notes: "",
     facility_ids: [],
     vehicles: [
       {
         vehicle_id: defaultVehicleId ? String(defaultVehicleId) : "",
+        price: "",
+        dp_amount: "",
         driver_id: "",
         kondektur_id: "",
       },

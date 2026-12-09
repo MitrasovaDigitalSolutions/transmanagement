@@ -83,6 +83,7 @@ const sampleCrews: Crew[] = [
 
 const sampleBooking: Booking = {
   id: 7,
+  booking_code: "BK-20261130-0007",
   customer_name: "Rina",
   customer_phone: "081211112222",
   customer_email: "rina@example.com",
@@ -101,6 +102,8 @@ const sampleBooking: Booking = {
   vehicles: [
     {
       id: 101,
+      price: 5000000,
+      dp_amount: 1000000,
       vehicle: {
         id: 1,
         code: "BUS-01",
@@ -132,29 +135,42 @@ describe("bookingSchema", () => {
     destination: "Bandung",
     pickup_point: "Balai Kota",
     passenger_count: "45",
-    total_price: "5000000",
-    dp_amount: "1000000",
     notes: "",
     facility_ids: [1, 2],
-    vehicles: [{ vehicle_id: "1", driver_id: "10", kondektur_id: "20" }],
+    vehicles: [
+      {
+        vehicle_id: "1",
+        price: "5000000",
+        dp_amount: "1000000",
+        driver_id: "10",
+        kondektur_id: "20",
+      },
+    ],
   };
 
   it("accepts a valid single-bus booking", () => {
     expect(bookingSchema.safeParse(validBase).success).toBe(true);
   });
 
-  it("accepts empty customer_phone and empty total_price as optional", () => {
+  it("accepts empty customer_phone and empty per-unit price/dp as optional", () => {
     const optionalValues = {
       ...validBase,
       customer_phone: "",
-      total_price: "",
-      dp_amount: "",
+      vehicles: [
+        {
+          vehicle_id: "1",
+          price: "",
+          dp_amount: "",
+          driver_id: "",
+          kondektur_id: "",
+        },
+      ],
     };
     expect(bookingSchema.safeParse(optionalValues).success).toBe(true);
     const payload = buildBookingMutationPayload(optionalValues);
     expect(payload.customer_phone).toBe("-");
-    expect(payload.total_price).toBe(0);
-    expect(payload.dp_amount).toBe(0);
+    expect(payload.vehicles[0]?.price).toBe(0);
+    expect(payload.vehicles[0]?.dp_amount).toBe(0);
   });
 
   it("rejects end_date earlier than start_date", () => {
@@ -165,10 +181,18 @@ describe("bookingSchema", () => {
     expect(res.success).toBe(false);
   });
 
-  it("rejects dp_amount greater than total_price", () => {
+  it("rejects per-armada dp_amount greater than per-armada price", () => {
     const res = bookingSchema.safeParse({
       ...validBase,
-      dp_amount: "6000000",
+      vehicles: [
+        {
+          vehicle_id: "1",
+          price: "5000000",
+          dp_amount: "6000000",
+          driver_id: "10",
+          kondektur_id: "20",
+        },
+      ],
     });
     expect(res.success).toBe(false);
   });
@@ -177,8 +201,8 @@ describe("bookingSchema", () => {
     const res = bookingSchema.safeParse({
       ...validBase,
       vehicles: [
-        { vehicle_id: "1", driver_id: "", kondektur_id: "" },
-        { vehicle_id: "1", driver_id: "", kondektur_id: "" },
+        { vehicle_id: "1", price: "2500000", dp_amount: "0", driver_id: "", kondektur_id: "" },
+        { vehicle_id: "1", price: "2500000", dp_amount: "0", driver_id: "", kondektur_id: "" },
       ],
     });
     expect(res.success).toBe(false);
@@ -188,8 +212,8 @@ describe("bookingSchema", () => {
     const res = bookingSchema.safeParse({
       ...validBase,
       vehicles: [
-        { vehicle_id: "1", driver_id: "10", kondektur_id: "" },
-        { vehicle_id: "2", driver_id: "10", kondektur_id: "" },
+        { vehicle_id: "1", price: "2500000", dp_amount: "0", driver_id: "10", kondektur_id: "" },
+        { vehicle_id: "2", price: "2500000", dp_amount: "0", driver_id: "10", kondektur_id: "" },
       ],
     });
     expect(res.success).toBe(false);
@@ -216,10 +240,14 @@ describe("booking-helpers", () => {
     expect(countBookingDays("2026-12-10", "2026-12-12")).toBe(3);
     const formValues = bookingToFormValues(sampleBooking, null, "2026-12-10");
     const payload = buildBookingMutationPayload(formValues);
-    expect(payload.total_price).toBe(5000000);
-    expect(payload.dp_amount).toBe(1000000);
     expect(payload.vehicles).toEqual([
-      { vehicle_id: 1, driver_id: 10, kondektur_id: 20 },
+      {
+        vehicle_id: 1,
+        price: 5000000,
+        dp_amount: 1000000,
+        driver_id: 10,
+        kondektur_id: 20,
+      },
     ]);
   });
 

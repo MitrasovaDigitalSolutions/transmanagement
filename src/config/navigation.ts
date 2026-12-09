@@ -7,6 +7,7 @@ import {
   Globe,
   Images,
   LayoutDashboard,
+  ReceiptText,
   Shield,
   Sparkles,
   Tags,
@@ -47,6 +48,12 @@ const APP_NAV_GROUPS: readonly AppNavGroup[] = [
     key: "operations",
     label: "Operasional",
     items: [
+      {
+        label: "Daftar Booking",
+        href: "/bookings",
+        icon: ReceiptText,
+        permission: "bookings.view",
+      },
       {
         label: "Jadwal Harian",
         href: "/schedules/daily",

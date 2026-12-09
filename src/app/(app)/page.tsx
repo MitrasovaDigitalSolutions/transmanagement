@@ -1,15 +1,21 @@
-import { Bus, CalendarCheck, FileWarning, Users } from "lucide-react";
+import {
+  CalendarCheck,
+  FileWarning,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { DashboardStatsCard } from "@/features/dashboard/components/dashboard-stats-card";
 import { ExpiringAlertsPanel } from "@/features/dashboard/components/expiring-alerts-panel";
-import { MaintenanceVehiclesPanel } from "@/features/dashboard/components/maintenance-vehicles-panel";
 import { QuickActionsBar } from "@/features/dashboard/components/quick-actions-bar";
+import { TodayUpcomingBookingsPanel } from "@/features/dashboard/components/today-upcoming-bookings-panel";
 import { getDashboardSummary } from "@/features/dashboard/repositories/dashboard.repository";
 import { QuickAddScheduleButton } from "@/features/schedules/components/quick-add-schedule-button";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
 import { can, canAccessDashboard } from "@/lib/auth/permissions";
+import { formatRupiah } from "@/utils/format";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -28,7 +34,8 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
 
   const summary = await getDashboardSummary(
     session.accessToken,
-    can(user.permissions, "media.view")
+    can(user.permissions, "media.view"),
+    can(user.permissions, "bookings.view")
   );
 
   const readyCount = summary.dailyMeta?.ready ?? 0;
@@ -38,10 +45,10 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
     summary.expiringDocuments.length + summary.expiringSims.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Dashboard Operasional"
-        description={`Selamat datang, ${user.name}. Ringkasan kesiapan armada dan awak hari ini.`}
+        description={`Selamat datang, ${user.name}. ${summary.totalVehicles ?? 0} armada · ${summary.totalCrews ?? 0} crew terdaftar.`}
         action={
           <QuickActionsBar primaryAction={<QuickAddScheduleButton />} />
         }
@@ -49,31 +56,38 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
         <DashboardStatsCard
-          label="Total Kendaraan"
-          value={summary.totalVehicles ?? 0}
-          sublabel="Unit terdaftar di armada"
-          icon={Bus}
-          href="/vehicles"
-          hasError={summary.errors.vehicles}
-        />
-        <DashboardStatsCard
-          label="Total Crew"
-          value={summary.totalCrews ?? 0}
-          sublabel="Driver & kondektur"
-          icon={Users}
-          href="/crews"
-          hasError={summary.errors.crews}
-        />
-        <DashboardStatsCard
           label="Siap Hari Ini"
           value={`${readyCount} / ${totalCount}`}
-          sublabel={`${recordedCount} jadwal tercatat`}
+          sublabel={`${recordedCount} unit terbooking`}
           icon={CalendarCheck}
           href="/schedules/daily"
           hasError={summary.errors.daily}
         />
         <DashboardStatsCard
-          label="Peringatan Dokumen & SIM"
+          label="Booking Aktif"
+          value={summary.activeBookingsCount}
+          sublabel={`${summary.todayBookings.length} hari ini · ${summary.upcomingBookings.length} segera`}
+          icon={ReceiptText}
+          href="/bookings"
+          hasError={summary.errors.bookings}
+        />
+        <DashboardStatsCard
+          label="Belum Lunas"
+          value={summary.unpaidBookingsCount}
+          sublabel={
+            summary.totalRemainingAmount > 0
+              ? `Sisa ${formatRupiah(summary.totalRemainingAmount)}`
+              : "Semua booking lunas"
+          }
+          icon={Wallet}
+          href="/bookings?status=confirmed"
+          badge={
+            summary.unpaidBookingsCount > 0 ? "Perlu Pelunasan" : undefined
+          }
+          hasError={summary.errors.bookings}
+        />
+        <DashboardStatsCard
+          label="Dokumen & SIM"
           value={expiryCount}
           sublabel="Kedaluwarsa atau < 30 hari"
           icon={FileWarning}
@@ -83,9 +97,10 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <MaintenanceVehiclesPanel
-          items={summary.maintenanceItems}
-          hasError={summary.errors.daily}
+        <TodayUpcomingBookingsPanel
+          todayBookings={summary.todayBookings}
+          upcomingBookings={summary.upcomingBookings}
+          hasError={summary.errors.bookings}
         />
         <ExpiringAlertsPanel
           documents={summary.expiringDocuments}

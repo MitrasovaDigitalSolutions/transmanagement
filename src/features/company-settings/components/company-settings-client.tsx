@@ -35,6 +35,7 @@ export function CompanySettingsClient({
     resolver: zodResolver(companySettingSchema),
     defaultValues: {
       name: initialSetting.name ?? "",
+      tagline: initialSetting.tagline ?? "",
       bank_name: initialSetting.bank_name ?? "",
       bank_account_number: initialSetting.bank_account_number ?? "",
       bank_account_name: initialSetting.bank_account_name ?? "",
@@ -53,6 +54,7 @@ export function CompanySettingsClient({
       setCompany(data);
       methods.reset({
         name: data.name ?? "",
+        tagline: data.tagline ?? "",
         bank_name: data.bank_name ?? "",
         bank_account_number: data.bank_account_number ?? "",
         bank_account_name: data.bank_account_name ?? "",
@@ -104,14 +106,21 @@ export function CompanySettingsClient({
 
         <FormProvider {...methods}>
           <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-4">
-            <FormInput<CompanySettingFormValues>
-              name="name"
-              label="Nama Perusahaan"
-              placeholder="Contoh: PT Mitra Sejati Persada"
-              maxLength={150}
-              helperText="Maksimal 150 karakter."
-              required
-            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormInput<CompanySettingFormValues>
+                name="name"
+                label="Nama Perusahaan"
+                placeholder="Contoh: PT Mitra Sejati Persada"
+                maxLength={150}
+                required
+              />
+              <FormInput<CompanySettingFormValues>
+                name="tagline"
+                label="Tagline (Opsional)"
+                placeholder="Contoh: Solusi Nyaman Perjalanan Anda"
+                maxLength={100}
+              />
+            </div>
             <FormTextarea<CompanySettingFormValues>
               name="office_address"
               label="Alamat Kantor (Opsional)"

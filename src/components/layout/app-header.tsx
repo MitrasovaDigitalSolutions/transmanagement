@@ -28,9 +28,6 @@ export function AppHeader(): React.JSX.Element {
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <CalendarDays className="hidden size-3.5 text-primary sm:inline" />
           <span className="truncate font-medium">{dateLabel}</span>
-          <span className="hidden rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground sm:inline">
-            WIB
-          </span>
         </div>
       </div>
 

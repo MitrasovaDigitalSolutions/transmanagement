@@ -10,6 +10,20 @@ function parseNonNegativeInt(raw: string): number {
 
 export const bookingVehicleRowSchema = z.object({
   vehicle_id: z.string().min(1, "Kendaraan wajib dipilih"),
+  price: z
+    .string()
+    .trim()
+    .refine(
+      (val) => !val || /^\d+$/.test(val.replace(/[^\d]/g, "")),
+      "Harga armada harus berupa angka rupiah"
+    ),
+  dp_amount: z
+    .string()
+    .trim()
+    .refine(
+      (val) => !val || /^\d+$/.test(val.replace(/[^\d]/g, "")),
+      "DP armada harus berupa angka rupiah"
+    ),
   driver_id: z.string(),
   kondektur_id: z.string(),
 });
@@ -55,20 +69,6 @@ export const bookingSchema = z
         (val) => !val || (/^\d+$/.test(val) && Number.parseInt(val, 10) >= 1),
         "Jumlah penumpang minimal 1 orang"
       ),
-    total_price: z
-      .string()
-      .trim()
-      .refine(
-        (val) => !val || /^\d+$/.test(val.replace(/[^\d]/g, "")),
-        "Total harga harus berupa angka rupiah"
-      ),
-    dp_amount: z
-      .string()
-      .trim()
-      .refine(
-        (val) => !val || /^\d+$/.test(val.replace(/[^\d]/g, "")),
-        "Nominal DP harus berupa angka rupiah"
-      ),
     notes: z.string().trim(),
     facility_ids: z.array(z.number()),
     vehicles: z
@@ -84,20 +84,19 @@ export const bookingSchema = z
       });
     }
 
-    const totalPrice = parseNonNegativeInt(data.total_price);
-    const dpAmount = data.dp_amount ? parseNonNegativeInt(data.dp_amount) : 0;
-    if (dpAmount > totalPrice) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["dp_amount"],
-        message: "Nominal DP tidak boleh melebihi total harga",
-      });
-    }
-
     const seenVehicles = new Set<string>();
     const seenCrews = new Set<string>();
 
     data.vehicles.forEach((row, index) => {
+      const rowPrice = parseNonNegativeInt(row.price);
+      const rowDp = parseNonNegativeInt(row.dp_amount);
+      if (rowDp > rowPrice) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["vehicles", index, "dp_amount"],
+          message: "DP armada tidak boleh melebihi harga armada",
+        });
+      }
       if (row.vehicle_id) {
         if (seenVehicles.has(row.vehicle_id)) {
           ctx.addIssue({

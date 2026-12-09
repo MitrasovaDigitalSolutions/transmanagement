@@ -12,6 +12,7 @@ import type { Booking } from "@/types/domain.types";
 import type { ActionResult } from "@/types/http.types";
 
 const REVALIDATE_PATHS = [
+  "/bookings",
   "/schedules",
   "/schedules/daily",
   "/",
@@ -98,6 +99,48 @@ export async function cancelBookingAction(id: number): Promise<ActionResult> {
       success: true,
       data: undefined,
       message: "Booking berhasil dibatalkan.",
+    };
+  });
+}
+
+export async function settleBookingAction(
+  id: number
+): Promise<ActionResult<Booking>> {
+  return withAuthAction("bookings.update", async ({ accessToken }) => {
+    const data = await bookingsRepository.settle(id, accessToken);
+    revalidateAppPaths(REVALIDATE_PATHS);
+    return {
+      success: true,
+      data,
+      message: "Booking berhasil dilunasi.",
+    };
+  });
+}
+
+export async function bulkSettleBookingsAction(
+  bookingIds: number[]
+): Promise<ActionResult<{ settled: number; alreadyPaid: number; total: number }>> {
+  if (bookingIds.length === 0) {
+    return {
+      success: false,
+      message: "Pilih minimal 1 booking untuk dilunasi.",
+    };
+  }
+
+  return withAuthAction("bookings.update", async ({ accessToken }) => {
+    const res = await bookingsRepository.bulkSettle(bookingIds, accessToken);
+    revalidateAppPaths(REVALIDATE_PATHS);
+    const { settled, already_paid: alreadyPaid, total } = res.meta;
+    let message = `${settled} booking berhasil dilunasi.`;
+    if (settled === 0 && alreadyPaid > 0) {
+      message = "Semua booking yang dipilih sudah lunas.";
+    } else if (alreadyPaid > 0) {
+      message = `${settled} booking dilunasi, ${alreadyPaid} sudah lunas.`;
+    }
+    return {
+      success: true,
+      data: { settled, alreadyPaid, total },
+      message,
     };
   });
 }

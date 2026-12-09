@@ -39,6 +39,7 @@ export async function updateCompanyNameAction(
     const data = await companySettingRepository.update(
       {
         name: parsed.data.name,
+        tagline: parsed.data.tagline?.trim() ? parsed.data.tagline.trim() : null,
         bank_name: parsed.data.bank_name?.trim()
           ? parsed.data.bank_name.trim()
           : null,

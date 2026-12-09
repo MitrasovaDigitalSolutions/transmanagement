@@ -94,6 +94,8 @@ export interface BookingVehicleSummary {
 
 export interface BookingVehicle {
   id: number;
+  price?: number;
+  dp_amount?: number;
   vehicle: BookingVehicleSummary;
   driver: BookingCrewSummary | null;
   kondektur: BookingCrewSummary | null;
@@ -121,6 +123,7 @@ export interface BookingFacilitySummary {
 
 export interface Booking {
   id: number;
+  booking_code?: string;
   customer_name: string;
   customer_phone: string;
   customer_email: string | null;
@@ -261,6 +264,7 @@ export interface PublicScheduleSetting {
 
 export interface CompanySetting {
   name: string | null;
+  tagline?: string | null;
   logo_url: string | null;
   bank_name?: string | null;
   bank_account_number?: string | null;
