@@ -91,9 +91,13 @@ function renderVehicleRow(
 function renderPricingCard(
   totalPrice: number,
   totalDp: number,
-  settlementAmount: number
+  settlementAmount: number,
+  isEdit: boolean,
+  onEditPricing: () => void
 ): React.JSX.Element | null {
-  if (totalPrice <= 0 && totalDp <= 0 && settlementAmount <= 0) return null;
+  if (!isEdit && totalPrice <= 0 && totalDp <= 0 && settlementAmount <= 0) {
+    return null;
+  }
   const { remainingAmount, paymentStatus } = computeBookingPricing(
     totalPrice,
     totalDp,
@@ -103,7 +107,12 @@ function renderPricingCard(
     <SectionCard
       title="Ringkasan Pembayaran"
       icon={Wallet}
-      action={<StatusChip status={paymentStatus} />}
+      action={
+        <div className="flex items-center gap-1.5">
+          <StatusChip status={paymentStatus} />
+          {isEdit ? renderEditStepButton(onEditPricing) : null}
+        </div>
+      }
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div>
@@ -205,7 +214,13 @@ export function BookingStepReview({
         {values.notes ? <p className="whitespace-pre-line text-[11px] text-muted-foreground">{values.notes}</p> : null}
       </SectionCard>
 
-      {renderPricingCard(totalPrice, totalDp, existingSettlement)}
+      {renderPricingCard(
+        totalPrice,
+        totalDp,
+        existingSettlement,
+        isEdit,
+        () => { onJumpToStep(1); }
+      )}
 
       {isEdit && canCancel && onRequestCancel ? (
         <div className="flex justify-start pt-1">

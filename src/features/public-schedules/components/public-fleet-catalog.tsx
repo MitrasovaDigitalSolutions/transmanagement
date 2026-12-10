@@ -97,10 +97,11 @@ export function PublicFleetCatalog({
         />
       ) : (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((vehicle) => (
+          {filtered.map((vehicle, idx) => (
             <PublicFleetCard
               key={vehicle.id}
               vehicle={vehicle}
+              accentIndex={idx}
               companyName={companyName}
               companyPhone={companyPhone}
               onOpenGallery={handleOpenGallery}

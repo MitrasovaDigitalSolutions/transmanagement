@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useMemo } from "react";
+import { Plus, RotateCcw } from "lucide-react";
+import { useMemo, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import type { OptionItem } from "@/components/ui/input-option";
@@ -14,6 +14,7 @@ import { BookingFormModal } from "@/features/schedules/components/booking-form-m
 import { BookingMobileCards } from "@/features/schedules/components/booking-mobile-cards";
 import { BookingMobileFilters } from "@/features/schedules/components/booking-mobile-filters";
 import { useBookingsList } from "@/features/schedules/hooks/use-bookings-list";
+import { useBookingDraftStore } from "@/features/schedules/stores/booking-draft.store";
 import { cn } from "@/lib/utils";
 import type { Booking, Crew, Facility, Vehicle } from "@/types/domain.types";
 import type { PaginationMeta } from "@/types/http.types";
@@ -44,6 +45,97 @@ const SORT_OPTIONS: OptionItem[] = [
   { value: "created_at:desc", label: "Input Terbaru" },
 ];
 
+const EMPTY_SUBSCRIBE = (): (() => void) => () => undefined;
+
+function renderDraftBanner(
+  onClear: () => void,
+  onResume: () => void
+): React.JSX.Element {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-primary/8 px-3.5 py-2.5 text-xs">
+      <span className="font-semibold text-foreground">
+        Draft booking belum selesai tersimpan sementara.
+      </span>
+      <div className="flex items-center gap-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onClear}
+          className="h-7 gap-1 rounded-lg px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+        >
+          <RotateCcw className="size-3" />
+          <span>Hapus</span>
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={onResume}
+          className="h-7 rounded-lg px-2.5 text-[11px] font-semibold"
+        >
+          Lanjutkan Draft
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function renderBookingsModals(params: {
+  vm: ReturnType<typeof useBookingsList>;
+  vehicles: Vehicle[];
+  crews: Crew[];
+  facilities: Facility[];
+}): React.JSX.Element {
+  const { vm, vehicles, crews, facilities } = params;
+  return (
+    <>
+      <BookingDetailSheet
+        open={vm.detailOpen}
+        onOpenChange={vm.setDetailOpen}
+        booking={vm.detailBooking}
+        canUpdate={vm.canUpdate}
+        canDelete={vm.canDelete}
+        onEdit={vm.openEdit}
+        onRequestSettle={vm.settleConfirm.requestDelete}
+        onRequestCancel={vm.cancelConfirm.requestDelete}
+      />
+
+      <BookingFormModal
+        open={vm.formOpen}
+        onOpenChange={(nextOpen) => {
+          vm.setFormOpen(nextOpen);
+          if (!nextOpen) vm.router.refresh();
+        }}
+        booking={vm.editingBooking}
+        defaultVehicleId={null}
+        defaultDate={todayJakarta()}
+        vehicles={vehicles}
+        drivers={crews}
+        kondekturs={crews}
+        facilities={facilities}
+      />
+
+      <BookingActionDialogs
+        cancelTarget={vm.cancelConfirm.target}
+        cancelOpen={vm.cancelConfirm.isOpen}
+        onCancelOpenChange={vm.cancelConfirm.setOpen}
+        isCancelling={vm.cancelMutation.isPending}
+        onConfirmCancel={(id) => { vm.cancelMutation.mutate(id); }}
+        settleTarget={vm.settleConfirm.target}
+        settleOpen={vm.settleConfirm.isOpen}
+        onSettleOpenChange={vm.settleConfirm.setOpen}
+        isSettling={vm.settleMutation.isPending}
+        onConfirmSettle={(id) => { vm.settleMutation.mutate(id); }}
+        bulkCount={vm.selectedIds.length}
+        bulkOpen={vm.confirmBulkSettle}
+        onBulkOpenChange={vm.setConfirmBulkSettle}
+        isBulkSettling={vm.bulkSettleMutation.isPending}
+        onConfirmBulkSettle={() => { vm.bulkSettleMutation.mutate(vm.selectedIds); }}
+      />
+    </>
+  );
+}
+
 export function BookingsListClient({
   bookings,
   meta,
@@ -57,6 +149,14 @@ export function BookingsListClient({
   initialSortKey,
 }: BookingsListClientProps): React.JSX.Element {
   const vm = useBookingsList({ vehicles, crews, initialSearch });
+  const isClient = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    () => true,
+    () => false
+  );
+  const hasCreateDraft = useBookingDraftStore((s) => Boolean(s.createDraft));
+  const clearCreateDraft = useBookingDraftStore((s) => s.clearCreateDraft);
+  const showDraftBanner = isClient && vm.canCreate && hasCreateDraft;
   const columns = useMemo(
     () =>
       buildBookingColumns(
@@ -71,6 +171,8 @@ export function BookingsListClient({
 
   return (
     <div className={cn("space-y-4", hasSelection && "pb-16 lg:pb-14")}>
+      {showDraftBanner ? renderDraftBanner(clearCreateDraft, vm.openCreate) : null}
+
       <BookingMobileFilters
         search={vm.searchInput}
         onSearchChange={vm.setSearchInput}
@@ -144,46 +246,7 @@ export function BookingsListClient({
         onConfirmSettle={() => { vm.setConfirmBulkSettle(true); }}
       />
 
-      <BookingDetailSheet
-        open={vm.detailOpen}
-        onOpenChange={vm.setDetailOpen}
-        booking={vm.detailBooking}
-        canUpdate={vm.canUpdate}
-        canDelete={vm.canDelete}
-        onEdit={vm.openEdit}
-        onRequestSettle={vm.settleConfirm.requestDelete}
-        onRequestCancel={vm.cancelConfirm.requestDelete}
-      />
-
-      <BookingFormModal
-        open={vm.formOpen}
-        onOpenChange={(nextOpen) => { vm.setFormOpen(nextOpen); if (!nextOpen) vm.router.refresh(); }}
-        booking={vm.editingBooking}
-        defaultVehicleId={null}
-        defaultDate={todayJakarta()}
-        vehicles={vehicles}
-        drivers={crews}
-        kondekturs={crews}
-        facilities={facilities}
-      />
-
-      <BookingActionDialogs
-        cancelTarget={vm.cancelConfirm.target}
-        cancelOpen={vm.cancelConfirm.isOpen}
-        onCancelOpenChange={vm.cancelConfirm.setOpen}
-        isCancelling={vm.cancelMutation.isPending}
-        onConfirmCancel={(id) => { vm.cancelMutation.mutate(id); }}
-        settleTarget={vm.settleConfirm.target}
-        settleOpen={vm.settleConfirm.isOpen}
-        onSettleOpenChange={vm.settleConfirm.setOpen}
-        isSettling={vm.settleMutation.isPending}
-        onConfirmSettle={(id) => { vm.settleMutation.mutate(id); }}
-        bulkCount={vm.selectedIds.length}
-        bulkOpen={vm.confirmBulkSettle}
-        onBulkOpenChange={vm.setConfirmBulkSettle}
-        isBulkSettling={vm.bulkSettleMutation.isPending}
-        onConfirmBulkSettle={() => { vm.bulkSettleMutation.mutate(vm.selectedIds); }}
-      />
+      {renderBookingsModals({ vm, vehicles, crews, facilities })}
     </div>
   );
 }

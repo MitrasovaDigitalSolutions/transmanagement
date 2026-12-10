@@ -7,6 +7,7 @@ import {
   buildBookingVehicleOptions,
   computeBookingPricing,
   countBookingDays,
+  isBookingLockedByPaid,
 } from "@/features/schedules/utils/booking-helpers";
 import {
   buildDailyItemsFromBookings,
@@ -422,5 +423,32 @@ describe("public schedule booked status compatibility", () => {
     expect(result.available).toHaveLength(0);
     expect(result.unavailable).toHaveLength(1);
     expect(result.unavailable[0]?.hasBooked).toBe(true);
+  });
+
+  it("locks editing/cancellation only when booking has pricing and is fully paid", () => {
+    expect(
+      isBookingLockedByPaid({
+        total_price: 5_000_000,
+        dp_amount: 1_000_000,
+        settlement_amount: 4_000_000,
+        payment_status: "paid",
+      })
+    ).toBe(true);
+    expect(
+      isBookingLockedByPaid({
+        total_price: 5_000_000,
+        dp_amount: 1_000_000,
+        settlement_amount: 0,
+        payment_status: "dp_paid",
+      })
+    ).toBe(false);
+    expect(
+      isBookingLockedByPaid({
+        total_price: 0,
+        dp_amount: 0,
+        settlement_amount: 0,
+        payment_status: "paid",
+      })
+    ).toBe(false);
   });
 });

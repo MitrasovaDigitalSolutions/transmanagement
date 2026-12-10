@@ -40,6 +40,21 @@ beforeAll(() => {
       }
     };
   }
+  if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
 });
 
 function makeVehicle(id: number, code: string): PublicVehicle {
@@ -360,7 +375,7 @@ describe("public fleet availability & calendar helpers", () => {
     expect(galleryUrl).toContain("https://wa.me/628123456789?text=");
   });
 
-  it("renders gallery & WA buttons across availability, calendar drawer, and fleet catalog", () => {
+  it("renders gallery & WA buttons across availability, calendar drawer, and fleet catalog", async () => {
     const v1 = makeVehicle(2, "BUS-02");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -427,7 +442,7 @@ describe("public fleet availability & calendar helpers", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /^Kalender/i }));
-    const dayArmadaButton = screen.getByRole("button", {
+    const dayArmadaButton = await screen.findByRole("button", {
       name: /Mitra BUS-02.*Tersedia/i,
     });
     fireEvent.click(dayArmadaButton);

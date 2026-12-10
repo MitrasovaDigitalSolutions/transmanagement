@@ -51,6 +51,20 @@ export function computeBookingPricing(
   return { remainingAmount, paymentStatus };
 }
 
+export function isBookingLockedByPaid(
+  booking:
+    | Pick<Booking, "payment_status" | "total_price" | "dp_amount" | "settlement_amount">
+    | null
+    | undefined
+): boolean {
+  if (!booking) return false;
+  const hasPricing =
+    booking.total_price > 0 ||
+    booking.dp_amount > 0 ||
+    (booking.settlement_amount ?? 0) > 0;
+  return hasPricing && booking.payment_status === "paid";
+}
+
 export function countBookingDays(startDate: string, endDate: string): number {
   if (!startDate) return 0;
   const effectiveEnd = endDate && endDate >= startDate ? endDate : startDate;

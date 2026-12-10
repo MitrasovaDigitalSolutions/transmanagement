@@ -8,6 +8,7 @@ import {
   cancelBookingAction,
   settleBookingAction,
 } from "@/features/schedules/actions/bookings.actions";
+import { isBookingLockedByPaid } from "@/features/schedules/utils/booking-helpers";
 import { useCrudMutation } from "@/hooks/use-crud-mutation";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useDeleteConfirm } from "@/hooks/use-delete-confirm";
@@ -165,6 +166,10 @@ export function useBookingsList({
     handleSortChange,
     openCreate: (): void => { setEditingBooking(null); setFormOpen(true); },
     openDetail: (b: Booking): void => { setDetailBooking(b); setDetailOpen(true); },
-    openEdit: (b: Booking): void => { setEditingBooking(b); setFormOpen(true); },
+    openEdit: (b: Booking): void => {
+      if (isBookingLockedByPaid(b)) return;
+      setEditingBooking(b);
+      setFormOpen(true);
+    },
   };
 }

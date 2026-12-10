@@ -1,10 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { FormProvider, useForm } from "react-hook-form";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { BookingCloseConfirmDialog } from "@/features/schedules/components/booking-close-confirm-dialog";
+import { BookingDetailFooter } from "@/features/schedules/components/booking-detail-footer";
+import { BookingStepReview } from "@/features/schedules/components/booking-step-review";
 import { BookingStepVehicles } from "@/features/schedules/components/booking-step-vehicles";
 import type { BookingFormValues } from "@/features/schedules/schemas/booking.schemas";
 import type { VehicleRangeAvailability } from "@/features/schedules/utils/booking-availability";
-import type { Vehicle } from "@/types/domain.types";
+import type { Booking, Vehicle } from "@/types/domain.types";
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === "undefined") {
@@ -94,7 +97,9 @@ describe("BookingStepVehicles InputOption selector", () => {
       />
     );
 
-    const trigger = screen.getByRole("button", { name: /Armada/i });
+    const trigger = screen.getByRole("button", {
+      name: /^Pilih Armada/i,
+    });
     fireEvent.click(trigger);
 
     const options = screen.getAllByRole("option");
@@ -118,5 +123,117 @@ describe("BookingStepVehicles InputOption selector", () => {
     const titles = screen.getAllByText(/^(Armada #2|Bima SHD)$/);
     expect(titles[0]).toHaveTextContent("Armada #2");
     expect(titles[1]).toHaveTextContent("Bima SHD");
+  });
+
+  it("hides edit & cancel on paid booking footer and links payment summary edit to step 2", () => {
+    const vReady = makeVehicle(1, "Bima SHD", "AD 1001 AA");
+    const paidBooking: Booking = {
+      id: 10,
+      booking_code: "BK-20261220-0010",
+      customer_name: "Budi",
+      customer_phone: "08123456789",
+      customer_email: null,
+      customer_address: null,
+      marketing: { id: 1, name: "Mkt" },
+      start_date: "2026-12-20",
+      end_date: "2026-12-20",
+      departure_time: "07:00",
+      destination: "Malang",
+      pickup_point: "Solo",
+      passenger_count: 40,
+      total_price: 5_000_000,
+      dp_amount: 1_000_000,
+      settlement_amount: 4_000_000,
+      remaining_amount: 0,
+      payment_status: "paid",
+      status: "confirmed",
+      notes: null,
+      vehicles: [],
+      schedules: [],
+    };
+
+    render(
+      <BookingDetailFooter
+        booking={paidBooking}
+        vehicle={vReady}
+        canUpdate
+        canDelete
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onRequestSettle={vi.fn()}
+        onRequestCancel={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByRole("button", { name: /Edit Booking/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Tandai Lunas/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Booking Lunas")).toBeInTheDocument();
+
+    const jumpSpy = vi.fn();
+    render(
+      <BookingStepReview
+        values={{
+          customer_name: "Budi",
+          customer_phone: "08123",
+          customer_email: "",
+          customer_address: "",
+          destination: "Malang",
+          pickup_point: "Solo",
+          start_date: "2026-12-20",
+          end_date: "2026-12-20",
+          departure_time: "07:00",
+          passenger_count: "40",
+          marketing_id: "1",
+          facility_ids: [],
+          notes: "",
+          vehicles: [
+            {
+              vehicle_id: "1",
+              price: "5000000",
+              dp_amount: "1000000",
+              driver_id: "",
+              kondektur_id: "",
+            },
+          ],
+        }}
+        vehicles={[vReady]}
+        crews={[]}
+        facilities={[]}
+        isEdit
+        canCancel
+        onJumpToStep={jumpSpy}
+      />
+    );
+
+    const editButtons = screen.getAllByRole("button", { name: /Ubah/i });
+    expect(editButtons).toHaveLength(4);
+    fireEvent.click(editButtons[3]);
+    expect(jumpSpy).toHaveBeenCalledWith(1);
+  });
+
+  it("renders unsaved booking close confirmation choices cleanly", () => {
+    const onContinue = vi.fn();
+    const onKeepDraft = vi.fn();
+    const onDiscard = vi.fn();
+
+    render(
+      <BookingCloseConfirmDialog
+        open
+        onOpenChange={vi.fn()}
+        onContinueEditing={onContinue}
+        onCloseKeepDraft={onKeepDraft}
+        onDiscardDraftAndClose={onDiscard}
+      />
+    );
+
+    expect(screen.getByText("Data Booking Belum Disimpan")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lanjut Isi Form" }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Simpan Draft & Tutup" }));
+    expect(onKeepDraft).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Buang Draft" }));
+    expect(onDiscard).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, FileDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, FileDown, Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { StickyActionBar } from "@/components/ui/sticky-action-bar";
+import { isBookingLockedByPaid } from "@/features/schedules/utils/booking-helpers";
 import type { Booking, Vehicle } from "@/types/domain.types";
 
 interface BookingDetailFooterProps {
@@ -50,13 +51,15 @@ export function BookingDetailFooter({
   }
 
   const isConfirmed = booking.status === "confirmed";
+  const isPaidLocked = isBookingLockedByPaid(booking);
   const canSettle =
     isConfirmed &&
     canUpdate &&
     booking.total_price > 0 &&
-    booking.payment_status !== "paid" &&
+    !isPaidLocked &&
     Boolean(onRequestSettle);
-  const canCancel = isConfirmed && canDelete && Boolean(onRequestCancel);
+  const canEditBooking = isConfirmed && !isPaidLocked && canUpdate && Boolean(onEdit);
+  const canCancel = isConfirmed && !isPaidLocked && canDelete && Boolean(onRequestCancel);
   const hasMenu = isConfirmed || canCancel || Boolean(vehicle);
 
   const overflowMenu = hasMenu ? (
@@ -131,7 +134,7 @@ export function BookingDetailFooter({
           <span>Tandai Lunas</span>
         </Button>
       ) : null}
-      {isConfirmed && canUpdate && onEdit ? (
+      {canEditBooking && onEdit ? (
         <Button
           type="button"
           size="sm"
@@ -144,6 +147,12 @@ export function BookingDetailFooter({
           <Pencil className="size-3.5" />
           <span>Edit Booking</span>
         </Button>
+      ) : null}
+      {isConfirmed && isPaidLocked ? (
+        <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          <Lock className="size-3.5" />
+          <span>Booking Lunas</span>
+        </span>
       ) : null}
     </>
   );

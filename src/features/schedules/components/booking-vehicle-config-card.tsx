@@ -6,6 +6,8 @@ import { FormNominalInput } from "@/components/forms/form-nominal-input";
 import { Button } from "@/components/ui/button";
 import type { OptionItem } from "@/components/ui/input-option";
 import type { BookingFormValues } from "@/features/schedules/schemas/booking.schemas";
+import { getCardAccent } from "@/lib/card-accents";
+import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types/domain.types";
 
 interface BookingVehicleConfigCardProps {
@@ -36,11 +38,12 @@ export function BookingVehicleConfigCard({
   onRemove,
 }: BookingVehicleConfigCardProps): React.JSX.Element {
   const unitLabel = `Armada #${displayNumber ?? index + 1}`;
+  const accent = getCardAccent((displayNumber ?? index + 1) - 1);
   return (
-    <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3 shadow-2xs">
+    <div className={cn("space-y-2.5 rounded-2xl border bg-card p-3 shadow-2xs", accent.leftBorder)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl", accent.iconBg)}>
             <Bus className="size-4" />
           </div>
           <div className="min-w-0">

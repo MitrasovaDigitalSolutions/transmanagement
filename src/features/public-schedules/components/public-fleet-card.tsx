@@ -5,11 +5,14 @@ import { SmartImage } from "@/components/shared/smart-image";
 import { Button } from "@/components/ui/button";
 import { PublicWhatsAppButton } from "@/features/public-schedules/components/public-whatsapp-button";
 import { buildPublicWhatsAppUrl } from "@/features/public-schedules/utils/public-whatsapp";
+import { getCardAccent } from "@/lib/card-accents";
+import { cn } from "@/lib/utils";
 import type { PublicVehicle } from "@/types/domain.types";
 import { toStorageProxyUrl } from "@/utils/media";
 
 interface PublicFleetCardProps {
   vehicle: PublicVehicle;
+  accentIndex?: number;
   companyName?: string;
   companyPhone?: string | null;
   onOpenGallery: (vehicle: PublicVehicle) => void;
@@ -17,11 +20,13 @@ interface PublicFleetCardProps {
 
 export function PublicFleetCard({
   vehicle,
+  accentIndex,
   companyName = "Mitra Trans",
   companyPhone = null,
   onOpenGallery,
 }: PublicFleetCardProps): React.JSX.Element {
   const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
+  const accent = getCardAccent(accentIndex ?? vehicle.id);
   const waUrl = buildPublicWhatsAppUrl(companyPhone, {
     source: "gallery",
     companyName,
@@ -29,7 +34,12 @@ export function PublicFleetCard({
   });
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-colors hover:border-primary/40">
+    <article
+      className={cn(
+        "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-2xs transition-colors",
+        accent.topBorder
+      )}
+    >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/70 bg-muted">
         {thumb ? (
           <SmartImage
