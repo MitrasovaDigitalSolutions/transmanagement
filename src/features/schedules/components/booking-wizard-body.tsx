@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { FormProvider } from "react-hook-form";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
@@ -25,6 +26,24 @@ export interface BookingFormModalProps {
   facilities?: Facility[];
 }
 
+function useScrollTopOnStepChange(
+  stepIndex: number
+): React.RefObject<HTMLDivElement | null> {
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    if (typeof viewport.scrollTo === "function") {
+      viewport.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      viewport.scrollTop = 0;
+    }
+  }, [stepIndex]);
+
+  return viewportRef;
+}
+
 export function BookingWizardBody({
   open,
   onOpenChange,
@@ -46,6 +65,7 @@ export function BookingWizardBody({
     drivers,
     kondekturs,
   });
+  const bodyViewportRef = useScrollTopOnStepChange(wizard.stepIndex);
 
   const title = wizard.isEdit
     ? `Edit Booking ${booking?.booking_code ?? `#${booking?.id ?? ""}`}`
@@ -62,6 +82,7 @@ export function BookingWizardBody({
         open={open}
         onOpenChange={onOpenChange}
         size="2xl"
+        viewportRef={bodyViewportRef}
         title={title}
         description={description}
         footer={
@@ -119,7 +140,6 @@ export function BookingWizardBody({
                   kondekturOptions={wizard.kondekturOptions}
                   canCreateCrew={wizard.canCreateCrew}
                   onCreateCrew={wizard.handleQuickCreateCrew}
-                  onToggleVehicle={wizard.toggleVehicle}
                 />
               ) : null}
 

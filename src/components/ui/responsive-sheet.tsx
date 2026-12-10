@@ -24,6 +24,7 @@ interface ResponsiveSheetProps {
   headerRight?: React.ReactNode;
   size?: DialogSize;
   footer?: React.ReactNode;
+  viewportRef?: React.Ref<HTMLDivElement>;
   className?: string;
   children: React.ReactNode;
 }
@@ -37,6 +38,7 @@ export function ResponsiveSheet({
   headerRight,
   size = "lg",
   footer,
+  viewportRef,
   className,
   children,
 }: ResponsiveSheetProps): React.JSX.Element {
@@ -80,7 +82,10 @@ export function ResponsiveSheet({
         >
           <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
           {mobileHeader}
-          <Scrollable className="min-h-0 flex-1 px-4 py-3">
+          <Scrollable
+            viewportRef={viewportRef}
+            className="min-h-0 flex-1 px-4 py-3"
+          >
             {children}
           </Scrollable>
           {footer}
@@ -97,6 +102,7 @@ export function ResponsiveSheet({
       headerRight={headerRight}
       className={className}
       footer={footer}
+      viewportRef={viewportRef}
       title={
         <div className="flex flex-col items-start gap-1">
           {headerTop}

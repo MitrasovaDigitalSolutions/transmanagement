@@ -37,6 +37,7 @@ export interface BaseDialogProps {
   scrollable?: boolean;
   footer?: React.ReactNode;
   contentId?: string;
+  viewportRef?: React.Ref<HTMLDivElement>;
 }
 
 export function BaseDialog({
@@ -53,6 +54,7 @@ export function BaseDialog({
   scrollable = true,
   footer,
   contentId,
+  viewportRef,
 }: BaseDialogProps): React.JSX.Element {
   const sizeClass = maxWidth ? cn("w-full", maxWidth) : DIALOG_SIZE_CLASSES[size];
 
@@ -94,6 +96,7 @@ export function BaseDialog({
 
         {scrollable ? (
           <Scrollable
+            viewportRef={viewportRef}
             className={cn(
               "min-h-0 flex-1 px-5 pt-4 sm:px-6",
               footer ? "pb-4" : "pb-5 sm:pb-6"

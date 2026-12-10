@@ -1,18 +1,17 @@
 "use client";
 
-import { AlertCircle, Bus, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { AlertCircle, Bus, Plus } from "lucide-react";
+import { useMemo } from "react";
 import { type Path, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import type { OptionItem } from "@/components/ui/input-option";
-import { SectionCard } from "@/components/ui/section-card";
 import { BookingVehicleConfigCard } from "@/features/schedules/components/booking-vehicle-config-card";
-import { VehiclePickCard } from "@/features/schedules/components/vehicle-pick-card";
 import type {
   BookingFormValues,
   BookingVehicleRowValues,
 } from "@/features/schedules/schemas/booking.schemas";
 import type { VehicleRangeAvailability } from "@/features/schedules/utils/booking-availability";
+import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types/domain.types";
 
 interface BookingStepVehiclesProps {
@@ -22,7 +21,65 @@ interface BookingStepVehiclesProps {
   kondekturOptions: OptionItem[];
   canCreateCrew: boolean;
   onCreateCrew: (name: string, targetField: Path<BookingFormValues>) => Promise<void>;
-  onToggleVehicle: (vehicleId: string) => void;
+}
+
+function buildVehicleOptionsForRow(
+  availability: VehicleRangeAvailability[],
+  watchedVehicles: BookingVehicleRowValues[],
+  rowIndex: number
+): OptionItem[] {
+  const otherSelected = new Set(
+    watchedVehicles
+      .filter((_, i) => i !== rowIndex)
+      .map((r) => r.vehicle_id)
+      .filter(Boolean)
+  );
+
+  const selectable: OptionItem[] = [];
+  const pickedElsewhere: OptionItem[] = [];
+  const booked: OptionItem[] = [];
+
+  for (const item of availability) {
+    const { vehicle, available, conflictDateLabel } = item;
+    const idStr = String(vehicle.id);
+    const meta = `${vehicle.seat_capacity} kursi${vehicle.plate_number ? ` · ${vehicle.plate_number}` : ""}`;
+
+    if (!available) {
+      booked.push({
+        value: idStr,
+        label: vehicle.name,
+        description: conflictDateLabel
+          ? `Sudah dibooking · ${conflictDateLabel}`
+          : "Sudah dibooking pada tanggal ini",
+        badge: "Terbooking",
+        badgeTone: "danger",
+        icon: <Bus className="size-3.5 text-rose-500/80" />,
+        disabled: true,
+      });
+    } else if (otherSelected.has(idStr)) {
+      pickedElsewhere.push({
+        value: idStr,
+        label: vehicle.name,
+        description: `${meta} · Dipakai di armada lain`,
+        badge: "Dipilih",
+        badgeTone: "default",
+        icon: <Bus className="size-3.5 text-muted-foreground" />,
+        disabled: true,
+      });
+    } else {
+      selectable.push({
+        value: idStr,
+        label: vehicle.name,
+        description: meta,
+        badge: "Tersedia",
+        badgeTone: "success",
+        icon: <Bus className="size-3.5 text-emerald-600 dark:text-emerald-400" />,
+        disabled: false,
+      });
+    }
+  }
+
+  return [...selectable, ...pickedElsewhere, ...booked];
 }
 
 function filterCrewForRow(
@@ -55,111 +112,114 @@ export function BookingStepVehicles({
   kondekturOptions,
   canCreateCrew,
   onCreateCrew,
-  onToggleVehicle,
 }: BookingStepVehiclesProps): React.JSX.Element {
   const {
     control,
     formState: { errors },
   } = useFormContext<BookingFormValues>();
-  const { fields, remove } = useFieldArray({ control, name: "vehicles" });
+  const { fields, prepend, remove } = useFieldArray({ control, name: "vehicles" });
   const watchedVehicles = useWatch({ control, name: "vehicles" });
-  const [search, setSearch] = useState("");
 
   const vehicleMap = useMemo(
     () => new Map(vehicles.map((v) => [String(v.id), v])),
     [vehicles]
   );
 
-  const selectedIds = new Set(watchedVehicles.map((r) => r.vehicle_id).filter(Boolean));
   const availableCount = availability.filter((item) => item.available).length;
-
-  const filteredAvailability = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return availability;
-    return availability.filter(({ vehicle }) => {
-      const text = `${vehicle.name} ${vehicle.plate_number} ${vehicle.code}`.toLowerCase();
-      return text.includes(q);
-    });
-  }, [availability, search]);
+  const assignedCount = watchedVehicles.filter((r) => Boolean(r.vehicle_id)).length;
+  const canAddMore = fields.length < availableCount;
 
   const vehiclesError =
     errors.vehicles?.root?.message ??
     (typeof errors.vehicles?.message === "string"
       ? errors.vehicles.message
-      : undefined) ??
-    errors.vehicles?.[0]?.vehicle_id?.message;
-
-  const assignedRows = fields
-    .map((field, index) => ({ field, index, row: watchedVehicles.at(index) }))
-    .filter((entry) => Boolean(entry.row?.vehicle_id));
+      : undefined);
 
   return (
     <div className="space-y-3">
-      <SectionCard
-        title="Pilih Armada"
-        subtitle={`${availableCount} unit tersedia · ketuk kartu untuk memilih 1 atau lebih bus`}
-        icon={Bus}
-      >
-        {availability.length > 6 ? (
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); }}
-              placeholder="Cari nama atau plat bus..."
-              className="h-9 rounded-xl pl-8 text-xs"
-            />
-          </div>
-        ) : null}
-
-        {vehiclesError ? (
-          <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>{vehiclesError}</span>
-          </div>
-        ) : null}
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {filteredAvailability.map((item) => (
-            <VehiclePickCard
-              key={item.vehicle.id}
-              item={item}
-              selected={selectedIds.has(String(item.vehicle.id))}
-              onToggle={() => { onToggleVehicle(String(item.vehicle.id)); }}
-            />
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3.5 py-2.5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums",
+              availableCount > 0
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                : "bg-rose-500/15 text-rose-600 dark:text-rose-300"
+            )}
+          >
+            <Bus className="size-3" />
+            {availableCount > 0
+              ? `${availableCount} unit tersedia`
+              : "Semua armada terbooking"}
+          </span>
+          <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+            {assignedCount} armada dipilih
+          </span>
         </div>
-      </SectionCard>
 
-      {assignedRows.length > 0 ? (
-        <div className="space-y-2.5">
-          <p className="px-1 text-[11px] font-extrabold tracking-wide text-muted-foreground uppercase">
-            Harga & Kru Armada Terpilih ({assignedRows.length} Unit)
-          </p>
-          {assignedRows.map(({ field, index, row }) => {
-            const { rowDriverOptions, rowKondekturOptions } = filterCrewForRow(
-              watchedVehicles,
-              index,
-              driverOptions,
-              kondekturOptions
-            );
-            return (
-              <BookingVehicleConfigCard
-                key={field.id}
-                index={index}
-                vehicle={row?.vehicle_id ? vehicleMap.get(row.vehicle_id) : undefined}
-                canRemove={assignedRows.length > 1}
-                driverOptions={rowDriverOptions}
-                kondekturOptions={rowKondekturOptions}
-                canCreateCrew={canCreateCrew}
-                onCreateDriver={(name) => onCreateCrew(name, `vehicles.${index}.driver_id`)}
-                onCreateKondektur={(name) => onCreateCrew(name, `vehicles.${index}.kondektur_id`)}
-                onRemove={() => { remove(index); }}
-              />
-            );
-          })}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!canAddMore}
+          onClick={() => {
+            prepend({
+              vehicle_id: "",
+              price: "",
+              dp_amount: "",
+              driver_id: "",
+              kondektur_id: "",
+            });
+          }}
+          className="h-8 gap-1 rounded-xl px-2.5 text-xs font-semibold"
+        >
+          <Plus className="size-3.5" />
+          <span>Tambah Armada</span>
+        </Button>
+      </div>
+
+      {vehiclesError ? (
+        <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>{vehiclesError}</span>
         </div>
       ) : null}
+
+      <div className="space-y-2.5">
+        {fields.map((field, index) => {
+          const row = watchedVehicles.at(index);
+          const vehicleOptions = buildVehicleOptionsForRow(
+            availability,
+            watchedVehicles,
+            index
+          );
+          const { rowDriverOptions, rowKondekturOptions } = filterCrewForRow(
+            watchedVehicles,
+            index,
+            driverOptions,
+            kondekturOptions
+          );
+
+          return (
+            <BookingVehicleConfigCard
+              key={field.id}
+              index={index}
+              displayNumber={fields.length - index}
+              vehicle={row?.vehicle_id ? vehicleMap.get(row.vehicle_id) : undefined}
+              canRemove={fields.length > 1}
+              vehicleOptions={vehicleOptions}
+              driverOptions={rowDriverOptions}
+              kondekturOptions={rowKondekturOptions}
+              canCreateCrew={canCreateCrew}
+              onCreateDriver={(name) => onCreateCrew(name, `vehicles.${index}.driver_id`)}
+              onCreateKondektur={(name) => onCreateCrew(name, `vehicles.${index}.kondektur_id`)}
+              onRemove={() => {
+                remove(index);
+              }}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

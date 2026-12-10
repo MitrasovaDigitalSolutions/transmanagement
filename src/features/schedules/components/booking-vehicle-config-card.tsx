@@ -10,8 +10,10 @@ import type { Vehicle } from "@/types/domain.types";
 
 interface BookingVehicleConfigCardProps {
   index: number;
+  displayNumber?: number;
   vehicle?: Vehicle;
   canRemove: boolean;
+  vehicleOptions: OptionItem[];
   driverOptions: OptionItem[];
   kondekturOptions: OptionItem[];
   canCreateCrew: boolean;
@@ -22,8 +24,10 @@ interface BookingVehicleConfigCardProps {
 
 export function BookingVehicleConfigCard({
   index,
+  displayNumber,
   vehicle,
   canRemove,
+  vehicleOptions,
   driverOptions,
   kondekturOptions,
   canCreateCrew,
@@ -31,6 +35,7 @@ export function BookingVehicleConfigCard({
   onCreateKondektur,
   onRemove,
 }: BookingVehicleConfigCardProps): React.JSX.Element {
+  const unitLabel = `Armada #${displayNumber ?? index + 1}`;
   return (
     <div className="space-y-2.5 rounded-2xl border border-border bg-card p-3 shadow-2xs">
       <div className="flex items-center justify-between gap-2">
@@ -40,14 +45,13 @@ export function BookingVehicleConfigCard({
           </div>
           <div className="min-w-0">
             <p className="truncate text-xs font-extrabold text-foreground">
-              {vehicle ? vehicle.name : `Armada #${index + 1}`}
+              {vehicle ? vehicle.name : unitLabel}
             </p>
-            {vehicle ? (
-              <p className="text-[11px] text-muted-foreground">
-                {vehicle.seat_capacity} kursi
-                {vehicle.plate_number ? ` · ${vehicle.plate_number}` : ""}
-              </p>
-            ) : null}
+            <p className="truncate text-[11px] text-muted-foreground">
+              {vehicle
+                ? `${vehicle.seat_capacity} kursi${vehicle.plate_number ? ` · ${vehicle.plate_number}` : ""}`
+                : "Pilih unit bus untuk perjalanan ini"}
+            </p>
           </div>
         </div>
 
@@ -64,6 +68,18 @@ export function BookingVehicleConfigCard({
           </Button>
         ) : null}
       </div>
+
+      <FormInputOption<BookingFormValues>
+        name={`vehicles.${index}.vehicle_id`}
+        label="Pilih Armada"
+        required
+        searchable
+        placeholder="Pilih armada yang tersedia..."
+        searchPlaceholder="Cari nama, plat, atau kapasitas bus..."
+        emptyText="Armada tidak ditemukan."
+        leftIcon={<Bus className="size-3.5" />}
+        options={vehicleOptions}
+      />
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <FormNominalInput<BookingFormValues>

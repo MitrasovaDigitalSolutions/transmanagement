@@ -11,6 +11,7 @@ export interface OptionItem {
   label: string;
   description?: string;
   badge?: string;
+  badgeTone?: "default" | "success" | "danger";
   icon?: React.ReactNode;
   disabled?: boolean;
 }
@@ -43,6 +44,14 @@ const SIZE_CLASSES: Record<NonNullable<InputOptionProps["size"]>, string> = {
   sm: "h-9 px-3 text-xs",
   md: "h-10 px-3.5 text-xs",
   lg: "h-11 px-4 text-sm",
+};
+
+const BADGE_TONE_CLASSES: Record<"default" | "success" | "danger", string> = {
+  default: "border-border bg-muted text-muted-foreground",
+  success:
+    "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  danger:
+    "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400",
 };
 
 interface InputOptionDropdownProps {
@@ -153,25 +162,23 @@ function InputOptionDropdown({
                   </span>
                 )}
               </span>
-              {opt.badge ? (
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                    opt.disabled
-                      ? "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                      : "border-border bg-muted text-muted-foreground"
-                  )}
-                >
-                  {opt.badge}
-                </span>
-              ) : (
-                <Check
-                  className={cn(
-                    "h-3.5 w-3.5 shrink-0 text-primary transition-opacity",
-                    isSelected ? "opacity-100" : "opacity-0"
-                  )}
-                />
-              )}
+              <span className="flex shrink-0 items-center gap-1.5">
+                {opt.badge ? (
+                  <span
+                    className={cn(
+                      "rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                      BADGE_TONE_CLASSES[
+                        opt.badgeTone ?? (opt.disabled ? "danger" : "default")
+                      ]
+                    )}
+                  >
+                    {opt.badge}
+                  </span>
+                ) : null}
+                {isSelected ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                ) : null}
+              </span>
             </button>
           );
         })}

@@ -2,8 +2,9 @@
 
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { FileText, Upload, X } from "lucide-react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, DragEvent } from "react";
 import { useState } from "react";
 import {
   useFormContext,
@@ -32,10 +33,10 @@ export function FormFileUpload<T extends FieldValues>({
   } = useFormContext<T>();
 
   const [fileName, setFileName] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const error = errors[name]?.message as string | undefined;
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
-    const file = e.target.files?.[0];
+  const processSelectedFile = (file: File | undefined): void => {
     if (!file) {
       return;
     }
@@ -53,6 +54,33 @@ export function FormFileUpload<T extends FieldValues>({
     setValue(name, file as never, { shouldValidate: true });
   };
 
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    processSelectedFile(e.target.files?.[0]);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLLabelElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "copy";
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLLabelElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    const related = e.relatedTarget;
+    if (!(related instanceof Node) || !e.currentTarget.contains(related)) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = (e: DragEvent<HTMLLabelElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    processSelectedFile(e.dataTransfer.files[0]);
+  };
+
   const handleRemove = (): void => {
     setFileName(null);
     clearErrors(name);
@@ -64,11 +92,20 @@ export function FormFileUpload<T extends FieldValues>({
       {!fileName ? (
         <label
           htmlFor={name}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-muted/60 p-5 transition-colors hover:border-primary/50 hover:bg-muted/50"
+          onDragEnter={handleDragOver}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 transition-colors",
+            isDragging
+              ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+              : "border-border bg-muted/60 hover:border-primary/50 hover:bg-muted/50"
+          )}
         >
           <Upload className="size-6 text-muted-foreground" />
           <span className="mt-2 text-xs font-semibold text-foreground/90">
-            Pilih dokumen / gambar lampiran
+            {isDragging ? "Lepaskan file di sini" : "Klik atau seret dokumen / gambar ke sini"}
           </span>
           <span className="mt-0.5 text-[11px] text-muted-foreground">
             PDF, JPG, PNG, DOC (Maks. {maxSizeMb}MB)
