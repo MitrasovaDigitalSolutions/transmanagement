@@ -28,8 +28,12 @@ export function MediaListRow({
   onReplace,
   onDelete,
 }: MediaListRowProps): React.JSX.Element {
-  const thumb =
-    item.category === "thumbnail" ? toStorageProxyUrl(item.url) : null;
+  const isPublicImage =
+    item.category === "thumbnail" || item.category === "photo";
+  const thumb = isPublicImage ? toStorageProxyUrl(item.url) : null;
+  let badgeLabel = "Dokumen";
+  if (item.category === "thumbnail") badgeLabel = "Thumbnail";
+  else if (item.category === "photo") badgeLabel = "Foto";
   const ownerHref = item.owner
     ? `/${item.owner.type === "vehicle" ? "vehicles" : "crews"}/${item.owner.id}`
     : null;
@@ -56,7 +60,7 @@ export function MediaListRow({
               {item.label ?? item.original_name}
             </span>
             <Badge variant="outline" className="text-[10px]">
-              {item.category === "thumbnail" ? "Thumbnail" : "Dokumen"}
+              {badgeLabel}
             </Badge>
           </div>
           <p className="truncate text-[11px] text-muted-foreground">

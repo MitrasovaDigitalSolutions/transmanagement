@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, CalendarDays, Check, MapPin } from "lucide-react";
+import { AlertCircle, Bus, CalendarDays, Check, MapPin } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { StatusChip } from "@/components/domain/status-chip";
 import { FormDatePicker } from "@/components/forms/form-date-picker";
@@ -20,7 +20,7 @@ interface BookingStepTripProps {
   onToggleVehicleFromPreview: (vehicleId: string) => void;
 }
 
-function renderAvailablePreview(
+function renderAvailableBanner(
   availability: VehicleRangeAvailability[],
   selectedIds: Set<string>,
   startDate: string,
@@ -28,54 +28,90 @@ function renderAvailablePreview(
   onToggle: (id: string) => void
 ): React.JSX.Element {
   const availableList = availability.filter((item) => item.available);
+  const isEmpty = availableList.length === 0;
+
+  if (isEmpty) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2.5 text-rose-950 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-100"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <AlertCircle className="size-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span className="truncate text-xs font-bold text-rose-900 dark:text-rose-100">
+              Bus yang tersedia
+            </span>
+          </div>
+          <StatusChip status="cancelled" label="Penuh" className="shrink-0" />
+        </div>
+        <p className="mt-1 text-[11px] leading-snug text-rose-800/90 dark:text-rose-200/90">
+          <strong className="font-semibold">
+            {startDate
+              ? `Semua armada penuh pada ${dateRangeLabel}.`
+              : "Tidak ada armada tersedia."}
+          </strong>{" "}
+          Geser atau ubah tanggal untuk cek jadwal kosong.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <SectionCard
-      variant="highlight"
-      title="Cek Bus Kosong"
-      subtitle={
-        startDate
-          ? `${availableList.length} dari ${availability.length} armada tersedia pada ${dateRangeLabel}`
-          : "Pilih tanggal untuk melihat unit yang kosong"
-      }
-      icon={Bus}
-      action={
+    <div className="rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs">
+          <Bus className="size-3.5 shrink-0 text-primary" />
+          <span className="truncate font-bold text-foreground">
+            Bus yang tersedia
+          </span>
+          {startDate ? (
+            <span className="hidden truncate text-[11px] text-muted-foreground tabular-nums sm:inline">
+              · {dateRangeLabel}
+            </span>
+          ) : null}
+        </div>
         <StatusChip
-          status={availableList.length > 0 ? "ready" : "warning"}
-          label={availableList.length > 0 ? `${availableList.length} Tersedia` : "Penuh"}
+          status="ready"
+          label={`${availableList.length}/${availability.length} Unit`}
+          className="shrink-0"
         />
-      }
-    >
-      {availableList.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
-          {availableList.map(({ vehicle }) => {
-            const isChosen = selectedIds.has(String(vehicle.id));
-            return (
-              <button
-                key={vehicle.id}
-                type="button"
-                onClick={() => { onToggle(String(vehicle.id)); }}
+      </div>
+
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {availableList.map(({ vehicle }) => {
+          const isChosen = selectedIds.has(String(vehicle.id));
+          return (
+            <button
+              key={vehicle.id}
+              type="button"
+              onClick={() => {
+                onToggle(String(vehicle.id));
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors",
+                isChosen
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-foreground hover:border-primary/40"
+              )}
+            >
+              {isChosen ? <Check className="size-3" /> : null}
+              <span>{vehicle.name}</span>
+              <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
+                  "text-[10px] tabular-nums",
                   isChosen
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-foreground hover:border-primary/40"
+                    ? "text-primary-foreground/80"
+                    : "text-muted-foreground"
                 )}
               >
-                {isChosen ? <Check className="size-3" /> : null}
-                <span>{vehicle.name}</span>
-                <span className={cn("text-[10px]", isChosen ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                  {vehicle.seat_capacity} seat
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          Semua armada aktif sudah terbooking di rentang tanggal ini. Coba geser tanggal untuk cek slot kosong.
-        </p>
-      )}
-    </SectionCard>
+                {vehicle.seat_capacity} seat
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -89,7 +125,9 @@ export function BookingStepTrip({
   const selectedRows = useWatch({ control, name: "vehicles" });
 
   const totalDays = countBookingDays(startDate, endDate);
-  const selectedIds = new Set(selectedRows.map((row) => row.vehicle_id).filter(Boolean));
+  const selectedIds = new Set(
+    selectedRows.map((row) => row.vehicle_id).filter(Boolean)
+  );
   const dateRangeLabel =
     startDate && endDate && endDate > startDate
       ? `${formatDateId(startDate, "d MMM")} – ${formatDateId(endDate, "d MMM")}`
@@ -116,12 +154,25 @@ export function BookingStepTrip({
         }
       >
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <FormDatePicker<BookingFormValues> name="start_date" label="Tanggal Mulai" clearable={false} onValueChange={handleStartDateChange} required />
-          <FormDatePicker<BookingFormValues> name="end_date" label="Tanggal Selesai" clearable={false} required />
+          <FormDatePicker<BookingFormValues>
+            name="start_date"
+            label="Tanggal Mulai"
+            clearable={false}
+            onValueChange={handleStartDateChange}
+            required
+          />
+          <FormDatePicker<BookingFormValues>
+            name="end_date"
+            label="Tanggal Selesai"
+            clearable={false}
+            required
+          />
         </div>
 
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-          <span className="text-[11px] font-medium text-muted-foreground sm:mr-1">Durasi cepat:</span>
+          <span className="text-[11px] font-medium text-muted-foreground sm:mr-1">
+            Durasi cepat:
+          </span>
           <div className="grid w-full grid-cols-4 gap-1.5 sm:flex sm:w-auto">
             {QUICK_DURATION_DAYS.map((days) => (
               <button
@@ -129,7 +180,11 @@ export function BookingStepTrip({
                 type="button"
                 disabled={!startDate}
                 onClick={() => {
-                  if (startDate) setValue("end_date", shiftDateOnly(startDate, days - 1), { shouldValidate: true });
+                  if (startDate) {
+                    setValue("end_date", shiftDateOnly(startDate, days - 1), {
+                      shouldValidate: true,
+                    });
+                  }
                 }}
                 className={cn(
                   "min-h-8 rounded-lg border py-1 text-xs font-semibold transition-colors disabled:opacity-40 sm:min-h-0 sm:px-2.5 sm:text-[11px]",
@@ -145,17 +200,48 @@ export function BookingStepTrip({
         </div>
       </SectionCard>
 
-      {renderAvailablePreview(availability, selectedIds, startDate, dateRangeLabel, onToggleVehicleFromPreview)}
+      {renderAvailableBanner(
+        availability,
+        selectedIds,
+        startDate,
+        dateRangeLabel,
+        onToggleVehicleFromPreview
+      )}
 
       <SectionCard title="Waktu, Tujuan & Penjemputan" icon={MapPin}>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <FormTimePicker<BookingFormValues> name="departure_time" label="Jam Berangkat" placeholder="Pilih jam" clearable={false} required />
-          <FormInput<BookingFormValues> name="destination" label="Tujuan / Rute" placeholder="Contoh: Bandung - Lembang" maxLength={150} containerClassName="sm:col-span-2" required />
+          <FormTimePicker<BookingFormValues>
+            name="departure_time"
+            label="Jam Berangkat"
+            placeholder="Pilih jam"
+            clearable={false}
+            required
+          />
+          <FormInput<BookingFormValues>
+            name="destination"
+            label="Tujuan / Rute"
+            placeholder="Contoh: Bandung - Lembang"
+            maxLength={150}
+            containerClassName="sm:col-span-2"
+            required
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <FormInput<BookingFormValues> name="pickup_point" label="Titik Jemput" placeholder="Contoh: Depan Balai Kota" maxLength={150} containerClassName="sm:col-span-2" required />
-          <FormInput<BookingFormValues> name="passenger_count" label="Penumpang (Opsional)" placeholder="Contoh: 45" inputMode="numeric" />
+          <FormInput<BookingFormValues>
+            name="pickup_point"
+            label="Titik Jemput"
+            placeholder="Contoh: Depan Balai Kota"
+            maxLength={150}
+            containerClassName="sm:col-span-2"
+            required
+          />
+          <FormInput<BookingFormValues>
+            name="passenger_count"
+            label="Penumpang (Opsional)"
+            placeholder="Contoh: 45"
+            inputMode="numeric"
+          />
         </div>
       </SectionCard>
     </div>

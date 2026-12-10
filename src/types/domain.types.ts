@@ -8,7 +8,7 @@ export type ScheduleStatus =
   | "off";
 export type BookingStatus = "confirmed" | "cancelled";
 export type PaymentStatus = "unpaid" | "dp_paid" | "paid";
-export type AttachmentCategory = "thumbnail" | "document";
+export type AttachmentCategory = "thumbnail" | "photo" | "document";
 
 export interface VehicleType {
   id: number;
@@ -51,6 +51,7 @@ export interface Vehicle {
   thumbnail_url: string | null;
   vehicle_type?: VehicleType;
   thumbnail?: Attachment | null;
+  photos?: Attachment[];
   attachments?: Attachment[];
   created_at: string;
   updated_at: string;
@@ -234,8 +235,14 @@ export interface PublicScheduleVehicle {
   thumbnail_url: string | null;
 }
 
+export interface PublicVehiclePhoto {
+  id: number;
+  url: string;
+}
+
 export interface PublicVehicle extends PublicScheduleVehicle {
   year: number | null;
+  photos?: PublicVehiclePhoto[];
   gallery_urls?: string[];
 }
 

@@ -16,7 +16,11 @@ interface PublicFleetGalleryDialogProps {
 
 function collectVehiclePhotos(vehicle: PublicVehicle | null): string[] {
   if (!vehicle) return [];
-  const rawUrls = [vehicle.thumbnail_url, ...(vehicle.gallery_urls ?? [])];
+  const rawUrls = [
+    vehicle.thumbnail_url,
+    ...(vehicle.photos ?? []).map((p) => p.url),
+    ...(vehicle.gallery_urls ?? []),
+  ];
   const seen = new Set<string>();
   for (const rawUrl of rawUrls) {
     const resolved = toStorageProxyUrl(rawUrl);

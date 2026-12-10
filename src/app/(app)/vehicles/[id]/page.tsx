@@ -51,12 +51,12 @@ export default async function VehicleDetailPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         backHref="/vehicles"
         backLabel="Daftar Kendaraan"
-        title={`${vehicle.code} · ${vehicle.name}`}
-        description={`Nomor Polisi ${vehicle.plate_number}`}
+        title={vehicle.name}
+        description={`${vehicle.vehicle_type?.name ?? "Unit"} · ${vehicle.plate_number}`}
       />
       <VehicleDetailClient vehicle={vehicle} vehicleTypes={vehicleTypes} />
     </div>

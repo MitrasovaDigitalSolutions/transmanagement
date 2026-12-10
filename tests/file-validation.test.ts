@@ -13,14 +13,16 @@ function makeFakeFile(name: string, type: string, size: number): File {
 }
 
 describe("attachment file validation", () => {
-  it("accepts valid thumbnail within 5 MB", () => {
+  it("accepts valid thumbnail and photo within 5 MB", () => {
     const file = makeFakeFile("bus.webp", "image/webp", 2 * 1024 * 1024);
     expect(validateAttachmentFile(file, "thumbnail")).toBeNull();
+    expect(validateAttachmentFile(file, "photo")).toBeNull();
   });
 
-  it("rejects PDF or oversized file for thumbnail", () => {
+  it("rejects PDF or oversized file for thumbnail and photo", () => {
     const pdf = makeFakeFile("stnk.pdf", "application/pdf", 100_000);
     expect(validateAttachmentFile(pdf, "thumbnail")).not.toBeNull();
+    expect(validateAttachmentFile(pdf, "photo")).not.toBeNull();
 
     const bigImg = makeFakeFile(
       "huge.jpg",
@@ -28,6 +30,7 @@ describe("attachment file validation", () => {
       THUMBNAIL_MAX_BYTES + 1
     );
     expect(validateAttachmentFile(bigImg, "thumbnail")).toContain("5 MB");
+    expect(validateAttachmentFile(bigImg, "photo")).toContain("5 MB");
   });
 
   it("validates PDF and image limits for documents", () => {

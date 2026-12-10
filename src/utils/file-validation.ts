@@ -33,14 +33,15 @@ export function validateAttachmentFile(
   const mime = file.type.toLowerCase();
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
 
-  if (category === "thumbnail") {
+  if (category === "thumbnail" || category === "photo") {
+    const label = category === "photo" ? "Foto" : "Thumbnail";
     const allowedExt = ["jpg", "jpeg", "png", "webp"];
     const validMime = THUMBNAIL_MIME_TYPES.some((t) => t === mime);
     if (!validMime && !allowedExt.includes(ext)) {
-      return "Thumbnail harus berformat JPG, JPEG, PNG, atau WEBP.";
+      return `${label} harus berformat JPG, JPEG, PNG, atau WEBP.`;
     }
     if (file.size > THUMBNAIL_MAX_BYTES) {
-      return "Ukuran thumbnail maksimal 5 MB.";
+      return `Ukuran ${label.toLowerCase()} maksimal 5 MB.`;
     }
     return null;
   }

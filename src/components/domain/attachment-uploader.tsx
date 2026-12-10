@@ -23,6 +23,7 @@ interface AttachmentUploaderProps {
   defaultLabel?: string;
   showMetadataFields?: boolean;
   submitLabel?: string;
+  compact?: boolean;
   onSuccess?: () => void;
   className?: string;
 }
@@ -33,6 +34,7 @@ export function AttachmentUploader({
   defaultLabel = "",
   showMetadataFields = category === "document",
   submitLabel = "Unggah Lampiran",
+  compact = false,
   onSuccess,
   className,
 }: AttachmentUploaderProps): React.JSX.Element {
@@ -42,11 +44,11 @@ export function AttachmentUploader({
   const [expiresAt, setExpiresAt] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
 
-  const accept = category === "thumbnail" ? THUMBNAIL_ACCEPT : DOCUMENT_ACCEPT;
-  const maxLabel =
-    category === "thumbnail"
-      ? "JPG, PNG, WEBP maks. 5 MB"
-      : "JPG, PNG, WEBP maks. 10 MB · PDF maks. 4,4 MB";
+  const isPublicImage = category === "thumbnail" || category === "photo";
+  const accept = isPublicImage ? THUMBNAIL_ACCEPT : DOCUMENT_ACCEPT;
+  const maxLabel = isPublicImage
+    ? "JPG, PNG, WEBP maks. 5 MB"
+    : "JPG, PNG, WEBP maks. 10 MB · PDF maks. 4,4 MB";
 
   const handleSelectFile = (selected: File | undefined): void => {
     if (!selected) return;
@@ -98,6 +100,7 @@ export function AttachmentUploader({
         accept={accept}
         maxLabel={maxLabel}
         disabled={isUploading}
+        compact={compact}
         onSelectFile={handleSelectFile}
         onClearFile={() => {
           setFile(null);
@@ -141,7 +144,10 @@ export function AttachmentUploader({
         onClick={() => {
           void handleSubmit();
         }}
-        className="h-9 w-full gap-1.5 rounded-xl text-xs font-semibold sm:w-auto"
+        className={cn(
+          "w-full gap-1.5 rounded-xl text-xs font-semibold sm:w-auto",
+          compact ? "h-8" : "h-9"
+        )}
       >
         {isUploading ? (
           <Loader2 className="size-3.5 animate-spin" />

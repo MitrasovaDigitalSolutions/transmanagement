@@ -28,16 +28,21 @@ export function MediaCard({
   onReplace,
   onDelete,
 }: MediaCardProps): React.JSX.Element {
-  const isThumbnail = item.category === "thumbnail";
-  const thumbSrc = isThumbnail ? toStorageProxyUrl(item.url) : null;
+  const isPublicImage =
+    item.category === "thumbnail" || item.category === "photo";
+  const thumbSrc = isPublicImage ? toStorageProxyUrl(item.url) : null;
   const ownerHref = item.owner
     ? `/${item.owner.type === "vehicle" ? "vehicles" : "crews"}/${item.owner.id}`
     : null;
 
+  let badgeLabel = "Dokumen";
+  if (item.category === "thumbnail") badgeLabel = "Thumbnail";
+  else if (item.category === "photo") badgeLabel = "Foto";
+
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-primary/40">
       <div className="relative flex aspect-4/3 w-full items-center justify-center overflow-hidden border-b border-border bg-muted/60">
-        {isThumbnail && thumbSrc ? (
+        {isPublicImage && thumbSrc ? (
           <SmartImage
             src={thumbSrc}
             alt={item.label ?? item.original_name}
@@ -59,10 +64,10 @@ export function MediaCard({
         )}
 
         <Badge
-          variant={isThumbnail ? "info" : "secondary"}
+          variant={isPublicImage ? "info" : "secondary"}
           className="absolute top-2.5 left-2.5 text-[10px]"
         >
-          {isThumbnail ? "Thumbnail" : "Dokumen"}
+          {badgeLabel}
         </Badge>
       </div>
 
@@ -91,7 +96,7 @@ export function MediaCard({
               )}
             </div>
           ) : null}
-          {!isThumbnail ? (
+          {!isPublicImage ? (
             <div className="pt-1">
               <ExpiryBadge expiresAt={item.expires_at} />
             </div>

@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/config/server-env";
 import { getAppSession } from "@/lib/auth/auth";
@@ -82,6 +83,15 @@ export async function POST(
       payload = rawText ? (JSON.parse(rawText) as unknown) : {};
     } catch {
       payload = { success: upstream.ok, message: rawText };
+    }
+
+    if (
+      upstream.ok &&
+      (targetPath.startsWith("vehicles/") || targetPath.startsWith("media/"))
+    ) {
+      revalidateTag("public-schedules", { expire: 0 });
+      revalidatePath("/jadwal");
+      revalidatePath("/embed/jadwal");
     }
 
     return NextResponse.json(payload, { status: upstream.status });

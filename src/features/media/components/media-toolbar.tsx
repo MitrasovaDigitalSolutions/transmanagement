@@ -21,6 +21,7 @@ interface MediaToolbarProps {
 const CATEGORY_OPTIONS: OptionItem[] = [
   { value: "", label: "Semua Kategori" },
   { value: "thumbnail", label: "Thumbnail Unit" },
+  { value: "photo", label: "Foto Armada" },
   { value: "document", label: "Dokumen (STNK/KIR/SIM)" },
 ];
 

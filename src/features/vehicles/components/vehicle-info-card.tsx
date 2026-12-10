@@ -1,11 +1,10 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Bus, CalendarRange, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/domain/status-chip";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { SectionCard } from "@/components/ui/section-card";
 import type { Vehicle } from "@/types/domain.types";
 
 interface VehicleInfoCardProps {
@@ -24,41 +23,41 @@ export function VehicleInfoCard({
   onDelete,
 }: VehicleInfoCardProps): React.JSX.Element {
   return (
-    <Card className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-extrabold text-primary">
-              {vehicle.code}
-            </span>
-            <StatusBadge status={vehicle.status} />
-            {vehicle.vehicle_type ? (
-              <Badge variant="outline">{vehicle.vehicle_type.name}</Badge>
-            ) : null}
-          </div>
-          <h2 className="text-lg font-extrabold text-foreground">
+    <SectionCard
+      title="Informasi Armada"
+      icon={Bus}
+      action={<StatusChip status={vehicle.status} />}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-border/70 pb-3">
+        <div className="min-w-0 space-y-0.5">
+          <h2 className="truncate text-base font-extrabold text-foreground">
             {vehicle.name}
           </h2>
-          <p className="font-mono text-xs font-semibold text-muted-foreground">
-            {vehicle.plate_number}
+          <p className="text-[11px] text-muted-foreground">
+            <span className="font-mono font-semibold text-foreground/85">
+              {vehicle.plate_number}
+            </span>
+            {" · "}
+            <span>Kode: {vehicle.code}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             render={<Link href={`/schedules?vehicle_id=${vehicle.id}`} />}
             variant="outline"
             size="sm"
-            className="h-8 rounded-lg text-xs"
+            className="h-8 gap-1.5 rounded-xl px-2.5 text-xs font-semibold"
           >
-            Lihat Kalender
+            <CalendarRange className="size-3.5" />
+            <span>Kalender</span>
           </Button>
           {canUpdate ? (
             <Button
               type="button"
               size="sm"
               onClick={onEdit}
-              className="h-8 gap-1.5 rounded-lg text-xs"
+              className="h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold"
             >
               <Pencil className="size-3.5" />
               <span>Edit</span>
@@ -70,7 +69,7 @@ export function VehicleInfoCard({
               variant="destructive"
               size="sm"
               onClick={onDelete}
-              className="h-8 gap-1.5 rounded-lg text-xs"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs font-semibold"
             >
               <Trash2 className="size-3.5" />
               <span>Hapus</span>
@@ -79,32 +78,41 @@ export function VehicleInfoCard({
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 text-xs sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-muted/25 p-3 text-xs sm:grid-cols-4">
         <div>
-          <dt className="text-muted-foreground">Kapasitas Kursi</dt>
-          <dd className="mt-0.5 font-bold text-foreground">
+          <dt className="text-[11px] text-muted-foreground">Kapasitas</dt>
+          <dd className="mt-0.5 font-bold text-foreground tabular-nums">
             {vehicle.seat_capacity} kursi
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Tahun Pembuatan</dt>
-          <dd className="mt-0.5 font-bold text-foreground">
+          <dt className="text-[11px] text-muted-foreground">Tahun</dt>
+          <dd className="mt-0.5 font-bold text-foreground tabular-nums">
             {vehicle.year ?? "—"}
           </dd>
         </div>
-        <div className="col-span-2 sm:col-span-1">
-          <dt className="text-muted-foreground">Tipe Armada</dt>
-          <dd className="mt-0.5 font-bold text-foreground">
+        <div>
+          <dt className="text-[11px] text-muted-foreground">Tipe</dt>
+          <dd className="mt-0.5 truncate font-bold text-foreground">
             {vehicle.vehicle_type?.name ?? "—"}
           </dd>
         </div>
-        <div className="col-span-2 sm:col-span-3">
-          <dt className="text-muted-foreground">Catatan</dt>
-          <dd className="mt-1 whitespace-pre-line text-foreground/90">
-            {vehicle.notes ?? "Tidak ada catatan tambahan."}
+        <div>
+          <dt className="text-[11px] text-muted-foreground">No. Polisi</dt>
+          <dd className="mt-0.5 truncate font-mono font-bold text-foreground">
+            {vehicle.plate_number}
           </dd>
         </div>
       </dl>
-    </Card>
+
+      {vehicle.notes ? (
+        <div className="rounded-xl border border-border/70 bg-muted/20 px-3 py-2 text-xs">
+          <p className="text-[11px] text-muted-foreground">Catatan</p>
+          <p className="mt-0.5 whitespace-pre-line text-foreground/90">
+            {vehicle.notes}
+          </p>
+        </div>
+      ) : null}
+    </SectionCard>
   );
 }

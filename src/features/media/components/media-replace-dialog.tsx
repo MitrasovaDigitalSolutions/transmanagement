@@ -32,11 +32,11 @@ export function MediaReplaceDialog({
   const [error, setError] = useState<string | null>(null);
 
   const category = item?.category ?? "document";
-  const accept = category === "thumbnail" ? THUMBNAIL_ACCEPT : DOCUMENT_ACCEPT;
-  const maxLabel =
-    category === "thumbnail"
-      ? "JPG, PNG, WEBP maks. 5 MB"
-      : "JPG, PNG, WEBP maks. 10 MB · PDF maks. 4,4 MB";
+  const isPublicImage = category === "thumbnail" || category === "photo";
+  const accept = isPublicImage ? THUMBNAIL_ACCEPT : DOCUMENT_ACCEPT;
+  const maxLabel = isPublicImage
+    ? "JPG, PNG, WEBP maks. 5 MB"
+    : "JPG, PNG, WEBP maks. 10 MB · PDF maks. 4,4 MB";
 
   const handleSelect = (selected: File | undefined): void => {
     if (!selected) {
