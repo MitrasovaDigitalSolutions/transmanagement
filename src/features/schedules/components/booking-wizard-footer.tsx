@@ -22,7 +22,7 @@ interface BookingWizardFooterProps {
 }
 
 const NEXT_LABELS = [
-  "Lanjut: Pilih Armada",
+  "Lanjut: Armada",
   "Lanjut: Pemesan",
   "Tinjau Booking",
 ] as const;

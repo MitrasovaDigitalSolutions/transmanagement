@@ -40,6 +40,7 @@ export async function updateCompanyNameAction(
       {
         name: parsed.data.name,
         tagline: parsed.data.tagline?.trim() ? parsed.data.tagline.trim() : null,
+        phone: parsed.data.phone?.trim() ? parsed.data.phone.trim() : null,
         bank_name: parsed.data.bank_name?.trim()
           ? parsed.data.bank_name.trim()
           : null,

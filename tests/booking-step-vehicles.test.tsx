@@ -94,7 +94,7 @@ describe("BookingStepVehicles InputOption selector", () => {
       />
     );
 
-    const trigger = screen.getByRole("button", { name: /Pilih Armada/i });
+    const trigger = screen.getByRole("button", { name: /Armada/i });
     fireEvent.click(trigger);
 
     const options = screen.getAllByRole("option");

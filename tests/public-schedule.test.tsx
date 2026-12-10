@@ -15,6 +15,11 @@ import {
   parsePublicPageParams,
   resolvePublicFetchWindow,
 } from "@/features/public-schedules/utils/public-schedule-url";
+import {
+  buildPublicWhatsAppMessage,
+  buildPublicWhatsAppUrl,
+  normalizeWhatsAppNumber,
+} from "@/features/public-schedules/utils/public-whatsapp";
 import type {
   PublicScheduleItem,
   PublicVehicle,
@@ -315,5 +320,137 @@ describe("public fleet availability & calendar helpers", () => {
     expect(screen.queryByAltText("Mitra BUS-09")).not.toBeInTheDocument();
     expect(screen.getByText("Mitra BUS-09")).toBeInTheDocument();
     expect(screen.getByText("47 kursi")).toBeInTheDocument();
+  });
+
+  it("formats WhatsApp links & context-aware templates without emojis", () => {
+    const v1 = makeVehicle(1, "BIMA-01");
+
+    expect(normalizeWhatsAppNumber("0812-3456-7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber("+62 812 3456 7890")).toBe("6281234567890");
+    expect(normalizeWhatsAppNumber(null)).toBeNull();
+
+    const availMsg = buildPublicWhatsAppMessage({
+      source: "availability",
+      companyName: "Mitra Sejati Trans",
+      vehicle: v1,
+      from: "2026-12-10",
+      to: "2026-12-12",
+      totalDays: 3,
+    });
+    expect(availMsg).toContain("*Mitra Sejati Trans*");
+    expect(availMsg).toContain("*Mitra BIMA-01*");
+    expect(availMsg).toContain("10 Des – 12 Des 2026");
+    expect(availMsg).toContain("_(3 hari)_");
+
+    const calendarMsg = buildPublicWhatsAppMessage({
+      source: "calendar",
+      companyName: "Mitra Sejati Trans",
+      vehicle: v1,
+      dateYmd: "2026-12-15",
+      isBusy: false,
+    });
+    expect(calendarMsg).toContain("*Mitra BIMA-01*");
+    expect(calendarMsg).toContain("15 Desember 2026");
+
+    const galleryUrl = buildPublicWhatsAppUrl("08123456789", {
+      source: "gallery",
+      companyName: "Mitra Sejati Trans",
+      vehicle: v1,
+    });
+    expect(galleryUrl).toContain("https://wa.me/628123456789?text=");
+  });
+
+  it("renders gallery & WA buttons across availability, calendar drawer, and fleet catalog", () => {
+    const v1 = makeVehicle(2, "BUS-02");
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: [],
+            meta: {
+              current_page: 1,
+              last_page: 1,
+              per_page: 100,
+              total: 0,
+              show_crew: false,
+              date: null,
+              from: "2026-12-01",
+              to: "2026-12-31",
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <PublicScheduleClient
+          initialTab="availability"
+          initialFrom="2026-12-08"
+          initialTo="2026-12-10"
+          initialYm="2026-12"
+          initialVehicleId=""
+          initialVehicles={[v1]}
+          initialSchedules={{
+            data: [],
+            meta: {
+              current_page: 1,
+              last_page: 1,
+              per_page: 100,
+              total: 0,
+              show_crew: false,
+              date: null,
+              from: "2026-12-08",
+              to: "2026-12-10",
+            },
+          }}
+          companyName="Mitra Sejati Trans"
+          companyPhone="081234567890"
+          isEmbed
+        />
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByRole("button", { name: "Galeri" })).toBeInTheDocument();
+    const waAvailabilityLink = screen.getByRole("link", {
+      name: /Pesan WA via WhatsApp/i,
+    });
+    expect(waAvailabilityLink).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/6281234567890?text=")
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Kalender/i }));
+    const dayArmadaButton = screen.getByRole("button", {
+      name: /Mitra BUS-02.*Tersedia/i,
+    });
+    fireEvent.click(dayArmadaButton);
+
+    expect(
+      screen.getByText("Unit Tersedia pada Tanggal Ini")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Pesan via WA via WhatsApp/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Galeri Foto/i }));
+    expect(screen.getByText("Galeri Mitra BUS-02")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Tanya Armada via WA via WhatsApp/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /Tutup/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Daftar Armada/i }));
+    expect(
+      screen.getByRole("link", { name: /Tanya WA via WhatsApp/i })
+    ).toBeInTheDocument();
+
+    fetchSpy.mockRestore();
   });
 });

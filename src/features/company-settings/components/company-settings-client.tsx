@@ -36,6 +36,7 @@ export function CompanySettingsClient({
     defaultValues: {
       name: initialSetting.name ?? "",
       tagline: initialSetting.tagline ?? "",
+      phone: initialSetting.phone ?? "",
       bank_name: initialSetting.bank_name ?? "",
       bank_account_number: initialSetting.bank_account_number ?? "",
       bank_account_name: initialSetting.bank_account_name ?? "",
@@ -55,6 +56,7 @@ export function CompanySettingsClient({
       methods.reset({
         name: data.name ?? "",
         tagline: data.tagline ?? "",
+        phone: data.phone ?? "",
         bank_name: data.bank_name ?? "",
         bank_account_number: data.bank_account_number ?? "",
         bank_account_name: data.bank_account_name ?? "",
@@ -121,6 +123,13 @@ export function CompanySettingsClient({
                 maxLength={100}
               />
             </div>
+            <FormInput<CompanySettingFormValues>
+              name="phone"
+              label="Nomor WhatsApp / Telepon (Opsional)"
+              placeholder="Contoh: 081234567890 atau 6281234567890"
+              maxLength={30}
+              helperText="Dipakai otomatis untuk tombol pesan WhatsApp pada halaman jadwal publik."
+            />
             <FormTextarea<CompanySettingFormValues>
               name="office_address"
               label="Alamat Kantor (Opsional)"

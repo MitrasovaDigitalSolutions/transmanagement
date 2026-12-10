@@ -9,6 +9,7 @@ const COMPANY_REVALIDATE_SECONDS = 60;
 const EMPTY_COMPANY_SETTING: CompanySetting = {
   name: null,
   tagline: null,
+  phone: null,
   logo_url: null,
   bank_name: null,
   bank_account_number: null,
@@ -19,6 +20,7 @@ const EMPTY_COMPANY_SETTING: CompanySetting = {
 export interface CompanySettingUpdatePayload {
   name: string;
   tagline: string | null;
+  phone: string | null;
   bank_name: string | null;
   bank_account_number: string | null;
   bank_account_name: string | null;
@@ -42,6 +44,8 @@ function parseCompanyResponse(payload: unknown): CompanySetting {
     name: typeof envelope.data.name === "string" ? envelope.data.name : null,
     tagline:
       typeof envelope.data.tagline === "string" ? envelope.data.tagline : null,
+    phone:
+      typeof envelope.data.phone === "string" ? envelope.data.phone : null,
     logo_url:
       typeof envelope.data.logo_url === "string"
         ? envelope.data.logo_url

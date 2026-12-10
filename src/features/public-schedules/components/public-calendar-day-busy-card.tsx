@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, MapPin, User, Users } from "lucide-react";
+import { ChevronRight, Clock, MapPin, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { UnavailableVehicleEntry } from "@/features/public-schedules/utils/public-schedule-helpers";
 import { toTime } from "@/utils/date";
@@ -8,11 +8,13 @@ import { toTime } from "@/utils/date";
 interface PublicCalendarDayBusyCardProps {
   entry: UnavailableVehicleEntry;
   showCrew: boolean;
+  onSelect?: () => void;
 }
 
 export function PublicCalendarDayBusyCard({
   entry,
   showCrew,
+  onSelect,
 }: PublicCalendarDayBusyCardProps): React.JSX.Element {
   const { vehicle, busySchedules, hasBooked } = entry;
   const first = busySchedules.at(0);
@@ -24,17 +26,26 @@ export function PublicCalendarDayBusyCard({
   const kondektur = showCrew && isBookedStatus ? first.kondektur : null;
 
   return (
-    <div className="space-y-1 rounded-xl border border-border border-l-4 border-l-rose-500 bg-muted/25 p-2.5">
+    <button
+      type="button"
+      onClick={onSelect}
+      className="w-full cursor-pointer space-y-1 rounded-xl border border-border border-l-4 border-l-rose-500 bg-muted/25 p-2.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/45"
+    >
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-xs font-extrabold text-foreground">
           {vehicle.name}
         </p>
-        <Badge
-          variant={hasBooked ? "danger" : "warning"}
-          className="shrink-0 text-[10px]"
-        >
-          {hasBooked ? "Terbooking" : "Tidak Tersedia"}
-        </Badge>
+        <div className="flex shrink-0 items-center gap-1">
+          <Badge
+            variant={hasBooked ? "danger" : "warning"}
+            className="text-[10px]"
+          >
+            {hasBooked ? "Terbooking" : "Tidak Tersedia"}
+          </Badge>
+          {onSelect ? (
+            <ChevronRight className="size-3.5 text-muted-foreground" />
+          ) : null}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
@@ -63,6 +74,6 @@ export function PublicCalendarDayBusyCard({
           </span>
         ) : null}
       </div>
-    </div>
+    </button>
   );
 }

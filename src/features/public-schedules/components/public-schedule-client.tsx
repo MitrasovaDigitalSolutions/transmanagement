@@ -1,10 +1,12 @@
 "use client";
 
 import { Bus, CalendarDays, CalendarSearch, ExternalLink } from "lucide-react";
+import { useState } from "react";
 import { PublicAvailabilityResults } from "@/features/public-schedules/components/public-availability-results";
 import { PublicAvailabilityToolbar } from "@/features/public-schedules/components/public-availability-toolbar";
 import { PublicCalendarTabPanel } from "@/features/public-schedules/components/public-calendar-tab-panel";
 import { PublicFleetCatalog } from "@/features/public-schedules/components/public-fleet-catalog";
+import { PublicFleetGalleryDialog } from "@/features/public-schedules/components/public-fleet-gallery-dialog";
 import {
   type PublicViewTab,
   usePublicSchedule,
@@ -27,6 +29,8 @@ interface PublicScheduleClientProps {
     data: PublicScheduleItem[];
     meta: PublicScheduleMeta;
   } | null;
+  companyName?: string;
+  companyPhone?: string | null;
   isEmbed?: boolean;
 }
 
@@ -64,8 +68,13 @@ export function PublicScheduleClient({
   initialVehicleId,
   initialVehicles,
   initialSchedules,
+  companyName = "Mitra Trans",
+  companyPhone = null,
   isEmbed = false,
 }: PublicScheduleClientProps): React.JSX.Element {
+  const [galleryVehicle, setGalleryVehicle] = useState<PublicVehicle | null>(
+    null
+  );
   const vm = usePublicSchedule({
     initialTab,
     initialFrom,
@@ -141,22 +150,47 @@ export function PublicScheduleClient({
               unavailable={vm.availability.unavailable}
               totalDays={vm.availability.totalDays}
               showCrew={vm.showCrew}
+              companyName={companyName}
+              companyPhone={companyPhone}
               isLoading={vm.isLoading}
               isError={vm.isError}
               errorMessage={vm.errorMessage}
               onRetry={vm.refetch}
               onInspectCalendar={vm.handleInspectCalendar}
+              onOpenGallery={setGalleryVehicle}
               onSwitchToCalendar={() => { vm.handleTabChange("calendar"); }}
             />
           ) : null}
         </div>
       ) : null}
 
-      {vm.tab === "calendar" ? <PublicCalendarTabPanel vm={vm} /> : null}
+      {vm.tab === "calendar" ? (
+        <PublicCalendarTabPanel
+          vm={vm}
+          companyName={companyName}
+          companyPhone={companyPhone}
+          onOpenGallery={setGalleryVehicle}
+        />
+      ) : null}
 
       {vm.tab === "fleet" ? (
-        <PublicFleetCatalog vehicles={vm.allVehicles} />
+        <PublicFleetCatalog
+          vehicles={vm.allVehicles}
+          companyName={companyName}
+          companyPhone={companyPhone}
+          onOpenGallery={setGalleryVehicle}
+        />
       ) : null}
+
+      <PublicFleetGalleryDialog
+        key={galleryVehicle?.id ?? "closed"}
+        vehicle={galleryVehicle}
+        companyName={companyName}
+        companyPhone={companyPhone}
+        onClose={() => {
+          setGalleryVehicle(null);
+        }}
+      />
     </div>
   );
 }

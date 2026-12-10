@@ -9,15 +9,22 @@ import type { PublicVehicle } from "@/types/domain.types";
 
 interface PublicFleetCatalogProps {
   vehicles: PublicVehicle[];
+  companyName?: string;
+  companyPhone?: string | null;
+  onOpenGallery?: (vehicle: PublicVehicle) => void;
 }
 
 export function PublicFleetCatalog({
   vehicles,
+  companyName = "Mitra Trans",
+  companyPhone = null,
+  onOpenGallery,
 }: PublicFleetCatalogProps): React.JSX.Element {
   const [search, setSearch] = useState("");
-  const [galleryVehicle, setGalleryVehicle] = useState<PublicVehicle | null>(
-    null
-  );
+  const [localGalleryVehicle, setLocalGalleryVehicle] =
+    useState<PublicVehicle | null>(null);
+
+  const handleOpenGallery = onOpenGallery ?? setLocalGalleryVehicle;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -94,19 +101,25 @@ export function PublicFleetCatalog({
             <PublicFleetCard
               key={vehicle.id}
               vehicle={vehicle}
-              onOpenGallery={setGalleryVehicle}
+              companyName={companyName}
+              companyPhone={companyPhone}
+              onOpenGallery={handleOpenGallery}
             />
           ))}
         </div>
       )}
 
-      <PublicFleetGalleryDialog
-        key={galleryVehicle?.id ?? "closed"}
-        vehicle={galleryVehicle}
-        onClose={() => {
-          setGalleryVehicle(null);
-        }}
-      />
+      {!onOpenGallery ? (
+        <PublicFleetGalleryDialog
+          key={localGalleryVehicle?.id ?? "closed"}
+          vehicle={localGalleryVehicle}
+          companyName={companyName}
+          companyPhone={companyPhone}
+          onClose={() => {
+            setLocalGalleryVehicle(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

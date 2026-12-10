@@ -14,7 +14,7 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const WIZARD_STEPS: readonly StepperItem[] = [
   { key: "trip", label: "Tanggal & Trip" },
-  { key: "vehicles", label: "Pilih Armada" },
+  { key: "vehicles", label: "Armada" },
   { key: "customer", label: "Pemesan & Info" },
   { key: "review", label: "Review" },
 ];

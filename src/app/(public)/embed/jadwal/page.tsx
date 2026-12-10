@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ErrorState } from "@/components/feedback/error-state";
+import { getPublicCompanySetting } from "@/features/company-settings/repositories/company-setting.repository";
+import { resolveCompanyDisplayName } from "@/features/company-settings/utils/company-brand";
 import { PublicScheduleClient } from "@/features/public-schedules/components/public-schedule-client";
 import { loadPublicPageInitialData } from "@/features/public-schedules/utils/public-page-params";
 import { parsePublicPageParams } from "@/features/public-schedules/utils/public-schedule-url";
@@ -19,8 +21,11 @@ export default async function EmbedJadwalPage({
 }: EmbedJadwalPageProps): Promise<React.JSX.Element> {
   const params = await searchParams;
   const state = parsePublicPageParams(params);
-  const { vehicles, schedules, hasError } =
-    await loadPublicPageInitialData(state);
+  const [{ vehicles, schedules, hasError }, company] = await Promise.all([
+    loadPublicPageInitialData(state),
+    getPublicCompanySetting(),
+  ]);
+  const companyName = resolveCompanyDisplayName(company.name);
 
   return (
     <main className="mx-auto max-w-lg overflow-x-clip p-2.5 sm:max-w-3xl sm:p-3 lg:max-w-5xl">
@@ -35,6 +40,8 @@ export default async function EmbedJadwalPage({
           initialVehicleId={state.vehicleId}
           initialVehicles={vehicles}
           initialSchedules={schedules}
+          companyName={companyName}
+          companyPhone={company.phone ?? null}
           isEmbed
         />
       )}

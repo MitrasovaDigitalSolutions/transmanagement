@@ -3,19 +3,30 @@
 import { Bus, Images, Users } from "lucide-react";
 import { SmartImage } from "@/components/shared/smart-image";
 import { Button } from "@/components/ui/button";
+import { PublicWhatsAppButton } from "@/features/public-schedules/components/public-whatsapp-button";
+import { buildPublicWhatsAppUrl } from "@/features/public-schedules/utils/public-whatsapp";
 import type { PublicVehicle } from "@/types/domain.types";
 import { toStorageProxyUrl } from "@/utils/media";
 
 interface PublicFleetCardProps {
   vehicle: PublicVehicle;
+  companyName?: string;
+  companyPhone?: string | null;
   onOpenGallery: (vehicle: PublicVehicle) => void;
 }
 
 export function PublicFleetCard({
   vehicle,
+  companyName = "Mitra Trans",
+  companyPhone = null,
   onOpenGallery,
 }: PublicFleetCardProps): React.JSX.Element {
   const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
+  const waUrl = buildPublicWhatsAppUrl(companyPhone, {
+    source: "gallery",
+    companyName,
+    vehicle,
+  });
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-colors hover:border-primary/40">
@@ -63,18 +74,26 @@ export function PublicFleetCard({
           </dl>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            onOpenGallery(vehicle);
-          }}
-          className="h-10 w-full gap-1.5 rounded-xl text-xs font-semibold sm:h-9"
-        >
-          <Images className="size-3.5 text-primary" />
-          <span>Galeri Foto</span>
-        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              onOpenGallery(vehicle);
+            }}
+            className="h-9 w-full gap-1.5 rounded-xl text-xs font-semibold sm:h-8 sm:rounded-lg sm:text-[11px]"
+          >
+            <Images className="size-3.5 shrink-0 text-primary" />
+            <span>Galeri Foto</span>
+          </Button>
+
+          <PublicWhatsAppButton
+            href={waUrl}
+            label="Tanya WA"
+            className="w-full"
+          />
+        </div>
       </div>
     </article>
   );

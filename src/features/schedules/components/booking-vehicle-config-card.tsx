@@ -71,7 +71,7 @@ export function BookingVehicleConfigCard({
 
       <FormInputOption<BookingFormValues>
         name={`vehicles.${index}.vehicle_id`}
-        label="Pilih Armada"
+        label="Armada"
         required
         searchable
         placeholder="Pilih armada yang tersedia..."

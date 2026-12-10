@@ -6,7 +6,7 @@ import { resolveCompanyDisplayName } from "@/features/company-settings/utils/com
 import { formatModuleLabel } from "@/utils/format";
 
 describe("company settings domain & helpers", () => {
-  it("validates company name length and requiredness", () => {
+  it("validates company name and phone length constraints", () => {
     expect(companySettingSchema.safeParse({ name: "PT Mitra Trans" }).success).toBe(
       true
     );
@@ -16,6 +16,18 @@ describe("company settings domain & helpers", () => {
     ).toBe(true);
     expect(
       companySettingSchema.safeParse({ name: "a".repeat(151) }).success
+    ).toBe(false);
+    expect(
+      companySettingSchema.safeParse({
+        name: "PT Mitra Trans",
+        phone: "081234567890",
+      }).success
+    ).toBe(true);
+    expect(
+      companySettingSchema.safeParse({
+        name: "PT Mitra Trans",
+        phone: "1".repeat(31),
+      }).success
     ).toBe(false);
   });
 

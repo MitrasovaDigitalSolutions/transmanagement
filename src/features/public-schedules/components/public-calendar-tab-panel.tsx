@@ -6,13 +6,20 @@ import { PublicCalendarDayDetail } from "@/features/public-schedules/components/
 import { PublicCalendarToolbar } from "@/features/public-schedules/components/public-calendar-toolbar";
 import { PublicMonthCalendarGrid } from "@/features/public-schedules/components/public-month-calendar-grid";
 import type { UsePublicScheduleResult } from "@/features/public-schedules/hooks/use-public-schedule";
+import type { PublicVehicle } from "@/types/domain.types";
 
 interface PublicCalendarTabPanelProps {
   vm: UsePublicScheduleResult;
+  companyName: string;
+  companyPhone: string | null;
+  onOpenGallery: (vehicle: PublicVehicle) => void;
 }
 
 export function PublicCalendarTabPanel({
   vm,
+  companyName,
+  companyPhone,
+  onOpenGallery,
 }: PublicCalendarTabPanelProps): React.JSX.Element {
   const dayBusySchedules = vm.busyByDate[vm.selectedDateYmd] ?? [];
 
@@ -55,7 +62,10 @@ export function PublicCalendarTabPanel({
             vehicles={vm.filteredVehicles}
             dayBusySchedules={dayBusySchedules}
             showCrew={vm.showCrew}
+            companyName={companyName}
+            companyPhone={companyPhone}
             onCheckRangeFromDate={vm.handleCheckRangeFromDate}
+            onOpenGallery={onOpenGallery}
           />
         </>
       ) : null}

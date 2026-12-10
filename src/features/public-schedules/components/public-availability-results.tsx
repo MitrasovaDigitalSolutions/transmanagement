@@ -18,12 +18,74 @@ interface PublicAvailabilityResultsProps {
   unavailable: UnavailableVehicleEntry[];
   totalDays: number;
   showCrew: boolean;
+  companyName: string;
+  companyPhone: string | null;
   isLoading: boolean;
   isError: boolean;
   errorMessage?: string;
   onRetry: () => void;
   onInspectCalendar: (vehicleId: number) => void;
+  onOpenGallery: (vehicle: PublicVehicle) => void;
   onSwitchToCalendar: () => void;
+}
+
+interface UnavailableSectionProps {
+  unavailable: UnavailableVehicleEntry[];
+  showUnavailable: boolean;
+  showCrew: boolean;
+  onToggle: () => void;
+  onInspectCalendar: (vehicleId: number) => void;
+}
+
+function renderUnavailableSection({
+  unavailable,
+  showUnavailable,
+  showCrew,
+  onToggle,
+  onInspectCalendar,
+}: UnavailableSectionProps): React.JSX.Element | null {
+  if (unavailable.length === 0) return null;
+  return (
+    <section className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="size-2 rounded-full bg-rose-500" />
+          <h2 className="text-xs font-extrabold tracking-wide text-foreground uppercase">
+            Terbooking / Tidak Tersedia
+          </h2>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground tabular-nums">
+            {unavailable.length} unit
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggle}
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <span>{showUnavailable ? "Sembunyikan" : "Tampilkan"}</span>
+          {showUnavailable ? (
+            <ChevronUp className="size-3.5" />
+          ) : (
+            <ChevronDown className="size-3.5" />
+          )}
+        </button>
+      </div>
+
+      {showUnavailable ? (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {unavailable.map((entry) => (
+            <PublicUnavailableVehicleCard
+              key={entry.vehicle.id}
+              entry={entry}
+              showCrew={showCrew}
+              onInspectCalendar={onInspectCalendar}
+            />
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 export function PublicAvailabilityResults({
@@ -33,11 +95,14 @@ export function PublicAvailabilityResults({
   unavailable,
   totalDays,
   showCrew,
+  companyName,
+  companyPhone,
   isLoading,
   isError,
   errorMessage,
   onRetry,
   onInspectCalendar,
+  onOpenGallery,
   onSwitchToCalendar,
 }: PublicAvailabilityResultsProps): React.JSX.Element {
   const [showUnavailable, setShowUnavailable] = useState(true);
@@ -114,8 +179,13 @@ export function PublicAvailabilityResults({
               <PublicAvailableVehicleCard
                 key={vehicle.id}
                 vehicle={vehicle}
+                from={from}
+                to={to}
                 totalDays={totalDays}
+                companyName={companyName}
+                companyPhone={companyPhone}
                 onInspectCalendar={onInspectCalendar}
+                onOpenGallery={onOpenGallery}
               />
             ))}
           </div>
@@ -130,47 +200,13 @@ export function PublicAvailabilityResults({
         )}
       </section>
 
-      {unavailable.length > 0 ? (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-rose-500" />
-              <h2 className="text-xs font-extrabold tracking-wide text-foreground uppercase">
-                Terbooking / Tidak Tersedia
-              </h2>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground tabular-nums">
-                {unavailable.length} unit
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => { setShowUnavailable((prev) => !prev); }}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <span>{showUnavailable ? "Sembunyikan" : "Tampilkan"}</span>
-              {showUnavailable ? (
-                <ChevronUp className="size-3.5" />
-              ) : (
-                <ChevronDown className="size-3.5" />
-              )}
-            </button>
-          </div>
-
-          {showUnavailable ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {unavailable.map((entry) => (
-                <PublicUnavailableVehicleCard
-                  key={entry.vehicle.id}
-                  entry={entry}
-                  showCrew={showCrew}
-                  onInspectCalendar={onInspectCalendar}
-                />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
+      {renderUnavailableSection({
+        unavailable,
+        showUnavailable,
+        showCrew,
+        onToggle: () => { setShowUnavailable((prev) => !prev); },
+        onInspectCalendar,
+      })}
     </div>
   );
 }
