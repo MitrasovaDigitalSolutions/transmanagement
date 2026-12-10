@@ -1,11 +1,10 @@
 "use client";
 
-import { CalendarDays, MapPin, Phone } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import type { DataTableColumnDef } from "@/components/ui/data-table";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { MoneyText } from "@/components/ui/money-text";
 import type { Booking } from "@/types/domain.types";
 import { formatDateId, toDateOnly, toTime } from "@/utils/date";
-import { formatRupiah } from "@/utils/format";
 
 function buildSelectColumn(selection: {
   selectedIds: Set<number>;
@@ -26,13 +25,23 @@ function buildSelectColumn(selection: {
           type="checkbox"
           aria-label={`Pilih booking ${b.booking_code ?? b.id}`}
           checked={selection.selectedIds.has(b.id)}
-          onClick={(e) => { e.stopPropagation(); }}
-          onChange={() => { selection.onToggle(b.id); }}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          onChange={() => {
+            selection.onToggle(b.id);
+          }}
           className="size-4 cursor-pointer rounded border-border accent-primary"
         />
       );
     },
   };
+}
+
+function formatVehiclesSummary(booking: Booking): string {
+  const names = booking.vehicles.map((bv) => bv.vehicle.name);
+  if (names.length <= 2) return names.join(", ");
+  return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
 }
 
 export function buildBookingColumns(selection?: {
@@ -45,31 +54,29 @@ export function buildBookingColumns(selection?: {
     ...selectCol,
     {
       accessorKey: "customer_name",
-      header: "Booking & Customer",
+      header: "Pemesan",
       cell: ({ row }) => {
         const b = row.original;
-        const hasPhone = Boolean(b.customer_phone && b.customer_phone !== "-");
+        const metaParts = [
+          b.booking_code ?? `#${b.id}`,
+          b.marketing ? b.marketing.name : null,
+        ].filter(Boolean);
+
         return (
           <div className="min-w-0 space-y-0.5">
-            <p className="font-mono text-[11px] font-bold text-primary">
-              {b.booking_code ?? `#${b.id}`}
-            </p>
             <p className="truncate text-xs font-bold text-foreground">
               {b.customer_name}
             </p>
-            {hasPhone ? (
-              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                <Phone className="size-3" />
-                <span>{b.customer_phone}</span>
-              </p>
-            ) : null}
+            <p className="truncate text-[11px] text-muted-foreground">
+              {metaParts.join(" · ")}
+            </p>
           </div>
         );
       },
     },
     {
       accessorKey: "start_date",
-      header: "Jadwal & Rute",
+      header: "Perjalanan & Armada",
       cell: ({ row }) => {
         const b = row.original;
         const start = toDateOnly(b.start_date);
@@ -79,70 +86,41 @@ export function buildBookingColumns(selection?: {
             ? formatDateId(start, "d MMM yyyy")
             : `${formatDateId(start, "d MMM")} – ${formatDateId(end, "d MMM yyyy")}`;
         const timeStr = toTime(b.departure_time);
+        const routeParts = [
+          dateLabel,
+          timeStr ? `${timeStr} WIB` : null,
+          b.destination,
+        ].filter(Boolean);
+
         return (
-          <div className="min-w-0 space-y-0.5">
-            <p className="flex items-center gap-1 text-xs font-semibold text-foreground">
-              <CalendarDays className="size-3.5 shrink-0 text-primary" />
-              <span>{dateLabel}</span>
-              {timeStr ? (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  · {timeStr}
-                </span>
-              ) : null}
+          <div className="max-w-[280px] min-w-0 space-y-0.5">
+            <p className="truncate text-xs font-semibold text-foreground">
+              {routeParts.join(" · ")}
             </p>
-            {b.destination ? (
-              <p className="flex max-w-[210px] items-center gap-1 truncate text-[11px] text-muted-foreground">
-                <MapPin className="size-3 shrink-0" />
-                <span className="truncate">{b.destination}</span>
-              </p>
-            ) : null}
+            <p className="truncate text-[11px] text-muted-foreground">
+              {formatVehiclesSummary(b)}
+            </p>
           </div>
         );
       },
-    },
-    {
-      id: "vehicles",
-      header: "Armada",
-      cell: ({ row }) => {
-        const b = row.original;
-        return (
-          <div className="flex max-w-[180px] flex-wrap gap-1">
-            {b.vehicles.map((bv) => (
-              <span
-                key={bv.id}
-                className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] font-bold text-foreground"
-              >
-                {bv.vehicle.name}
-              </span>
-            ))}
-          </div>
-        );
-      },
-    },
-    {
-      id: "marketing",
-      header: "Marketing",
-      cell: ({ row }) => (
-        <span className="text-xs font-medium text-foreground">
-          {row.original.marketing?.name ?? "—"}
-        </span>
-      ),
     },
     {
       accessorKey: "total_price",
       header: "Pembayaran",
       cell: ({ row }) => {
         const b = row.original;
-        const hasPrice = b.total_price > 0 || b.dp_amount > 0;
+        const hasPrice =
+          b.total_price > 0 || b.dp_amount > 0 || (b.settlement_amount ?? 0) > 0;
         if (!hasPrice) {
           return <span className="text-xs text-muted-foreground">—</span>;
         }
         return (
-          <div className="space-y-1">
-            <p className="font-mono text-xs font-bold text-foreground">
-              {formatRupiah(b.total_price)}
-            </p>
-            <StatusBadge status={b.payment_status} />
+          <div className="flex items-center gap-2">
+            <MoneyText
+              amount={b.total_price}
+              className="text-xs font-bold text-foreground"
+            />
+            <StatusChip status={b.payment_status} />
           </div>
         );
       },
@@ -150,7 +128,7 @@ export function buildBookingColumns(selection?: {
     {
       accessorKey: "status",
       header: "Status",
-      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      cell: ({ row }) => <StatusChip status={row.original.status} />,
     },
   ];
 }

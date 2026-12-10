@@ -108,7 +108,7 @@ export function BookingDetailSheet({
       <ResponsiveSheet
         open={open}
         onOpenChange={onOpenChange}
-        size={effectiveBooking ? "lg" : "md"}
+        size={effectiveBooking ? "3xl" : "md"}
         headerTop={headerTop}
         title={effectiveBooking ? "Detail Booking" : (effectiveVehicle?.name ?? "Detail Jadwal")}
         description={

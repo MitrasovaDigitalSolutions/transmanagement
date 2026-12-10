@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import type * as React from "react";
 
-export type DialogSize = "sm" | "md" | "lg" | "xl" | "2xl";
+export type DialogSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
 const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
   sm: "sm:max-w-md w-full",
@@ -20,6 +20,7 @@ const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
   lg: "sm:max-w-xl w-full",
   xl: "sm:max-w-2xl w-full",
   "2xl": "sm:max-w-3xl w-full",
+  "3xl": "sm:max-w-4xl w-full",
 };
 
 export interface BaseDialogProps {
@@ -61,13 +62,13 @@ export function BaseDialog({
         id={contentId}
         showCloseButton={false}
         className={cn(
-          "flex max-h-[90vh] flex-col rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl sm:p-6",
+          "flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl",
           sizeClass,
           className
         )}
       >
         {title ? (
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border pb-3.5">
+          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 pt-5 pb-3.5 sm:px-6 sm:pt-6">
             <div className="min-w-0 flex-1">
               <DialogTitle className="flex items-center gap-2 text-sm font-bold text-foreground sm:text-base">
                 {title}
@@ -93,16 +94,26 @@ export function BaseDialog({
 
         {scrollable ? (
           <Scrollable
-            className="max-h-[calc(90vh-110px)] min-h-0 flex-1 pr-1"
+            className={cn(
+              "min-h-0 flex-1 px-5 pt-4 sm:px-6",
+              footer ? "pb-4" : "pb-5 sm:pb-6"
+            )}
             scrollbarClassName="z-40"
           >
             {children}
           </Scrollable>
         ) : (
-          children
+          <div
+            className={cn(
+              "min-h-0 flex-1 px-5 pt-4 sm:px-6",
+              footer ? "pb-4" : "pb-5 sm:pb-6"
+            )}
+          >
+            {children}
+          </div>
         )}
 
-        {footer}
+        {footer ? <div className="shrink-0">{footer}</div> : null}
       </DialogContent>
     </Dialog>
   );

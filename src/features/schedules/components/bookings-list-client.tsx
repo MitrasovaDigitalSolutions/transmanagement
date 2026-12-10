@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import type { OptionItem } from "@/components/ui/input-option";
 import { BookingActionDialogs } from "@/features/schedules/components/booking-action-dialogs";
+import { BookingBulkFloatingBar } from "@/features/schedules/components/booking-bulk-floating-bar";
 import { buildBookingColumns } from "@/features/schedules/components/booking-columns";
 import { BookingDesktopFilters } from "@/features/schedules/components/booking-desktop-filters";
 import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
@@ -13,6 +14,7 @@ import { BookingFormModal } from "@/features/schedules/components/booking-form-m
 import { BookingMobileCards } from "@/features/schedules/components/booking-mobile-cards";
 import { BookingMobileFilters } from "@/features/schedules/components/booking-mobile-filters";
 import { useBookingsList } from "@/features/schedules/hooks/use-bookings-list";
+import { cn } from "@/lib/utils";
 import type { Booking, Crew, Facility, Vehicle } from "@/types/domain.types";
 import type { PaginationMeta } from "@/types/http.types";
 import { todayJakarta } from "@/utils/date";
@@ -65,8 +67,10 @@ export function BookingsListClient({
     [vm.canUpdate, vm.selectedSet, vm.toggleSelect]
   );
 
+  const hasSelection = vm.selectedIds.length > 0 && vm.canUpdate;
+
   return (
-    <div className="space-y-4">
+    <div className={cn("space-y-4", hasSelection && "pb-16 lg:pb-14")}>
       <BookingMobileFilters
         search={vm.searchInput}
         onSearchChange={vm.setSearchInput}
@@ -80,24 +84,12 @@ export function BookingsListClient({
         onCreate={vm.openCreate}
       />
 
-      {vm.selectedIds.length > 0 && vm.canUpdate ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs">
-          <span className="font-bold text-emerald-800 dark:text-emerald-200">
-            {vm.selectedIds.length} booking dipilih untuk dilunasi
-          </span>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => { vm.setSelectedIds([]); }} className="h-8 rounded-xl text-xs">
-              Batal
-            </Button>
-            <Button type="button" size="sm" onClick={() => { vm.setConfirmBulkSettle(true); }} className="h-8 gap-1.5 rounded-xl bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700">
-              <CheckCircle2 className="size-3.5" />
-              <span>Tandai Lunas ({vm.selectedIds.length})</span>
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      <BookingMobileCards bookings={bookings} onSelect={vm.openDetail} />
+      <BookingMobileCards
+        bookings={bookings}
+        selectedIds={vm.canUpdate ? vm.selectedSet : undefined}
+        onToggleSelect={vm.canUpdate ? vm.toggleSelect : undefined}
+        onSelect={vm.openDetail}
+      />
 
       <div className="hidden md:block">
         <DataTable
@@ -145,6 +137,12 @@ export function BookingsListClient({
           emptyDescription="Buat transaksi booking baru atau ubah filter pencarian."
         />
       </div>
+
+      <BookingBulkFloatingBar
+        selectedCount={hasSelection ? vm.selectedIds.length : 0}
+        onClear={() => { vm.setSelectedIds([]); }}
+        onConfirmSettle={() => { vm.setConfirmBulkSettle(true); }}
+      />
 
       <BookingDetailSheet
         open={vm.detailOpen}

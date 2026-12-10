@@ -96,9 +96,7 @@ export function ResponsiveSheet({
       size={size}
       headerRight={headerRight}
       className={className}
-      footer={
-        footer ? <div className="-mx-5 -mb-5 sm:-mx-6 sm:-mb-6">{footer}</div> : undefined
-      }
+      footer={footer}
       title={
         <div className="flex flex-col items-start gap-1">
           {headerTop}

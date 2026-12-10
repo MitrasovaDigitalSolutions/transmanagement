@@ -61,7 +61,7 @@ export function BookingWizardBody({
       <ResponsiveSheet
         open={open}
         onOpenChange={onOpenChange}
-        size="lg"
+        size="2xl"
         title={title}
         description={description}
         footer={
