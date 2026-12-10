@@ -23,7 +23,7 @@ export default async function EmbedJadwalPage({
     await loadPublicPageInitialData(state);
 
   return (
-    <main className="mx-auto max-w-lg p-2.5 sm:max-w-3xl sm:p-3 lg:max-w-5xl">
+    <main className="mx-auto max-w-lg overflow-x-clip p-2.5 sm:max-w-3xl sm:p-3 lg:max-w-5xl">
       {hasError ? (
         <ErrorState message="Gagal memuat data armada dari server." />
       ) : (

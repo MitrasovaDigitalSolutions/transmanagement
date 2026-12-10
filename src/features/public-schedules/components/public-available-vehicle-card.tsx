@@ -21,21 +21,24 @@ export function PublicAvailableVehicleCard({
   const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
 
   return (
-    <article className="flex flex-col justify-between gap-3 rounded-2xl border border-border border-l-4 border-l-emerald-500 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/40">
-      <div className="flex items-start gap-3">
-        {thumb ? (
-          <SmartImage
-            src={thumb}
-            alt={vehicle.name}
-            width={56}
-            height={56}
-            className="size-14 shrink-0 rounded-xl border border-border object-cover"
-          />
-        ) : (
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
-            <Bus className="size-6" />
-          </div>
-        )}
+    <article className="flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-border border-l-4 border-l-emerald-500 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/40">
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
+          {thumb ? (
+            <SmartImage
+              src={thumb}
+              alt={vehicle.name}
+              fill
+              sizes="56px"
+              className="object-cover"
+              fallback={<Bus className="size-6 text-muted-foreground" />}
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-muted-foreground">
+              <Bus className="size-6" />
+            </div>
+          )}
+        </div>
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -43,7 +46,7 @@ export function PublicAvailableVehicleCard({
               status="ready"
               label={`Tersedia${totalDays > 1 ? ` · ${totalDays} hari` : ""}`}
             />
-            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground tabular-nums">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground tabular-nums">
               <Users className="size-3 text-primary" />
               {vehicle.seat_capacity} kursi
             </span>

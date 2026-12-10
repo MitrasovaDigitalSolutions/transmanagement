@@ -28,24 +28,27 @@ export function PublicUnavailableVehicleCard({
   return (
     <article
       className={cn(
-        "flex flex-col justify-between gap-2.5 rounded-2xl border border-border border-l-4 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/30",
+        "flex flex-col justify-between gap-2.5 overflow-hidden rounded-2xl border border-border border-l-4 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/30",
         hasBooked ? "border-l-blue-500" : "border-l-amber-500"
       )}
     >
-      <div className="flex items-start gap-3">
-        {thumb ? (
-          <SmartImage
-            src={thumb}
-            alt={vehicle.name}
-            width={48}
-            height={48}
-            className="size-12 shrink-0 rounded-xl border border-border object-cover opacity-85"
-          />
-        ) : (
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
-            <Bus className="size-5" />
-          </div>
-        )}
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
+          {thumb ? (
+            <SmartImage
+              src={thumb}
+              alt={vehicle.name}
+              fill
+              sizes="48px"
+              className="object-cover opacity-85"
+              fallback={<Bus className="size-5 text-muted-foreground" />}
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-muted-foreground">
+              <Bus className="size-5" />
+            </div>
+          )}
+        </div>
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -53,7 +56,7 @@ export function PublicUnavailableVehicleCard({
               status={hasBooked ? "booked" : "off"}
               label={hasBooked ? "Terbooking" : "Tidak Tersedia"}
             />
-            <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+            <span className="shrink-0 text-[11px] font-semibold text-muted-foreground tabular-nums">
               {vehicle.seat_capacity} kursi
             </span>
           </div>

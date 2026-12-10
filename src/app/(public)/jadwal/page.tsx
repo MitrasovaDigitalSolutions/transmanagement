@@ -41,7 +41,7 @@ export default async function PublicJadwalPage({
   const companyName = resolveCompanyDisplayName(company.name);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-clip bg-background">
       <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between gap-2.5 px-3.5 sm:max-w-3xl sm:px-6 lg:max-w-5xl">
           <div className="flex min-w-0 items-center gap-2.5">

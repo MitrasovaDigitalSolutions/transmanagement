@@ -136,7 +136,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
                 selectedDate && "text-primary"
               )}
             />
-            <span className="truncate font-medium">
+            <span className="min-w-0 flex-1 truncate font-medium">
               {selectedDate ? (
                 format(selectedDate, "dd MMMM yyyy", { locale: idLocale })
               ) : (

@@ -65,7 +65,7 @@ export function PublicAvailabilityToolbar({
       onSubmit={(e) => { e.preventDefault(); onSubmitSearch(); }}
       className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-2xs sm:p-4"
     >
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="space-y-1">
           <span className="block text-[11px] font-bold text-muted-foreground">
             Tanggal Mulai

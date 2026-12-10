@@ -291,4 +291,29 @@ describe("public fleet availability & calendar helpers", () => {
 
     fetchSpy.mockRestore();
   });
+
+  it("keeps fixed thumbnail bounds when vehicle thumbnail fails to load", () => {
+    const brokenThumbVehicle: PublicVehicle = {
+      ...makeVehicle(9, "BUS-09"),
+      thumbnail_url: "/storage/vehicles/missing-thumb.jpg",
+    };
+
+    render(
+      <PublicAvailableVehicleCard
+        vehicle={brokenThumbVehicle}
+        totalDays={1}
+        onInspectCalendar={vi.fn()}
+      />
+    );
+
+    const img = screen.getByAltText("Mitra BUS-09");
+    const wrapper = img.closest(".size-14");
+    expect(wrapper).not.toBeNull();
+    expect(wrapper).toHaveClass("shrink-0");
+
+    fireEvent.error(img);
+    expect(screen.queryByAltText("Mitra BUS-09")).not.toBeInTheDocument();
+    expect(screen.getByText("Mitra BUS-09")).toBeInTheDocument();
+    expect(screen.getByText("47 kursi")).toBeInTheDocument();
+  });
 });

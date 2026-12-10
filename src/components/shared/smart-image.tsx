@@ -64,8 +64,10 @@ export function SmartImage({
   if (!resolvedSrc || failedSrc === resolvedSrc) {
     return (
       <div
+        style={!fill && !className ? { width, height } : undefined}
         className={cn(
-          "flex size-full items-center justify-center bg-muted text-muted-foreground",
+          "flex items-center justify-center bg-muted text-muted-foreground",
+          fill ? "size-full" : cn("shrink-0", className),
           fallbackClassName
         )}
       >
@@ -148,6 +150,6 @@ export function SmartImage({
   }
 
   return (
-    <span className="relative inline-block overflow-hidden">{layers}</span>
+    <span className="relative inline-block shrink-0 overflow-hidden">{layers}</span>
   );
 }
