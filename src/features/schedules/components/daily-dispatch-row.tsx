@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Bus, ChevronRight } from "lucide-react";
-import { ScheduleStatusBadge } from "@/components/domain/schedule-status-badge";
+import { Bus, ChevronRight } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SmartImage } from "@/components/shared/smart-image";
 import { SCHEDULE_STATUS_META } from "@/features/schedules/utils/schedule-helpers";
 import { isMissingDriverAlert } from "@/features/schedules/utils/schedule-sorting";
@@ -24,6 +24,12 @@ export function DailyDispatchRow({
   const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
   const timeStr = toTime(schedule?.departure_time);
   const missingDriver = isMissingDriverAlert(status, schedule);
+  const customerName = schedule?.bookingDetail?.customer_name;
+  const paymentStatus = schedule?.bookingDetail?.payment_status;
+  const hasPricing = Boolean(
+    schedule?.bookingDetail &&
+      (schedule.bookingDetail.total_price > 0 || schedule.bookingDetail.dp_amount > 0)
+  );
 
   return (
     <tr
@@ -47,9 +53,7 @@ export function DailyDispatchRow({
           </div>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {status === "booked" || status === "in_use"
-              ? "Jam belum diisi"
-              : "—"}
+            {status === "booked" || status === "in_use" ? "Jam belum diisi" : "—"}
           </span>
         )}
       </td>
@@ -58,9 +62,9 @@ export function DailyDispatchRow({
         <p className="truncate text-xs font-bold text-foreground">
           {schedule?.destination ?? meta.label}
         </p>
-        {schedule?.notes ? (
-          <p className="truncate text-[11px] text-muted-foreground">
-            {schedule.notes}
+        {customerName ? (
+          <p className="truncate text-[11px] font-medium text-muted-foreground">
+            {customerName}
           </p>
         ) : null}
       </td>
@@ -82,12 +86,11 @@ export function DailyDispatchRow({
           )}
           <div className="min-w-0">
             <p className="text-xs font-bold text-foreground">
-              {vehicle.code} ·{" "}
-              <span className="font-mono">{vehicle.plate_number}</span>
+              {vehicle.name}
             </p>
-            <p className="max-w-[200px] truncate text-[11px] text-muted-foreground">
-              {vehicle.name} · {vehicle.vehicle_type?.name ?? "Unit"} ·{" "}
+            <p className="text-[11px] text-muted-foreground">
               {vehicle.seat_capacity} kursi
+              {vehicle.vehicle_type?.name ? ` · ${vehicle.vehicle_type.name}` : ""}
             </p>
           </div>
         </div>
@@ -95,10 +98,7 @@ export function DailyDispatchRow({
 
       <td className="px-3.5 py-2.5">
         {missingDriver ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-            <AlertTriangle className="size-3" />
-            Belum ada driver
-          </span>
+          <StatusChip status="warning" label="Driver belum dipilih" />
         ) : null}
         {schedule?.driver ? (
           <p className="text-[11px] text-foreground">
@@ -118,7 +118,10 @@ export function DailyDispatchRow({
       </td>
 
       <td className="px-3.5 py-2.5 whitespace-nowrap">
-        <ScheduleStatusBadge status={status} />
+        <div className="flex items-center gap-1.5">
+          <StatusChip status={status} />
+          {hasPricing && paymentStatus ? <StatusChip status={paymentStatus} /> : null}
+        </div>
       </td>
 
       <td className="w-8 px-2 py-2.5 text-right">

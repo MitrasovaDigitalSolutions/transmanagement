@@ -66,7 +66,7 @@ export function QuickAddScheduleButton(): React.JSX.Element | null {
         className="h-10 w-full justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold sm:h-9 sm:w-auto"
       >
         <Plus className="size-3.5" />
-        <span>Tambah Jadwal</span>
+        <span>Buat Booking</span>
       </Button>
 
       <BookingFormModal

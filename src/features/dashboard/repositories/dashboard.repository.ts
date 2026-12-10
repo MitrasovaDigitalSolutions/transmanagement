@@ -30,11 +30,14 @@ export interface ExpiringSimItem {
 }
 
 export interface DashboardSummary {
+  todayYmd: string;
   totalVehicles: number | null;
   totalCrews: number | null;
   dailyMeta: DailyScheduleMeta | null;
   todayBookings: Booking[];
   upcomingBookings: Booking[];
+  urgentUnpaidBookings: Booking[];
+  missingDriverBookings: Booking[];
   activeBookingsCount: number;
   unpaidBookingsCount: number;
   totalRemainingAmount: number;
@@ -62,13 +65,18 @@ function summarizeBookings(
 ): {
   todayBookings: Booking[];
   upcomingBookings: Booking[];
+  urgentUnpaidBookings: Booking[];
+  missingDriverBookings: Booking[];
   activeBookingsCount: number;
   unpaidBookingsCount: number;
   totalRemainingAmount: number;
 } {
   const nextWeek = shiftDateOnly(today, 7);
+  const h3Limit = shiftDateOnly(today, 3);
   const todayBookings: Booking[] = [];
   const upcomingBookings: Booking[] = [];
+  const urgentUnpaidBookings: Booking[] = [];
+  const missingDriverBookings: Booking[] = [];
   let activeBookingsCount = 0;
   let unpaidBookingsCount = 0;
   let totalRemainingAmount = 0;
@@ -80,9 +88,17 @@ function summarizeBookings(
     if (!start || end < today) continue;
 
     activeBookingsCount += 1;
-    if (b.total_price > 0 && b.payment_status !== "paid") {
+    const isUnpaid = b.total_price > 0 && b.payment_status !== "paid";
+    if (isUnpaid) {
       unpaidBookingsCount += 1;
       totalRemainingAmount += Math.max(0, b.remaining_amount);
+      if (start <= h3Limit) {
+        urgentUnpaidBookings.push(b);
+      }
+    }
+
+    if (start <= nextWeek && b.vehicles.some((bv) => !bv.driver)) {
+      missingDriverBookings.push(b);
     }
 
     if (start <= today && end >= today) {
@@ -96,10 +112,14 @@ function summarizeBookings(
     (a.departure_time ?? "99:99").localeCompare(b.departure_time ?? "99:99")
   );
   upcomingBookings.sort((a, b) => a.start_date.localeCompare(b.start_date));
+  urgentUnpaidBookings.sort((a, b) => a.start_date.localeCompare(b.start_date));
+  missingDriverBookings.sort((a, b) => a.start_date.localeCompare(b.start_date));
 
   return {
     todayBookings,
-    upcomingBookings: upcomingBookings.slice(0, 6),
+    upcomingBookings,
+    urgentUnpaidBookings,
+    missingDriverBookings,
     activeBookingsCount,
     unpaidBookingsCount,
     totalRemainingAmount,
@@ -177,6 +197,7 @@ export async function getDashboardSummary(
   }
 
   return {
+    todayYmd: today,
     totalVehicles:
       vehiclesRes.status === "fulfilled" ? vehiclesRes.value.meta.total : null,
     totalCrews:

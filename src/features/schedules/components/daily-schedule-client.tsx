@@ -8,7 +8,7 @@ import { DailyReadyGrid } from "@/features/schedules/components/daily-ready-grid
 import { DailyScheduleTable } from "@/features/schedules/components/daily-schedule-table";
 import { DailyScheduleToolbar } from "@/features/schedules/components/daily-schedule-toolbar";
 import { DailyVehicleCard } from "@/features/schedules/components/daily-vehicle-card";
-import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
+import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { useDailySchedule } from "@/features/schedules/hooks/use-daily-schedule";
 import type {
   Crew,
@@ -85,7 +85,7 @@ export function DailyScheduleClient({
                   <span className="size-2 animate-pulse rounded-full bg-blue-500" />
                 ) : null}
                 <h2 className="text-xs font-extrabold tracking-wide text-foreground uppercase">
-                  Sedang Bertugas & Tidak Tersedia
+                  Jadwal Berangkat & Terbooking
                 </h2>
                 <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 tabular-nums dark:text-blue-300">
                   {vm.active.length} unit
@@ -117,8 +117,7 @@ export function DailyScheduleClient({
             <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>
-                Belum ada unit bertugas atau perawatan pada tanggal ini — semua
-                armada siap digunakan.
+                Belum ada booking pada tanggal ini — semua armada tersedia.
               </span>
             </div>
           ) : null}
@@ -144,16 +143,17 @@ export function DailyScheduleClient({
         kondekturs={kondekturs}
         facilities={facilities}
       />
-      <ScheduleDetailSheet
+      <BookingDetailSheet
         open={vm.detailOpen}
         onOpenChange={vm.setDetailOpen}
         schedule={vm.selectedSchedule}
         vehicle={vm.selectedVehicle}
         dateYmd={vm.date}
-        canEdit={vm.canUpdate}
-        onRequestEdit={() => {
+        canUpdate={vm.canUpdate}
+        onEdit={() => {
           vm.setFormOpen(true);
         }}
+        onActionSuccess={vm.refetch}
       />
     </div>
   );

@@ -35,10 +35,6 @@ export function PublicFleetCard({
           </div>
         )}
 
-        <span className="absolute top-2.5 left-2.5 rounded-lg bg-slate-950/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-          {vehicle.code}
-        </span>
-
         <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-card/90 px-2 py-1 text-[11px] font-bold text-foreground shadow-2xs backdrop-blur-xs tabular-nums">
           <Users className="size-3 text-primary" />
           {vehicle.seat_capacity} kursi

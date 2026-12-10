@@ -77,9 +77,9 @@ export function BookingMobileCards({
                   {b.vehicles.map((bv) => (
                     <span
                       key={bv.id}
-                      className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground"
+                      className="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] font-bold text-foreground"
                     >
-                      {bv.vehicle.code}
+                      {bv.vehicle.name}
                     </span>
                   ))}
                 </div>

@@ -27,7 +27,7 @@ export function PublicCalendarDayBusyCard({
     <div className="space-y-1 rounded-xl border border-border border-l-4 border-l-rose-500 bg-muted/25 p-2.5">
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-xs font-extrabold text-foreground">
-          {vehicle.name} ({vehicle.code})
+          {vehicle.name}
         </p>
         <Badge
           variant={hasBooked ? "danger" : "warning"}

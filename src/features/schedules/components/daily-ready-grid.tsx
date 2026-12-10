@@ -2,7 +2,7 @@
 
 import { Bus, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { useState } from "react";
-import { ScheduleStatusBadge } from "@/components/domain/schedule-status-badge";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SmartImage } from "@/components/shared/smart-image";
 import type { DailyScheduleItem } from "@/types/domain.types";
 import { toStorageProxyUrl } from "@/utils/media";
@@ -26,7 +26,7 @@ export function DailyReadyGrid({
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-emerald-500" />
           <h2 className="text-xs font-extrabold tracking-wide text-foreground uppercase">
-            Armada Siap Digunakan
+            Armada Tersedia
           </h2>
           <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
             {items.length} unit
@@ -81,13 +81,10 @@ export function DailyReadyGrid({
 
                   <div className="min-w-0">
                     <p className="truncate text-xs font-extrabold text-foreground">
-                      {vehicle.code}{" "}
-                      <span className="font-mono font-semibold text-muted-foreground">
-                        · {vehicle.plate_number}
-                      </span>
+                      {vehicle.name}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
-                      {vehicle.name} · {vehicle.vehicle_type?.name ?? "Unit"} ·{" "}
+                      {vehicle.plate_number} · {vehicle.vehicle_type?.name ?? "Unit"} ·{" "}
                       {vehicle.seat_capacity} kursi
                     </p>
                     {schedule?.driver ? (
@@ -99,11 +96,11 @@ export function DailyReadyGrid({
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <ScheduleStatusBadge status="ready" />
+                  <StatusChip status="ready" />
                   {canCreate ? (
                     <span className="hidden items-center gap-0.5 text-[10px] font-semibold text-primary group-hover:inline-flex">
                       <Plus className="size-2.5" />
-                      Atur
+                      Booking
                     </span>
                   ) : null}
                 </div>

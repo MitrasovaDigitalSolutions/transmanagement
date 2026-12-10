@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Scrollable } from "@/components/ui/scrollable";
@@ -34,6 +34,9 @@ export interface InputOptionProps {
   id?: string;
   name?: string;
   invalid?: boolean;
+  onCreateOption?: (query: string) => Promise<void> | void;
+  createLabel?: (query: string) => string;
+  creating?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<InputOptionProps["size"]>, string> = {
@@ -53,6 +56,9 @@ interface InputOptionDropdownProps {
   loading: boolean;
   loadingText: string;
   onSelect: (val: string) => void;
+  onCreateOption?: (query: string) => Promise<void> | void;
+  createLabel?: (query: string) => string;
+  creating?: boolean;
 }
 
 function InputOptionDropdown({
@@ -66,8 +72,12 @@ function InputOptionDropdown({
   loading,
   loadingText,
   onSelect,
+  onCreateOption,
+  createLabel,
+  creating = false,
 }: InputOptionDropdownProps): React.JSX.Element {
-  const normalizedQuery = search.trim().toLowerCase();
+  const trimmedSearch = search.trim();
+  const normalizedQuery = trimmedSearch.toLowerCase();
   const filtered = normalizedQuery
     ? options.filter(
         (opt) =>
@@ -76,6 +86,10 @@ function InputOptionDropdown({
           opt.value.toLowerCase().includes(normalizedQuery)
       )
     : options;
+  const hasExactMatch =
+    normalizedQuery.length > 0 &&
+    options.some((opt) => opt.label.trim().toLowerCase() === normalizedQuery);
+  const canCreate = Boolean(onCreateOption && normalizedQuery.length > 0 && !hasExactMatch);
 
   let listContent: React.ReactNode;
   if (loading) {
@@ -85,10 +99,16 @@ function InputOptionDropdown({
         <span>{loadingText}</span>
       </div>
     );
-  } else if (filtered.length === 0) {
+  } else if (filtered.length === 0 && !canCreate) {
     listContent = (
       <div className="px-3 py-6 text-center text-xs text-muted-foreground">
         {emptyText}
+      </div>
+    );
+  } else if (filtered.length === 0) {
+    listContent = (
+      <div className="px-3 py-3 text-center text-[11px] text-muted-foreground">
+        Tidak ada hasil cocok untuk &ldquo;{trimmedSearch}&rdquo;.
       </div>
     );
   } else {
@@ -191,6 +211,28 @@ function InputOptionDropdown({
       )}
 
       <Scrollable className="max-h-60">{listContent}</Scrollable>
+
+      {canCreate && onCreateOption ? (
+        <div className="border-t border-border/70 p-1.5">
+          <button
+            type="button"
+            disabled={creating}
+            onClick={() => {
+              void onCreateOption(trimmedSearch);
+            }}
+            className="flex w-full items-center gap-2 rounded-lg bg-primary/8 px-2.5 py-2 text-left text-xs font-semibold text-primary transition-colors hover:bg-primary/15 disabled:opacity-60"
+          >
+            {creating ? (
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+            ) : (
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+            )}
+            <span className="truncate">
+              {createLabel ? createLabel(trimmedSearch) : `Tambahkan "${trimmedSearch}"`}
+            </span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -214,9 +256,13 @@ export function InputOption({
   id,
   name,
   invalid,
+  onCreateOption,
+  createLabel,
+  creating = false,
 }: InputOptionProps): React.JSX.Element {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
+  const [pendingCreate, setPendingCreate] = React.useState(false);
 
   const selectedOption = options.find((opt) => opt.value === value);
   const showSearch = searchable ?? options.length > 5;
@@ -233,6 +279,18 @@ export function InputOption({
     onValueChange?.(nextValue);
     setOpen(false);
     setSearch("");
+  };
+
+  const handleCreate = async (query: string): Promise<void> => {
+    if (!onCreateOption) return;
+    setPendingCreate(true);
+    try {
+      await onCreateOption(query);
+      setOpen(false);
+      setSearch("");
+    } finally {
+      setPendingCreate(false);
+    }
   };
 
   const handleClear = (e: React.MouseEvent<HTMLSpanElement>): void => {
@@ -317,6 +375,9 @@ export function InputOption({
             loading={loading}
             loadingText={loadingText}
             onSelect={handleSelect}
+            onCreateOption={onCreateOption ? handleCreate : undefined}
+            createLabel={createLabel}
+            creating={creating || pendingCreate}
           />
         </PopoverContent>
       </Popover>

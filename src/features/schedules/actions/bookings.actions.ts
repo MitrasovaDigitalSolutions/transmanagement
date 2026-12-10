@@ -8,7 +8,8 @@ import {
 } from "@/features/schedules/schemas/booking.schemas";
 import { buildBookingMutationPayload } from "@/features/schedules/utils/booking-helpers";
 import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
-import type { Booking } from "@/types/domain.types";
+import { serverApi } from "@/lib/http/server-api";
+import type { Booking, Crew } from "@/types/domain.types";
 import type { ActionResult } from "@/types/http.types";
 
 const REVALIDATE_PATHS = [
@@ -141,6 +142,32 @@ export async function bulkSettleBookingsAction(
       success: true,
       data: { settled, alreadyPaid, total },
       message,
+    };
+  });
+}
+
+export async function quickCreateCrewAction(
+  rawName: string
+): Promise<ActionResult<Crew>> {
+  const name = rawName.trim();
+  if (!name) {
+    return { success: false, message: "Nama crew wajib diisi." };
+  }
+  if (name.length > 100) {
+    return { success: false, message: "Nama crew maksimal 100 karakter." };
+  }
+
+  return withAuthAction("crews.create", async ({ accessToken }) => {
+    const data = await serverApi.post<Crew>(
+      "/crews",
+      { name, status: "active" },
+      { token: accessToken }
+    );
+    revalidateAppPaths(["/crews", ...REVALIDATE_PATHS]);
+    return {
+      success: true,
+      data,
+      message: `Crew "${data.name}" berhasil ditambahkan.`,
     };
   });
 }

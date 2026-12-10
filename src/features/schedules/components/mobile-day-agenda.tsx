@@ -78,8 +78,7 @@ export function MobileDayAgenda({
             {formatDateFullId(selectedDateYmd)}
           </h3>
           <p className="text-[11px] text-muted-foreground">
-            {counts.inUse} bertugas · {counts.unavailable} perawatan/libur ·{" "}
-            {counts.ready} siap
+            {counts.inUse} terbooking · {counts.ready} tersedia
           </p>
         </div>
 

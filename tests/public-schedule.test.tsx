@@ -155,7 +155,7 @@ describe("public fleet availability & calendar helpers", () => {
     render(<PublicFleetCatalog vehicles={[v1]} />);
     expect(screen.getByText("1 Unit Armada")).toBeInTheDocument();
     expect(screen.getByText("Mitra BUS-01")).toBeInTheDocument();
-    expect(screen.getByText("BUS-01")).toBeInTheDocument();
+    expect(screen.queryByText("BUS-01")).not.toBeInTheDocument();
     expect(screen.queryByText("B 7201 MSV")).not.toBeInTheDocument();
     expect(screen.getByText("47 Kursi")).toBeInTheDocument();
     expect(screen.getByText("Big Bus SHD")).toBeInTheDocument();

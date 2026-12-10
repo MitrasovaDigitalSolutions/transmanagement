@@ -54,7 +54,7 @@ export function PublicFleetGalleryDialog({
       title={vehicle ? `Galeri ${vehicle.name}` : undefined}
       description={
         vehicle
-          ? `${vehicle.code} · ${vehicle.vehicle_type.name} (${vehicle.seat_capacity} kursi)`
+          ? `${vehicle.vehicle_type.name} (${vehicle.seat_capacity} kursi)`
           : undefined
       }
       size="lg"

@@ -22,7 +22,7 @@ function getMobileTintClass(
 ): string {
   if (selectedVehicleId) {
     return singleBusy
-      ? "bg-rose-500/15 md:bg-transparent"
+      ? "bg-blue-500/15 md:bg-transparent"
       : "bg-emerald-500/10 md:bg-transparent";
   }
   if (totalVehicles > 0 && availableCount === 0) {
@@ -67,7 +67,10 @@ export function PublicMonthDayCell({
       singleBusy.status === "booked" || singleBusy.status === "in_use"
         ? "Terbooking"
         : "Tidak Tersedia";
-    singleBadgeClass = "bg-rose-500/15 text-rose-700 dark:text-rose-300";
+    singleBadgeClass =
+      singleBusy.status === "booked" || singleBusy.status === "in_use"
+        ? "bg-blue-500/15 text-blue-700 dark:text-blue-300"
+        : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
   }
 
   let mobileCountClass = "text-emerald-700 dark:text-emerald-300";
@@ -103,7 +106,7 @@ export function PublicMonthDayCell({
         <span
           className={cn(
             "size-2 rounded-full md:hidden",
-            singleBusy ? "bg-rose-500" : "bg-emerald-500"
+            singleBusy ? "bg-blue-500" : "bg-emerald-500"
           )}
         />
       ) : null}

@@ -65,7 +65,7 @@ function buildVehicleOptions(vehicles: Vehicle[]): OptionItem[] {
     { value: "", label: "Semua Kendaraan" },
     ...vehicles.map((v) => ({
       value: String(v.id),
-      label: `${v.code} · ${v.name}`,
+      label: v.name,
       description: v.plate_number,
     })),
   ];

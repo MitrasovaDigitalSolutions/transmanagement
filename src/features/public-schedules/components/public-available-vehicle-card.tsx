@@ -1,8 +1,8 @@
 "use client";
 
 import { Bus, CalendarRange, Users } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SmartImage } from "@/components/shared/smart-image";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { PublicVehicle } from "@/types/domain.types";
 import { toStorageProxyUrl } from "@/utils/media";
@@ -39,9 +39,10 @@ export function PublicAvailableVehicleCard({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <Badge variant="success" className="text-[10px]">
-              Tersedia{totalDays > 1 ? ` · ${totalDays} hari` : ""}
-            </Badge>
+            <StatusChip
+              status="ready"
+              label={`Tersedia${totalDays > 1 ? ` · ${totalDays} hari` : ""}`}
+            />
             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground tabular-nums">
               <Users className="size-3 text-primary" />
               {vehicle.seat_capacity} kursi
@@ -54,10 +55,7 @@ export function PublicAvailableVehicleCard({
 
           <p className="truncate text-[11px] text-muted-foreground">
             {vehicle.vehicle_type.name}
-            {vehicle.year ? ` · Tahun ${vehicle.year}` : ""} ·{" "}
-            <span className="font-semibold text-foreground/85">
-              {vehicle.code}
-            </span>
+            {vehicle.year ? ` · Tahun ${vehicle.year}` : ""}
           </p>
         </div>
       </div>

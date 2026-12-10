@@ -19,9 +19,9 @@ export function DailyScheduleTable({
           <thead className="border-b border-border bg-muted/50 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
             <tr>
               <th className="px-3.5 py-2.5">Jam</th>
-              <th className="px-3.5 py-2.5">Tujuan & Catatan</th>
-              <th className="px-3.5 py-2.5">Kendaraan</th>
-              <th className="px-3.5 py-2.5">Awak Bertugas</th>
+              <th className="px-3.5 py-2.5">Tujuan & Pemesan</th>
+              <th className="px-3.5 py-2.5">Armada</th>
+              <th className="px-3.5 py-2.5">Kru</th>
               <th className="px-3.5 py-2.5">Status</th>
               <th className="w-8 px-2 py-2.5" />
             </tr>

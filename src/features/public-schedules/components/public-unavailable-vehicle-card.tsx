@@ -1,8 +1,8 @@
 "use client";
 
 import { Bus, CalendarRange, Clock, MapPin, User, Users } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SmartImage } from "@/components/shared/smart-image";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { UnavailableVehicleEntry } from "@/features/public-schedules/utils/public-schedule-helpers";
 import { cn } from "@/lib/utils";
@@ -28,8 +28,8 @@ export function PublicUnavailableVehicleCard({
   return (
     <article
       className={cn(
-        "flex flex-col justify-between gap-2.5 rounded-2xl border border-border border-l-4 bg-card p-3.5 shadow-2xs",
-        hasBooked ? "border-l-rose-500" : "border-l-amber-500"
+        "flex flex-col justify-between gap-2.5 rounded-2xl border border-border border-l-4 bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/30",
+        hasBooked ? "border-l-blue-500" : "border-l-amber-500"
       )}
     >
       <div className="flex items-start gap-3">
@@ -49,12 +49,10 @@ export function PublicUnavailableVehicleCard({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <Badge
-              variant={hasBooked ? "danger" : "warning"}
-              className="text-[10px]"
-            >
-              {hasBooked ? "Terbooking" : "Tidak Tersedia"}
-            </Badge>
+            <StatusChip
+              status={hasBooked ? "booked" : "off"}
+              label={hasBooked ? "Terbooking" : "Tidak Tersedia"}
+            />
             <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
               {vehicle.seat_capacity} kursi
             </span>
@@ -64,7 +62,7 @@ export function PublicUnavailableVehicleCard({
             {vehicle.name}
           </h3>
           <p className="truncate text-[11px] text-muted-foreground">
-            {vehicle.vehicle_type.name} · {vehicle.code}
+            {vehicle.vehicle_type.name}
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Clock, MapPin, User } from "lucide-react";
-import { ScheduleStatusBadge } from "@/components/domain/schedule-status-badge";
+import { Clock, MapPin, User } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SCHEDULE_STATUS_META } from "@/features/schedules/utils/schedule-helpers";
 import { isMissingDriverAlert } from "@/features/schedules/utils/schedule-sorting";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ export function ScheduleAgendaRow({
   const meta = SCHEDULE_STATUS_META[item.status];
   const timeStr = toTime(item.departure_time);
   const missingDriver = isMissingDriverAlert(item.status, item);
+  const customerName = item.bookingDetail?.customer_name;
 
   return (
     <button
@@ -34,11 +35,12 @@ export function ScheduleAgendaRow({
     >
       <div className="min-w-0 space-y-1">
         <p className="truncate text-xs font-bold text-foreground">
-          {item.vehicle?.code ?? `#${item.vehicle_id}`} ·{" "}
-          {item.vehicle?.name ?? "Unit"}
-          <span className="ml-2 font-mono text-[11px] font-normal text-muted-foreground">
-            {item.vehicle?.plate_number}
-          </span>
+          {item.vehicle?.name ?? `Armada #${item.vehicle_id}`}
+          {customerName ? (
+            <span className="ml-2 font-normal text-muted-foreground">
+              — {customerName}
+            </span>
+          ) : null}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           {timeStr ? (
@@ -60,15 +62,12 @@ export function ScheduleAgendaRow({
             </span>
           ) : null}
           {missingDriver ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="size-3" />
-              Belum ada driver
-            </span>
+            <StatusChip status="warning" label="Driver belum dipilih" />
           ) : null}
         </div>
       </div>
 
-      <ScheduleStatusBadge status={item.status} />
+      <StatusChip status={item.status} />
     </button>
   );
 }

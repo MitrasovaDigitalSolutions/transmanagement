@@ -117,7 +117,7 @@ export function useBookingsList({
   const vehicleOptions = useMemo<OptionItem[]>(
     () => [
       { value: "", label: "Semua Armada" },
-      ...vehicles.map((v) => ({ value: String(v.id), label: `${v.code} · ${v.name}` })),
+      ...vehicles.map((v) => ({ value: String(v.id), label: v.name })),
     ],
     [vehicles]
   );

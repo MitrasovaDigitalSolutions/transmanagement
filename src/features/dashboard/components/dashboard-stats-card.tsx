@@ -1,17 +1,40 @@
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 interface DashboardStatsCardProps {
   label: string;
-  value: number | string;
+  value: string | number;
   sublabel?: string;
   icon: LucideIcon;
   href: string;
   badge?: string;
   hasError?: boolean;
+  tone?: "primary" | "emerald" | "amber" | "rose";
 }
+
+const TONE_MAP: Record<
+  NonNullable<DashboardStatsCardProps["tone"]>,
+  { iconBg: string; badge: string }
+> = {
+  primary: {
+    iconBg: "bg-primary/10 text-primary",
+    badge: "bg-primary/10 text-primary",
+  },
+  emerald: {
+    iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  },
+  amber: {
+    iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  },
+  rose: {
+    iconBg: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+    badge: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  },
+};
 
 export function DashboardStatsCard({
   label,
@@ -21,34 +44,32 @@ export function DashboardStatsCard({
   href,
   badge,
   hasError = false,
+  tone = "primary",
 }: DashboardStatsCardProps): React.JSX.Element {
+  const classes = TONE_MAP[tone];
+
   return (
     <Link href={href} className="group block">
-      <Card className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-2 rounded-xl border border-border bg-card p-3 shadow-2xs transition-all duration-150 group-hover:border-primary/40 group-hover:shadow-sm sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3.5 sm:p-3.5">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-2xs sm:order-1 sm:size-10">
-          <Icon className="size-4 sm:size-4.5" />
-        </div>
-
-        <div className="justify-self-end sm:order-3 sm:shrink-0">
+      <Card className="flex h-full flex-col justify-between gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-2xs transition-colors hover:border-primary/40 hover:bg-muted/20 sm:p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className={cn("flex size-8 items-center justify-center rounded-xl", classes.iconBg)}>
+            <Icon className="size-4" />
+          </div>
           {badge ? (
-            <span className="inline-block rounded-md border border-rose-500/25 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-600 sm:text-[11px] dark:bg-rose-950/60 dark:text-rose-300">
+            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", classes.badge)}>
               {badge}
             </span>
-          ) : (
-            <ArrowUpRight className="size-4 text-muted-foreground/60 transition-colors group-hover:text-primary" />
-          )}
+          ) : null}
         </div>
 
-        <div className="col-span-2 min-w-0 sm:order-2 sm:flex-1">
-          <p className="truncate text-[11px] font-semibold text-muted-foreground sm:text-xs">
-            {label}
-          </p>
-          <p className="mt-0.5 truncate text-base font-extrabold tracking-tight text-foreground tabular-nums">
+        <div>
+          <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
+          <p className="mt-0.5 text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
             {hasError ? "—" : value}
           </p>
           {sublabel ? (
-            <p className="truncate text-[11px] font-medium text-muted-foreground">
-              {sublabel}
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              {hasError ? "Gagal memuat data" : sublabel}
             </p>
           ) : null}
         </div>

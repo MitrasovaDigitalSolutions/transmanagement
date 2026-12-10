@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { ScheduleCalendarContent } from "@/features/schedules/components/schedule-calendar-content";
-import { ScheduleDetailSheet } from "@/features/schedules/components/schedule-detail-sheet";
+import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { ScheduleToolbar } from "@/features/schedules/components/schedule-toolbar";
 import { useScheduleCalendar } from "@/features/schedules/hooks/use-schedule-calendar";
 import type { Crew, Facility, Schedule, Vehicle } from "@/types/domain.types";
@@ -121,16 +121,17 @@ export function ScheduleCalendarClient({
         facilities={facilities}
       />
 
-      <ScheduleDetailSheet
+      <BookingDetailSheet
         open={cal.detailOpen}
         onOpenChange={cal.setDetailOpen}
         schedule={cal.activeSchedule}
         vehicle={vehicles.find((v) => v.id === cal.modalVehicleId) ?? null}
         dateYmd={cal.modalDateYmd}
-        canEdit={cal.canUpdate}
-        onRequestEdit={() => {
+        canUpdate={cal.canUpdate}
+        onEdit={() => {
           cal.setFormOpen(true);
         }}
+        onActionSuccess={cal.refetch}
       />
     </div>
   );

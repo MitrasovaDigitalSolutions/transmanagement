@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { CrewBottomNav } from "@/components/layout/crew-bottom-nav";
+import { MobileBookingFab } from "@/features/schedules/components/mobile-booking-fab";
 import { getPublicCompanySetting } from "@/features/company-settings/repositories/company-setting.repository";
 import { resolveCompanyDisplayName } from "@/features/company-settings/utils/company-brand";
 import { getAppSession, getCurrentUser } from "@/lib/auth/auth";
@@ -45,7 +46,7 @@ export default async function AppLayout({
           </main>
         </div>
 
-        <CrewBottomNav />
+        <CrewBottomNav createFab={<MobileBookingFab />} />
       </div>
     </AuthProvider>
   );

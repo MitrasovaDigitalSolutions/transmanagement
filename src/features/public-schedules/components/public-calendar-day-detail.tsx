@@ -78,7 +78,7 @@ export function PublicCalendarDayDetail({
                       {v.name}
                     </p>
                     <p className="truncate text-[11px] text-muted-foreground">
-                      {v.vehicle_type.name} · {v.seat_capacity} kursi · {v.code}
+                      {v.vehicle_type.name} · {v.seat_capacity} kursi
                     </p>
                   </div>
                 </div>

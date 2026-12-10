@@ -152,14 +152,14 @@ describe("bookingSchema", () => {
     expect(bookingSchema.safeParse(validBase).success).toBe(true);
   });
 
-  it("accepts empty customer_phone and empty per-unit price/dp as optional", () => {
+  it("accepts empty customer_phone and empty dp_amount when required fields exist", () => {
     const optionalValues = {
       ...validBase,
       customer_phone: "",
       vehicles: [
         {
           vehicle_id: "1",
-          price: "",
+          price: "3500000",
           dp_amount: "",
           driver_id: "",
           kondektur_id: "",
@@ -169,8 +169,26 @@ describe("bookingSchema", () => {
     expect(bookingSchema.safeParse(optionalValues).success).toBe(true);
     const payload = buildBookingMutationPayload(optionalValues);
     expect(payload.customer_phone).toBe("-");
-    expect(payload.vehicles[0]?.price).toBe(0);
+    expect(payload.vehicles[0]?.price).toBe(3500000);
     expect(payload.vehicles[0]?.dp_amount).toBe(0);
+  });
+
+  it("requires departure_time, destination, pickup_point, and per-armada price", () => {
+    expect(
+      bookingSchema.safeParse({ ...validBase, departure_time: "" }).success
+    ).toBe(false);
+    expect(
+      bookingSchema.safeParse({ ...validBase, destination: "" }).success
+    ).toBe(false);
+    expect(
+      bookingSchema.safeParse({ ...validBase, pickup_point: "" }).success
+    ).toBe(false);
+    expect(
+      bookingSchema.safeParse({
+        ...validBase,
+        vehicles: [{ ...validBase.vehicles[0], price: "" }],
+      }).success
+    ).toBe(false);
   });
 
   it("rejects end_date earlier than start_date", () => {
@@ -231,6 +249,10 @@ describe("booking-helpers", () => {
       paymentStatus: "dp_paid",
     });
     expect(computeBookingPricing(5000000, 5000000)).toEqual({
+      remainingAmount: 0,
+      paymentStatus: "paid",
+    });
+    expect(computeBookingPricing(5000000, 1000000, 4000000)).toEqual({
       remainingAmount: 0,
       paymentStatus: "paid",
     });

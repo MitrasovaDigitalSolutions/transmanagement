@@ -34,6 +34,7 @@ export interface BaseDialogProps {
   children: React.ReactNode;
   showCloseButton?: boolean;
   scrollable?: boolean;
+  footer?: React.ReactNode;
   contentId?: string;
 }
 
@@ -49,6 +50,7 @@ export function BaseDialog({
   children,
   showCloseButton = true,
   scrollable = true,
+  footer,
   contentId,
 }: BaseDialogProps): React.JSX.Element {
   const sizeClass = maxWidth ? cn("w-full", maxWidth) : DIALOG_SIZE_CLASSES[size];
@@ -99,6 +101,8 @@ export function BaseDialog({
         ) : (
           children
         )}
+
+        {footer}
       </DialogContent>
     </Dialog>
   );

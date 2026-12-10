@@ -55,7 +55,7 @@ export function BookingActionDialogs({
         open={settleOpen}
         onOpenChange={onSettleOpenChange}
         title="Tandai Booking Lunas?"
-        description={`Seluruh DP armada pada booking "${settleTarget?.booking_code ?? settleTarget?.customer_name ?? ""}" akan diisi penuh sesuai harga armada.`}
+        description={`Booking "${settleTarget?.booking_code ?? settleTarget?.customer_name ?? ""}" akan dilunasi. DP tetap tercatat terpisah dan pelunasan dihitung dari sisa tagihan.`}
         confirmLabel="Ya, Tandai Lunas"
         isLoading={isSettling}
         onConfirm={() => {

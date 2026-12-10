@@ -32,16 +32,17 @@ export function sumVehicleDps(
 
 export function computeBookingPricing(
   totalPrice: number,
-  dpAmount: number
+  dpAmount: number,
+  settlementAmount = 0
 ): { remainingAmount: number; paymentStatus: PaymentStatus } {
   const safeTotal = Math.max(0, Math.round(totalPrice));
-  const safeDp = Math.max(0, Math.round(dpAmount));
-  const remainingAmount = Math.max(0, safeTotal - safeDp);
+  const safePaid = Math.max(0, Math.round(dpAmount)) + Math.max(0, Math.round(settlementAmount));
+  const remainingAmount = Math.max(0, safeTotal - safePaid);
 
   let paymentStatus: PaymentStatus = "unpaid";
-  if (safeDp >= safeTotal && safeTotal > 0) {
+  if (safePaid >= safeTotal && safeTotal > 0) {
     paymentStatus = "paid";
-  } else if (safeDp > 0) {
+  } else if (safePaid > 0) {
     paymentStatus = "dp_paid";
   } else if (safeTotal === 0) {
     paymentStatus = "paid";
@@ -207,7 +208,7 @@ export function buildBookingVehicleOptions(params: {
           : `${formatDateId(cStart, "d MMM")} – ${formatDateId(cEnd, "d MMM")}`;
       booked.push({
         value: String(v.id),
-        label: `${v.code} · ${v.name}`,
+        label: v.name,
         description: `Sudah dibooking (${dateLabel}) · tidak bisa dipilih`,
         badge: "Terbooking",
         disabled: true,
@@ -215,7 +216,7 @@ export function buildBookingVehicleOptions(params: {
     } else {
       available.push({
         value: String(v.id),
-        label: `${v.code} · ${v.name}`,
+        label: v.name,
         description: `${v.plate_number} · ${v.seat_capacity} kursi`,
       });
     }

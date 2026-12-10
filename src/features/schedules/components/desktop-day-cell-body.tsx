@@ -21,7 +21,7 @@ export function DesktopDayCellBody({
   if (selectedVehicleId && singleRecord) {
     const singleCellClass =
       singleRecord.status === "booked" || singleRecord.status === "in_use"
-        ? "border-rose-500/35 bg-rose-50/85 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+        ? "border-blue-500/35 bg-blue-500/10 text-blue-800 dark:text-blue-200"
         : SCHEDULE_STATUS_META[singleRecord.status].cellClass;
     return (
       <div
@@ -61,7 +61,7 @@ export function DesktopDayCellBody({
 
   return (
     <div className="mt-1.5 flex-1 space-y-1">
-      {sortedSchedules.slice(0, 3).map((item) => {
+      {sortedSchedules.slice(0, 2).map((item) => {
         const meta = SCHEDULE_STATUS_META[item.status];
         const timeStr = toTime(item.departure_time);
         return (
@@ -72,7 +72,7 @@ export function DesktopDayCellBody({
               e.stopPropagation();
               onClickSchedule(item);
             }}
-            title={`${item.vehicle?.code ?? ""} · ${meta.label}${item.destination ? ` → ${item.destination}` : ""}`}
+            title={`${item.vehicle?.name ?? ""} · ${meta.label}${item.destination ? ` → ${item.destination}` : ""}`}
             className={cn(
               "flex w-full items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-left text-[10px] font-semibold transition-opacity hover:opacity-85",
               meta.pillClass
@@ -81,15 +81,15 @@ export function DesktopDayCellBody({
             <span className={cn("size-1.5 shrink-0 rounded-full", meta.dotClass)} />
             <span className="truncate">
               {timeStr ? `${timeStr} ` : ""}
-              {item.vehicle?.code ?? `#${item.vehicle_id}`}
-              {item.destination ? ` → ${item.destination}` : ""}
+              {item.vehicle?.name ?? `#${item.vehicle_id}`}
+              {item.destination ? ` · ${item.destination}` : ""}
             </span>
           </button>
         );
       })}
-      {sortedSchedules.length > 3 ? (
+      {sortedSchedules.length > 2 ? (
         <span className="block px-1 text-[10px] font-bold text-primary">
-          +{sortedSchedules.length - 3} unit lainnya
+          +{sortedSchedules.length - 2} lagi
         </span>
       ) : null}
     </div>

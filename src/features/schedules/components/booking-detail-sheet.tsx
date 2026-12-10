@@ -1,0 +1,170 @@
+"use client";
+
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
+import { StatusChip } from "@/components/domain/status-chip";
+import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
+import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
+import { BookingDetailFooter } from "@/features/schedules/components/booking-detail-footer";
+import { BookingDetailView } from "@/features/schedules/components/booking-detail-view";
+import { ScheduleDetailFallback } from "@/features/schedules/components/schedule-detail-fallback";
+import { useBookingQuickActions } from "@/features/schedules/hooks/use-booking-quick-actions";
+import { useAuth } from "@/providers/auth-provider";
+import type { Booking, Schedule, Vehicle } from "@/types/domain.types";
+import { formatDateFullId, formatDateId, toDateOnly } from "@/utils/date";
+
+interface BookingDetailSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  booking?: Booking | null;
+  schedule?: Schedule | null;
+  vehicle?: Vehicle | null;
+  dateYmd?: string;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  onEdit?: (booking: Booking) => void;
+  onRequestSettle?: (booking: Booking) => void;
+  onRequestCancel?: (booking: Booking) => void;
+  onActionSuccess?: () => void;
+}
+
+function formatBookingRange(booking: Booking | null): string {
+  if (!booking) return "";
+  const start = toDateOnly(booking.start_date);
+  const end = toDateOnly(booking.end_date) || start;
+  return start === end
+    ? formatDateId(start, "d MMMM yyyy")
+    : `${formatDateId(start, "d MMM")} – ${formatDateId(end, "d MMM yyyy")}`;
+}
+
+export function BookingDetailSheet({
+  open,
+  onOpenChange,
+  booking,
+  schedule,
+  vehicle,
+  dateYmd,
+  canUpdate,
+  canDelete,
+  onEdit,
+  onRequestSettle,
+  onRequestCancel,
+  onActionSuccess,
+}: BookingDetailSheetProps): React.JSX.Element {
+  const { can } = useAuth();
+  const [copied, setCopied] = useState(false);
+  const quickActions = useBookingQuickActions(onActionSuccess);
+
+  const effectiveBooking = booking ?? schedule?.bookingDetail ?? null;
+  const effectiveVehicle = schedule?.vehicle ?? vehicle ?? null;
+  const effectiveDateYmd =
+    (schedule ? toDateOnly(schedule.schedule_date) : dateYmd) ??
+    (effectiveBooking ? toDateOnly(effectiveBooking.start_date) : "");
+
+  const effectiveCanUpdate = canUpdate ?? can("bookings.update");
+  const effectiveCanDelete = canDelete ?? can("bookings.delete");
+  const handleSettle = onRequestSettle ?? quickActions.settleConfirm.requestDelete;
+  const handleCancel = onRequestCancel ?? quickActions.cancelConfirm.requestDelete;
+
+  const code = effectiveBooking
+    ? effectiveBooking.booking_code ?? `BK-${effectiveBooking.id}`
+    : null;
+  const hasPricing = Boolean(
+    effectiveBooking &&
+      (effectiveBooking.total_price > 0 || effectiveBooking.dp_amount > 0)
+  );
+
+  const handleCopyCode = (): void => {
+    if (!code) return;
+    void navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => { setCopied(false); }, 1500);
+    });
+  };
+
+  const headerTop = effectiveBooking ? (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        onClick={handleCopyCode}
+        title="Salin kode booking"
+        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary hover:bg-primary/15"
+      >
+        <span>{code}</span>
+        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+      </button>
+      <StatusChip status={effectiveBooking.status} />
+      {hasPricing ? <StatusChip status={effectiveBooking.payment_status} /> : null}
+    </div>
+  ) : (
+    <StatusChip status={schedule?.status ?? "ready"} />
+  );
+
+  const settleTarget = quickActions.settleConfirm.target;
+  const cancelTarget = quickActions.cancelConfirm.target;
+
+  return (
+    <>
+      <ResponsiveSheet
+        open={open}
+        onOpenChange={onOpenChange}
+        size={effectiveBooking ? "lg" : "md"}
+        headerTop={headerTop}
+        title={effectiveBooking ? "Detail Booking" : (effectiveVehicle?.name ?? "Detail Jadwal")}
+        description={
+          effectiveBooking
+            ? formatBookingRange(effectiveBooking)
+            : formatDateFullId(effectiveDateYmd)
+        }
+        footer={
+          <BookingDetailFooter
+            booking={effectiveBooking}
+            vehicle={effectiveVehicle}
+            canUpdate={effectiveCanUpdate}
+            canDelete={effectiveCanDelete}
+            onClose={() => { onOpenChange(false); }}
+            onEdit={onEdit}
+            onRequestSettle={handleSettle}
+            onRequestCancel={handleCancel}
+          />
+        }
+      >
+        {effectiveBooking ? (
+          <BookingDetailView
+            booking={effectiveBooking}
+            contextVehicle={effectiveVehicle}
+            contextDateYmd={effectiveDateYmd}
+          />
+        ) : (
+          <ScheduleDetailFallback
+            schedule={schedule ?? null}
+            vehicle={effectiveVehicle}
+          />
+        )}
+      </ResponsiveSheet>
+
+      {!onRequestSettle ? (
+        <ConfirmDialog
+          open={quickActions.settleConfirm.isOpen}
+          onOpenChange={quickActions.settleConfirm.setOpen}
+          title="Tandai Booking Lunas?"
+          description={`Booking "${settleTarget?.booking_code ?? settleTarget?.customer_name ?? ""}" akan dilunasi. DP tetap tercatat terpisah dan pelunasan dihitung dari sisa tagihan.`}
+          confirmLabel="Ya, Tandai Lunas"
+          isLoading={quickActions.settleMutation.isPending}
+          onConfirm={() => { if (settleTarget) quickActions.settleMutation.mutate(settleTarget.id); }}
+        />
+      ) : null}
+
+      {!onRequestCancel ? (
+        <ConfirmDialog
+          open={quickActions.cancelConfirm.isOpen}
+          onOpenChange={quickActions.cancelConfirm.setOpen}
+          title="Batalkan Booking?"
+          description={`Booking "${cancelTarget?.booking_code ?? cancelTarget?.customer_name ?? ""}" akan dibatalkan dan seluruh jadwal armadanya akan dilepas.`}
+          isLoading={quickActions.cancelMutation.isPending}
+          onConfirm={() => { if (cancelTarget) quickActions.cancelMutation.mutate(cancelTarget.id); }}
+        />
+      ) : null}
+    </>
+  );
+}

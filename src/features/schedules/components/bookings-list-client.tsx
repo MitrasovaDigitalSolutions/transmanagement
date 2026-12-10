@@ -8,7 +8,7 @@ import type { OptionItem } from "@/components/ui/input-option";
 import { BookingActionDialogs } from "@/features/schedules/components/booking-action-dialogs";
 import { buildBookingColumns } from "@/features/schedules/components/booking-columns";
 import { BookingDesktopFilters } from "@/features/schedules/components/booking-desktop-filters";
-import { BookingDetailDialog } from "@/features/schedules/components/booking-detail-dialog";
+import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { BookingMobileCards } from "@/features/schedules/components/booking-mobile-cards";
 import { BookingMobileFilters } from "@/features/schedules/components/booking-mobile-filters";
@@ -146,7 +146,7 @@ export function BookingsListClient({
         />
       </div>
 
-      <BookingDetailDialog
+      <BookingDetailSheet
         open={vm.detailOpen}
         onOpenChange={vm.setDetailOpen}
         booking={vm.detailBooking}

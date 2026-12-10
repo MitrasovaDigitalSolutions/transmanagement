@@ -13,8 +13,9 @@ export const bookingVehicleRowSchema = z.object({
   price: z
     .string()
     .trim()
+    .min(1, "Harga sewa wajib diisi")
     .refine(
-      (val) => !val || /^\d+$/.test(val.replace(/[^\d]/g, "")),
+      (val) => /^\d+$/.test(val.replace(/[^\d]/g, "")),
       "Harga armada harus berupa angka rupiah"
     ),
   dp_amount: z
@@ -53,14 +54,21 @@ export const bookingSchema = z
     end_date: z.string().min(1, "Tanggal selesai wajib diisi"),
     departure_time: z
       .string()
+      .trim()
+      .min(1, "Jam berangkat wajib diisi")
       .refine(
-        (val) => !val || TIME_PATTERN.test(val),
+        (val) => TIME_PATTERN.test(val),
         "Format jam berangkat harus HH:mm"
       ),
-    destination: z.string().trim().max(150, "Tujuan maksimal 150 karakter"),
+    destination: z
+      .string()
+      .trim()
+      .min(1, "Tujuan / rute wajib diisi")
+      .max(150, "Tujuan maksimal 150 karakter"),
     pickup_point: z
       .string()
       .trim()
+      .min(1, "Titik jemput wajib diisi")
       .max(150, "Titik jemput maksimal 150 karakter"),
     passenger_count: z
       .string()

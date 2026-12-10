@@ -96,6 +96,7 @@ export interface BookingVehicle {
   id: number;
   price?: number;
   dp_amount?: number;
+  settlement_amount?: number;
   vehicle: BookingVehicleSummary;
   driver: BookingCrewSummary | null;
   kondektur: BookingCrewSummary | null;
@@ -137,6 +138,8 @@ export interface Booking {
   passenger_count?: number | null;
   total_price: number;
   dp_amount: number;
+  settlement_amount?: number;
+  paid_amount?: number;
   remaining_amount: number;
   payment_status: PaymentStatus;
   status: BookingStatus;

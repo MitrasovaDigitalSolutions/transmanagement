@@ -48,7 +48,7 @@ export function ScheduleAgendaList({
             key={dateKey}
             className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xs"
           >
-            <div className="border-b border-border bg-muted/50 px-4 py-2.5">
+            <div className="sticky top-0 z-10 border-b border-border bg-muted/85 px-4 py-2.5 backdrop-blur-xs">
               <h3 className="text-xs font-extrabold text-foreground capitalize">
                 {formatDateFullId(dateKey)}
               </h3>

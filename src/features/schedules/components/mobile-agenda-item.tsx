@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertTriangle, Clock, MapPin, User } from "lucide-react";
-import { ScheduleStatusBadge } from "@/components/domain/schedule-status-badge";
+import { Clock, MapPin, User } from "lucide-react";
+import { StatusChip } from "@/components/domain/status-chip";
 import { SCHEDULE_STATUS_META } from "@/features/schedules/utils/schedule-helpers";
 import { isMissingDriverAlert } from "@/features/schedules/utils/schedule-sorting";
 import { cn } from "@/lib/utils";
@@ -37,7 +37,7 @@ export function MobileAgendaItem({
       >
         <div className="min-w-0">
           <p className="truncate text-xs font-extrabold text-foreground">
-            {vehicle.code} · {vehicle.name}
+            {vehicle.name}
           </p>
           <p className="truncate text-[11px] text-muted-foreground">
             <span className="font-mono">{vehicle.plate_number}</span> ·{" "}
@@ -45,7 +45,7 @@ export function MobileAgendaItem({
             {schedule?.driver ? ` · Standby: ${schedule.driver.name}` : ""}
           </p>
         </div>
-        <ScheduleStatusBadge status="ready" className="shrink-0" />
+        <StatusChip status="ready" className="shrink-0" />
       </button>
     );
   }
@@ -62,14 +62,14 @@ export function MobileAgendaItem({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-xs font-extrabold text-foreground">
-            {vehicle.code} · {vehicle.name}
+            {vehicle.name}
           </p>
           <p className="text-[10px] text-muted-foreground">
             <span className="font-mono">{vehicle.plate_number}</span> ·{" "}
             {vehicle.seat_capacity} kursi
           </p>
         </div>
-        <ScheduleStatusBadge status={status} className="shrink-0" />
+        <StatusChip status={status} className="shrink-0" />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
@@ -92,10 +92,7 @@ export function MobileAgendaItem({
           </span>
         ) : null}
         {missingDriver ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-            <AlertTriangle className="size-3" />
-            Belum ada driver
-          </span>
+          <StatusChip status="warning" label="Driver belum dipilih" />
         ) : null}
       </div>
     </button>

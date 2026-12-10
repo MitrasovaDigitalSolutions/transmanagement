@@ -98,7 +98,7 @@ export function buildPublicVehicleOptions(
     ...vehicles.map((v) => ({
       value: String(v.id),
       label: `${v.name} (${v.seat_capacity} kursi)`,
-      description: `${v.code} · ${v.vehicle_type.name}`,
+      description: v.vehicle_type.name,
     })),
   ];
 }

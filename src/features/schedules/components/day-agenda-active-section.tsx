@@ -27,7 +27,7 @@ export function DayAgendaActiveSection({
       <div className="flex items-center gap-1.5">
         <span className="size-2 rounded-full bg-blue-500" />
         <span className="text-[11px] font-extrabold tracking-wide text-foreground uppercase">
-          Digunakan & Tidak Tersedia
+          Jadwal & Terbooking
         </span>
         <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums dark:text-blue-300">
           {rows.length} unit
