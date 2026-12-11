@@ -5,30 +5,31 @@ import type { CompanySettingFormValues } from "@/features/company-settings/schem
 
 export function CompanyBankFields(): React.JSX.Element {
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-muted/25 p-3.5">
-      <p className="text-xs font-bold text-foreground">
-        Informasi Rekening Pembayaran (Opsional)
-      </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <fieldset className="space-y-2 border-t border-border pt-3">
+      <legend className="mb-2 text-[11px] font-bold text-foreground">
+        Rekening Pembayaran{" "}
+        <span className="font-normal text-muted-foreground">(opsional)</span>
+      </legend>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <FormInput<CompanySettingFormValues>
           name="bank_name"
           label="Nama Bank"
-          placeholder="Contoh: BCA / BRI"
+          placeholder="BCA / BRI"
           maxLength={100}
         />
         <FormInput<CompanySettingFormValues>
           name="bank_account_number"
           label="Nomor Rekening"
-          placeholder="Contoh: 1234567890"
+          placeholder="1234567890"
           maxLength={50}
         />
         <FormInput<CompanySettingFormValues>
           name="bank_account_name"
           label="Atas Nama"
-          placeholder="Contoh: PT Mitra Sejati"
+          placeholder="Nama pemilik rekening"
           maxLength={150}
         />
       </div>
-    </div>
+    </fieldset>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorState } from "@/components/feedback/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { MobileDayAgenda } from "@/features/schedules/components/mobile-day-agenda";
 import { MonthCalendarDesktop } from "@/features/schedules/components/month-calendar-desktop";
 import { MonthCalendarMobile } from "@/features/schedules/components/month-calendar-mobile";
@@ -10,6 +11,7 @@ import type { Schedule, Vehicle } from "@/types/domain.types";
 import type { CalendarGridDay } from "@/utils/date";
 
 interface ScheduleCalendarContentProps {
+  isLoading: boolean;
   isError: boolean;
   errorMessage?: string;
   onRetry: () => void;
@@ -29,6 +31,7 @@ interface ScheduleCalendarContentProps {
 }
 
 export function ScheduleCalendarContent({
+  isLoading,
   isError,
   errorMessage,
   onRetry,
@@ -46,6 +49,16 @@ export function ScheduleCalendarContent({
   onOpenSchedule,
   onOpenCreate,
 }: ScheduleCalendarContentProps): React.JSX.Element {
+  if (isLoading) {
+    return (
+      <div className="space-y-3" aria-label="Memuat kalender jadwal">
+        <Skeleton className="hidden h-[34rem] rounded-2xl md:block" />
+        <Skeleton className="h-52 rounded-2xl md:hidden" />
+        <Skeleton className="h-40 rounded-2xl" />
+      </div>
+    );
+  }
+
   if (isError) {
     return (
       <ErrorState

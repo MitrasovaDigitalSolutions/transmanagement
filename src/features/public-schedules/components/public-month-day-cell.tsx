@@ -22,7 +22,7 @@ function getMobileTintClass(
 ): string {
   if (selectedVehicleId) {
     return singleBusy
-      ? "bg-blue-500/15 md:bg-transparent"
+      ? "bg-rose-500/15 md:bg-transparent"
       : "bg-emerald-500/10 md:bg-transparent";
   }
   if (totalVehicles > 0 && availableCount === 0) {
@@ -34,11 +34,22 @@ function getMobileTintClass(
   return "";
 }
 
-function getBarClass(availableCount: number, totalVehicles: number): string {
+function getAvailabilityBarClass(availableCount: number, totalVehicles: number): string {
   if (totalVehicles === 0) return "bg-muted";
-  if (availableCount === 0) return "bg-rose-500";
-  if (availableCount < totalVehicles) return "bg-amber-500";
-  return "bg-emerald-500/45";
+  const availablePct = (availableCount / totalVehicles) * 100;
+  if (availablePct <= 25) return "bg-rose-500";
+  if (availablePct < 70) return "bg-amber-500";
+  return "bg-emerald-500";
+}
+
+function getSingleDayMarkerClass(
+  singleBusy: PublicScheduleItem | null
+): string {
+  if (!singleBusy) return "bg-emerald-500";
+  if (singleBusy.status === "booked" || singleBusy.status === "in_use") {
+    return "bg-rose-500";
+  }
+  return "bg-amber-500";
 }
 
 export function PublicMonthDayCell({
@@ -54,9 +65,9 @@ export function PublicMonthDayCell({
   const busyCount = busyVehicleIds.size;
   const availableCount = Math.max(0, totalVehicles - busyCount);
   const singleBusy = selectedVehicleId ? (dayBusySchedules[0] ?? null) : null;
-  const usedPct =
+  const availablePct =
     totalVehicles > 0
-      ? Math.min(100, Math.round((busyCount / totalVehicles) * 100))
+      ? Math.min(100, Math.round((availableCount / totalVehicles) * 100))
       : 0;
 
   let singleBadgeLabel = "Tersedia";
@@ -69,7 +80,7 @@ export function PublicMonthDayCell({
         : "Tidak Tersedia";
     singleBadgeClass =
       singleBusy.status === "booked" || singleBusy.status === "in_use"
-        ? "bg-blue-500/15 text-blue-700 dark:text-blue-300"
+        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
         : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
   }
 
@@ -106,7 +117,7 @@ export function PublicMonthDayCell({
         <span
           className={cn(
             "size-2 rounded-full md:hidden",
-            singleBusy ? "bg-blue-500" : "bg-emerald-500"
+            getSingleDayMarkerClass(singleBusy)
           )}
         />
       ) : null}
@@ -151,11 +162,8 @@ export function PublicMonthDayCell({
           </p>
           <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className={cn(
-                "h-full rounded-full transition-all",
-                getBarClass(availableCount, totalVehicles)
-              )}
-              style={{ width: `${Math.max(usedPct, availableCount > 0 ? 15 : 100)}%` }}
+              className={cn("h-full rounded-full transition-all", getAvailabilityBarClass(availableCount, totalVehicles))}
+              style={{ width: `${availablePct}%` }}
             />
           </div>
         </div>

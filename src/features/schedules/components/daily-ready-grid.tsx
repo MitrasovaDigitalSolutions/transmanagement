@@ -62,7 +62,7 @@ export function DailyReadyGrid({
                 onClick={() => {
                   onSelect(item);
                 }}
-                className="group flex items-center justify-between gap-2.5 rounded-xl border border-border border-l-4 border-l-emerald-500 bg-card p-2.5 text-left shadow-2xs transition-colors hover:border-primary/40 hover:bg-muted/30"
+                className="group relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-border border-l-4 border-l-emerald-500 bg-card p-2.5 text-left shadow-2xs transition-colors hover:border-primary/40 hover:bg-muted/30"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   {thumb ? (
@@ -98,9 +98,9 @@ export function DailyReadyGrid({
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <StatusChip status="ready" />
                   {canCreate ? (
-                    <span className="hidden items-center gap-0.5 text-[10px] font-semibold text-primary group-hover:inline-flex">
-                      <Plus className="size-2.5" />
-                      Booking
+                    <span className="absolute inset-y-0 right-0 flex w-12 translate-x-full items-center justify-center border-l border-primary/15 bg-primary text-primary-foreground opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+                      <Plus className="size-4" />
+                      <span className="sr-only">Buat booking untuk {vehicle.name}</span>
                     </span>
                   ) : null}
                 </div>

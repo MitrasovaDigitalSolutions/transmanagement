@@ -1,9 +1,11 @@
 "use client";
 
 import { SCHEDULE_STATUS_META } from "@/features/schedules/utils/schedule-helpers";
+import { SmartImage } from "@/components/shared/smart-image";
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/types/domain.types";
 import { toTime } from "@/utils/date";
+import { toStorageProxyUrl } from "@/utils/media";
 
 interface DesktopDayCellBodyProps {
   selectedVehicleId: number | null;
@@ -21,7 +23,7 @@ export function DesktopDayCellBody({
   if (selectedVehicleId && singleRecord) {
     const singleCellClass =
       singleRecord.status === "booked" || singleRecord.status === "in_use"
-        ? "border-blue-500/35 bg-blue-500/10 text-blue-800 dark:text-blue-200"
+        ? "border-rose-500/35 bg-rose-500/10 text-rose-800 dark:text-rose-200"
         : SCHEDULE_STATUS_META[singleRecord.status].cellClass;
     return (
       <div
@@ -64,6 +66,7 @@ export function DesktopDayCellBody({
       {sortedSchedules.slice(0, 2).map((item) => {
         const meta = SCHEDULE_STATUS_META[item.status];
         const timeStr = toTime(item.departure_time);
+        const thumbnail = toStorageProxyUrl(item.vehicle?.thumbnail_url);
         return (
           <button
             key={item.id}
@@ -74,10 +77,19 @@ export function DesktopDayCellBody({
             }}
             title={`${item.vehicle?.name ?? ""} · ${meta.label}${item.destination ? ` → ${item.destination}` : ""}`}
             className={cn(
-              "flex w-full items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-left text-[10px] font-semibold transition-opacity hover:opacity-85",
+              "flex w-full items-center gap-1 truncate rounded-md border px-1 py-0.5 text-left text-[10px] font-semibold transition-opacity hover:opacity-85",
               meta.pillClass
             )}
           >
+            {thumbnail ? (
+              <SmartImage
+                src={thumbnail}
+                alt=""
+                width={16}
+                height={16}
+                className="size-4 shrink-0 rounded object-cover"
+              />
+            ) : null}
             <span className={cn("size-1.5 shrink-0 rounded-full", meta.dotClass)} />
             <span className="truncate">
               {timeStr ? `${timeStr} ` : ""}

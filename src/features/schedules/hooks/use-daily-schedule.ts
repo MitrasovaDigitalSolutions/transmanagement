@@ -41,6 +41,7 @@ export interface UseDailyScheduleResult {
   selectedVehicle: Vehicle | null;
   canCreate: boolean;
   canUpdate: boolean;
+  isLoading: boolean;
   isError: boolean;
   errorMessage?: string;
   refetch: () => void;
@@ -196,6 +197,7 @@ export function useDailySchedule({
     selectedVehicle,
     canCreate,
     canUpdate,
+    isLoading: query.isLoading,
     isError: query.isError,
     errorMessage: query.error?.message,
     refetch: () => {

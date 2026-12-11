@@ -36,7 +36,7 @@ export function DailyVehicleCard({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5 text-left shadow-2xs transition-colors hover:border-primary/40 active:bg-muted/50",
+        "group relative flex w-full flex-col gap-2 rounded-xl border border-border bg-card p-2.5 text-left shadow-2xs transition-colors hover:border-primary/40 active:bg-muted/50",
         meta.cardAccentClass
       )}
     >
@@ -60,12 +60,12 @@ export function DailyVehicleCard({
           <SmartImage
             src={thumb}
             alt={vehicle.name}
-            width={40}
-            height={40}
-            className="size-10 shrink-0 rounded-xl border border-border object-cover"
+            width={36}
+            height={36}
+            className="size-9 shrink-0 rounded-lg border border-border object-cover"
           />
         ) : (
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
             <Bus className="size-4" />
           </div>
         )}

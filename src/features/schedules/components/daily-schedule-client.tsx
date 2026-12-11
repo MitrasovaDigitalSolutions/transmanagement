@@ -3,6 +3,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { DailyReadyGrid } from "@/features/schedules/components/daily-ready-grid";
 import { DailyScheduleTable } from "@/features/schedules/components/daily-schedule-table";
@@ -60,6 +61,14 @@ export function DailyScheduleClient({
         onQuickCreate={vm.handleQuickCreate}
       />
 
+      {vm.isLoading ? (
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Memuat jadwal armada">
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="h-28 rounded-xl" />
+          ))}
+        </div>
+      ) : null}
+
       {vm.isError ? (
         <ErrorState
           message={vm.errorMessage ?? "Gagal memuat jadwal harian."}
@@ -67,7 +76,7 @@ export function DailyScheduleClient({
         />
       ) : null}
 
-      {!vm.isError && vm.filteredItems.length === 0 ? (
+      {!vm.isLoading && !vm.isError && vm.filteredItems.length === 0 ? (
         <EmptyState
           title="Tidak ada kendaraan"
           description="Tidak ada unit armada yang sesuai dengan filter."
@@ -76,7 +85,7 @@ export function DailyScheduleClient({
         />
       ) : null}
 
-      {!vm.isError && vm.filteredItems.length > 0 ? (
+      {!vm.isLoading && !vm.isError && vm.filteredItems.length > 0 ? (
         <div className="space-y-5">
           {showActiveSection && vm.active.length > 0 ? (
             <section className="space-y-2.5">

@@ -1,6 +1,7 @@
 "use client";
 
-import { Award, Bus, MapPin, Sparkles, UserCheck } from "lucide-react";
+import { ArrowUpRight, Award, Bus, MapPin, Sparkles, UserCheck } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Scrollable } from "@/components/ui/scrollable";
 import { SectionCard } from "@/components/ui/section-card";
@@ -182,6 +183,15 @@ export function DashboardAnalyticsLeaderboardCard({
     <SectionCard
       title="Performa Unit & Rute"
       icon={Award}
+      action={
+        <Link
+          href="/reports"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5"
+        >
+          <span>Laporan</span>
+          <ArrowUpRight className="size-3" />
+        </Link>
+      }
       className="p-3.5 sm:p-4 md:col-span-7"
     >
       <div className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-muted/60 p-1">

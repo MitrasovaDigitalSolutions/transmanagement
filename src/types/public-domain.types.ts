@@ -62,6 +62,8 @@ export interface CompanySetting {
   name: string | null;
   tagline?: string | null;
   phone?: string | null;
+  admin_name?: string | null;
+  admin_signature_url?: string | null;
   logo_url: string | null;
   bank_name?: string | null;
   bank_account_number?: string | null;

@@ -21,6 +21,7 @@ export interface CompanySettingUpdatePayload {
   name: string;
   tagline: string | null;
   phone: string | null;
+  admin_name: string | null;
   bank_name: string | null;
   bank_account_number: string | null;
   bank_account_name: string | null;
@@ -46,6 +47,14 @@ function parseCompanyResponse(payload: unknown): CompanySetting {
       typeof envelope.data.tagline === "string" ? envelope.data.tagline : null,
     phone:
       typeof envelope.data.phone === "string" ? envelope.data.phone : null,
+    admin_name:
+      typeof envelope.data.admin_name === "string"
+        ? envelope.data.admin_name
+        : null,
+    admin_signature_url:
+      typeof envelope.data.admin_signature_url === "string"
+        ? envelope.data.admin_signature_url
+        : null,
     logo_url:
       typeof envelope.data.logo_url === "string"
         ? envelope.data.logo_url
@@ -111,6 +120,20 @@ export const companySettingRepository = {
 
   deleteLogo(token?: string): Promise<CompanySetting> {
     return serverApi.delete<CompanySetting>("/settings/company/logo", {
+      token,
+    });
+  },
+
+  uploadAdminSignature(formData: FormData, token?: string): Promise<CompanySetting> {
+    return serverApi.post<CompanySetting>(
+      "/settings/company/admin-signature",
+      formData,
+      { token }
+    );
+  },
+
+  deleteAdminSignature(token?: string): Promise<CompanySetting> {
+    return serverApi.delete<CompanySetting>("/settings/company/admin-signature", {
       token,
     });
   },

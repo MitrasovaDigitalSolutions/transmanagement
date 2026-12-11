@@ -43,6 +43,7 @@ export interface UseScheduleCalendarResult {
   modalDateYmd: string;
   canCreate: boolean;
   canUpdate: boolean;
+  isLoading: boolean;
   isError: boolean;
   errorMessage?: string;
   refetch: () => void;
@@ -211,6 +212,7 @@ export function useScheduleCalendar({
     modalDateYmd,
     canCreate,
     canUpdate,
+    isLoading: query.isLoading,
     isError: query.isError,
     errorMessage: query.error?.message,
     refetch: () => {

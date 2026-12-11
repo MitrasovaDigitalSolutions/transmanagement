@@ -92,6 +92,7 @@ export function ScheduleCalendarClient({
 
       <ScheduleCalendarContent
         isError={cal.isError}
+        isLoading={cal.isLoading}
         errorMessage={cal.errorMessage}
         onRetry={cal.refetch}
         viewMode={cal.viewMode}

@@ -63,13 +63,13 @@ export async function GET(
   const pdfBuffer = await upstream.arrayBuffer();
   const disposition =
     upstream.headers.get("content-disposition") ??
-    `inline; filename="kwitansi-${bookingId}.pdf"`;
+    `attachment; filename="kwitansi-${bookingId}.pdf"`;
 
   return new Response(pdfBuffer, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": disposition,
+      "Content-Disposition": disposition.replace(/^inline/i, "attachment"),
       "Cache-Control": "no-store",
     },
   });

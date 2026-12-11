@@ -31,6 +31,21 @@ describe("company settings domain & helpers", () => {
     ).toBe(false);
   });
 
+  it("validates optional admin name for print documents", () => {
+    expect(
+      companySettingSchema.safeParse({
+        name: "PT Mitra Trans",
+        admin_name: "Admin Operasional",
+      }).success
+    ).toBe(true);
+    expect(
+      companySettingSchema.safeParse({
+        name: "PT Mitra Trans",
+        admin_name: "a".repeat(101),
+      }).success
+    ).toBe(false);
+  });
+
   it("resolves company display name with fallback to app default", () => {
     expect(resolveCompanyDisplayName("  PT Mitra Sejati  ")).toBe(
       "PT Mitra Sejati"

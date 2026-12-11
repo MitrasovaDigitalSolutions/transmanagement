@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Building2,
+  ChartNoAxesCombined,
   Bus,
   CalendarDays,
   CalendarRange,
@@ -65,6 +66,18 @@ const APP_NAV_GROUPS: readonly AppNavGroup[] = [
         href: "/schedules",
         icon: CalendarRange,
         permission: "schedules.view",
+      },
+    ],
+  },
+  {
+    key: "reports",
+    label: "Analitik",
+    items: [
+      {
+        label: "Laporan",
+        href: "/reports",
+        icon: ChartNoAxesCombined,
+        permission: "analytics.view",
       },
     ],
   },

@@ -60,8 +60,7 @@ export function BookingDetailVehiclesCard({
                 {isConfirmed ? (
                   <a
                     href={`/api/bookings/${booking.id}/spj/${bv.vehicle.id}/pdf?date=${start}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    download
                     className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
                   >
                     <FileDown className="size-3 text-primary" />

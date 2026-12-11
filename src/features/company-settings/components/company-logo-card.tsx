@@ -104,18 +104,17 @@ export function CompanyLogoCard({
   const isBusy = uploadMutation.isPending || deleteMutation.isPending;
 
   return (
-    <Card className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-2xs">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <ImageIcon className="size-4 text-primary" />
+    <Card className="space-y-2.5 rounded-xl border border-border bg-card p-3 shadow-2xs sm:p-3.5">
+      <div className="flex items-start gap-2">
+        <ImageIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+        <div className="min-w-0">
           <h2 className="text-sm font-extrabold text-foreground">
             Logo Perusahaan
           </h2>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            PNG, JPG, atau WEBP · Maks. 5 MB · Rasio 1:1 disarankan
+          </p>
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Unggah logo PNG, JPG, JPEG, atau WEBP (maks. 5 MB). Disarankan rasio
-          persegi (1:1) agar tampil tajam di sidebar dan header jadwal publik.
-        </p>
       </div>
 
       <ImageUpload
@@ -129,7 +128,7 @@ export function CompanyLogoCard({
         aspectHint="1:1"
         disabled={isBusy}
         invalid={Boolean(fileError)}
-        previewClassName="h-36 bg-muted/50"
+        previewClassName="h-20 bg-muted/50"
         onErrorChange={setFileError}
       />
 
@@ -137,7 +136,7 @@ export function CompanyLogoCard({
         <p className="text-xs font-medium text-rose-500">{fileError}</p>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse gap-1.5 border-t border-border pt-2 sm:flex-row sm:items-center sm:justify-between">
         {company.logo_url ? (
           <Button
             type="button"
@@ -147,7 +146,7 @@ export function CompanyLogoCard({
             onClick={() => {
               setConfirmDelete(true);
             }}
-            className="h-10 w-full gap-1.5 rounded-xl text-xs font-semibold sm:h-9 sm:w-auto"
+            className="h-10 w-full gap-1.5 rounded-lg text-xs font-semibold sm:h-9 sm:w-auto"
           >
             <Trash2 className="size-3.5" />
             <span>Hapus Logo</span>
@@ -166,7 +165,7 @@ export function CompanyLogoCard({
               uploadMutation.mutate(pendingFile);
             }
           }}
-          className="h-10 w-full gap-1.5 rounded-xl px-5 text-xs font-semibold sm:h-9 sm:w-auto"
+          className="h-10 w-full gap-1.5 rounded-lg px-4 text-xs font-semibold sm:h-9 sm:w-auto"
         >
           {uploadMutation.isPending ? (
             <>

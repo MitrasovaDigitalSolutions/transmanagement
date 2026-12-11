@@ -16,6 +16,11 @@ export const companySettingSchema = z.object({
     .trim()
     .max(30, "Nomor telepon / WhatsApp maksimal 30 karakter.")
     .optional(),
+  admin_name: z
+    .string()
+    .trim()
+    .max(100, "Nama admin maksimal 100 karakter.")
+    .optional(),
   bank_name: z
     .string()
     .trim()

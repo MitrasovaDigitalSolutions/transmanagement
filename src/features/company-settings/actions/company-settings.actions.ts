@@ -41,6 +41,9 @@ export async function updateCompanyNameAction(
         name: parsed.data.name,
         tagline: parsed.data.tagline?.trim() ? parsed.data.tagline.trim() : null,
         phone: parsed.data.phone?.trim() ? parsed.data.phone.trim() : null,
+        admin_name: parsed.data.admin_name?.trim()
+          ? parsed.data.admin_name.trim()
+          : null,
         bank_name: parsed.data.bank_name?.trim()
           ? parsed.data.bank_name.trim()
           : null,
@@ -112,6 +115,59 @@ export async function deleteCompanyLogoAction(): Promise<
       success: true,
       data,
       message: "Logo perusahaan berhasil dihapus.",
+    };
+  });
+}
+
+export async function uploadCompanyAdminSignatureAction(
+  formData: FormData
+): Promise<ActionResult<CompanySetting>> {
+  const signature = formData.get("signature");
+  if (!(signature instanceof File) || signature.size === 0) {
+    return {
+      success: false,
+      message: "Tanda tangan wajib dibuat terlebih dahulu.",
+      fieldErrors: { signature: ["Tanda tangan wajib dibuat terlebih dahulu."] },
+    };
+  }
+  if (signature.type !== "image/png" || signature.size > 2 * 1024 * 1024) {
+    const message =
+      signature.type !== "image/png"
+        ? "Tanda tangan harus berformat PNG."
+        : "Ukuran tanda tangan maksimal 2 MB.";
+    return {
+      success: false,
+      message,
+      fieldErrors: { signature: [message] },
+    };
+  }
+
+  return withAuthAction("settings.update", async ({ accessToken }) => {
+    const payload = new FormData();
+    payload.append("signature", signature, "tanda-tangan-admin.png");
+    const data = await companySettingRepository.uploadAdminSignature(
+      payload,
+      accessToken
+    );
+    revalidateCompanyBrandingCache();
+    return {
+      success: true,
+      data,
+      message: "Tanda tangan admin berhasil disimpan.",
+    };
+  });
+}
+
+export async function deleteCompanyAdminSignatureAction(): Promise<
+  ActionResult<CompanySetting>
+> {
+  return withAuthAction("settings.update", async ({ accessToken }) => {
+    const data = await companySettingRepository.deleteAdminSignature(accessToken);
+    revalidateCompanyBrandingCache();
+    return {
+      success: true,
+      data,
+      message: "Tanda tangan admin berhasil dihapus.",
     };
   });
 }

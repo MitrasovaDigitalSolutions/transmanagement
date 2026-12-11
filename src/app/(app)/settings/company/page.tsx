@@ -26,7 +26,7 @@ export default async function CompanySettingsPage(): Promise<React.JSX.Element> 
     <div className="space-y-4">
       <PageHeader
         title="Profil Perusahaan"
-        description="Kelola nama dan logo perusahaan untuk tampilan aplikasi admin maupun halaman publik."
+        description="Kelola identitas, kontak, rekening, logo, dan tanda tangan untuk dokumen perusahaan."
       />
       {hasError ? (
         <ErrorState message="Gagal memuat profil perusahaan dari server." />

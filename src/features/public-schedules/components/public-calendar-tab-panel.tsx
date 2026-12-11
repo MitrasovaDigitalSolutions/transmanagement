@@ -36,7 +36,14 @@ export function PublicCalendarTabPanel({
       />
 
       {vm.isLoading ? (
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <div className="space-y-3" aria-label="Memuat kalender ketersediaan">
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Skeleton className="h-24 rounded-xl" />
+            <Skeleton className="h-24 rounded-xl" />
+          </div>
+        </div>
       ) : null}
 
       {vm.isError ? (

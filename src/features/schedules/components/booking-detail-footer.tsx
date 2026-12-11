@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, FileDown, Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, Download, Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ export function BookingDetailFooter({
     Boolean(onRequestSettle);
   const canEditBooking = isConfirmed && !isPaidLocked && canUpdate && Boolean(onEdit);
   const canCancel = isConfirmed && !isPaidLocked && canDelete && Boolean(onRequestCancel);
-  const hasMenu = isConfirmed || canCancel || Boolean(vehicle);
+  const hasMenu = canCancel || Boolean(vehicle);
 
   const overflowMenu = hasMenu ? (
     <Popover open={menuOpen} onOpenChange={setMenuOpen}>
@@ -78,18 +78,6 @@ export function BookingDetailFooter({
         <span className="hidden sm:inline">Lainnya</span>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-48 p-1.5">
-        {isConfirmed ? (
-          <a
-            href={`/api/bookings/${booking.id}/kwitansi/pdf`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => { setMenuOpen(false); }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            <FileDown className="size-3.5 text-primary" />
-            <span>Cetak Kwitansi PDF</span>
-          </a>
-        ) : null}
         {vehicle ? (
           <Link
             href={`/vehicles/${vehicle.id}`}
@@ -157,5 +145,21 @@ export function BookingDetailFooter({
     </>
   );
 
-  return <StickyActionBar left={overflowMenu} right={primaryActions} />;
+  const documentActions = (
+    <div className="flex items-center gap-2">
+      {isConfirmed ? (
+        <a
+          href={`/api/bookings/${booking.id}/kwitansi/pdf`}
+          download
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+        >
+          <Download className="size-3.5" />
+          <span>Kwitansi PDF</span>
+        </a>
+      ) : null}
+      {overflowMenu}
+    </div>
+  );
+
+  return <StickyActionBar left={documentActions} right={primaryActions} />;
 }

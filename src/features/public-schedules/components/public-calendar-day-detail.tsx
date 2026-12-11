@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PublicCalendarDayBusyCard } from "@/features/public-schedules/components/public-calendar-day-busy-card";
+import { SmartImage } from "@/components/shared/smart-image";
 import {
   PublicCalendarVehicleDetailSheet,
   type PublicCalendarVehicleSelection,
@@ -12,6 +13,7 @@ import {
 import { computeRangeAvailability } from "@/features/public-schedules/utils/public-schedule-helpers";
 import type { PublicScheduleItem, PublicVehicle } from "@/types/domain.types";
 import { formatDateFullId } from "@/utils/date";
+import { toStorageProxyUrl } from "@/utils/media";
 
 interface PublicCalendarDayDetailProps {
   selectedDateYmd: string;
@@ -28,6 +30,7 @@ function renderAvailableDayItem(
   v: PublicVehicle,
   onSelect: () => void
 ): React.JSX.Element {
+  const thumbnail = toStorageProxyUrl(v.thumbnail_url);
   return (
     <button
       key={v.id}
@@ -36,7 +39,11 @@ function renderAvailableDayItem(
       className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border border-l-4 border-l-emerald-500 bg-muted/20 p-2.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/45"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Bus className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        {thumbnail ? (
+          <SmartImage src={thumbnail} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg object-cover" />
+        ) : (
+          <Bus className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        )}
         <div className="min-w-0">
           <p className="truncate text-xs font-extrabold text-foreground">
             {v.name}

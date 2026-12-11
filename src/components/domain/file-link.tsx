@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Loader2 } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ interface FileLinkProps {
 
 export function FileLink({
   signedUrl,
-  label = "Buka Dokumen",
+  label = "Unduh Dokumen",
   onExpired,
   className,
 }: FileLinkProps): React.JSX.Element {
@@ -40,13 +40,20 @@ export function FileLink({
         return;
       }
       if (!response.ok) {
-        toast.error("Gagal membuka dokumen.");
+        toast.error("Gagal mengunduh dokumen.");
         return;
       }
 
       const blob = await response.blob();
       const objectUrl = URL.createObjectURL(blob);
-      window.open(objectUrl, "_blank", "noopener,noreferrer");
+      const disposition = response.headers.get("content-disposition");
+      const filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = filename ?? "dokumen";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
       window.setTimeout(() => {
         URL.revokeObjectURL(objectUrl);
       }, 60_000);
@@ -71,9 +78,9 @@ export function FileLink({
       {checking ? (
         <Loader2 className="size-3.5 animate-spin" />
       ) : (
-        <ExternalLink className="size-3.5" />
+        <Download className="size-3.5" />
       )}
-      <span>{checking ? "Membuka..." : label}</span>
+      <span>{checking ? "Mengunduh..." : label}</span>
     </Button>
   );
 }

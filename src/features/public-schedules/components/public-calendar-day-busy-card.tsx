@@ -2,8 +2,10 @@
 
 import { ChevronRight, Clock, MapPin, User, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SmartImage } from "@/components/shared/smart-image";
 import type { UnavailableVehicleEntry } from "@/features/public-schedules/utils/public-schedule-helpers";
 import { toTime } from "@/utils/date";
+import { toStorageProxyUrl } from "@/utils/media";
 
 interface PublicCalendarDayBusyCardProps {
   entry: UnavailableVehicleEntry;
@@ -17,6 +19,7 @@ export function PublicCalendarDayBusyCard({
   onSelect,
 }: PublicCalendarDayBusyCardProps): React.JSX.Element {
   const { vehicle, busySchedules, hasBooked } = entry;
+  const thumbnail = toStorageProxyUrl(vehicle.thumbnail_url);
   const first = busySchedules.at(0);
   const timeStr = toTime(first?.departure_time);
   const destination = first?.destination ?? null;
@@ -32,9 +35,12 @@ export function PublicCalendarDayBusyCard({
       className="w-full cursor-pointer space-y-1 rounded-xl border border-border border-l-4 border-l-rose-500 bg-muted/25 p-2.5 text-left transition-colors hover:border-primary/40 hover:bg-muted/45"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-extrabold text-foreground">
-          {vehicle.name}
-        </p>
+        <div className="flex min-w-0 items-center gap-2">
+          {thumbnail ? (
+            <SmartImage src={thumbnail} alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
+          ) : null}
+          <p className="truncate text-xs font-extrabold text-foreground">{vehicle.name}</p>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           <Badge
             variant={hasBooked ? "danger" : "warning"}

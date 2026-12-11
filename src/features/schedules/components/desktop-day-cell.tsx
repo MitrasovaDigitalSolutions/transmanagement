@@ -20,10 +20,12 @@ interface DesktopDayCellProps {
   onClickCreateOnDay: (ymd: string) => void;
 }
 
-function getOccupancyBarClass(isFullBooked: boolean, pct: number): string {
-  if (isFullBooked) return "bg-rose-500";
-  if (pct > 0) return "bg-amber-500";
-  return "bg-emerald-500/40";
+function getAvailabilityBarClass(availableCount: number, totalCount: number): string {
+  if (totalCount === 0) return "bg-muted";
+  const availablePct = (availableCount / totalCount) * 100;
+  if (availablePct <= 25) return "bg-rose-500";
+  if (availablePct < 70) return "bg-amber-500";
+  return "bg-emerald-500";
 }
 
 function getAvailabilityPillClass(isFullBooked: boolean, usedCount: number): string {
@@ -51,9 +53,9 @@ export function DesktopDayCell({
   const sortedSchedules = sortSchedulesByPriority(daySchedules);
   const singleRecord = selectedVehicleId ? (sortedSchedules[0] ?? null) : null;
   const usedCount = Math.max(0, totalActiveVehicles - summary.availableCount);
-  const occupancyPct =
+  const availabilityPct =
     totalActiveVehicles > 0
-      ? Math.min(100, Math.round((usedCount / totalActiveVehicles) * 100))
+      ? Math.min(100, Math.round((summary.availableCount / totalActiveVehicles) * 100))
       : 0;
 
   const handleCellClick = (): void => {
@@ -120,9 +122,9 @@ export function DesktopDayCell({
             <div
               className={cn(
                 "h-full rounded-full transition-all",
-                getOccupancyBarClass(summary.isFullBooked, occupancyPct)
+                getAvailabilityBarClass(summary.availableCount, totalActiveVehicles)
               )}
-              style={{ width: `${occupancyPct}%` }}
+              style={{ width: `${availabilityPct}%` }}
             />
           </div>
         ) : null}
