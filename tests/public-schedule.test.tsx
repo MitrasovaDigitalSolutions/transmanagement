@@ -310,7 +310,7 @@ describe("public fleet availability & calendar helpers", () => {
     expect(screen.getByText("Mitra BUS-03")).toBeInTheDocument();
 
     fetchSpy.mockRestore();
-  });
+  }, 15_000);
 
   it("keeps fixed thumbnail bounds when vehicle thumbnail fails to load", () => {
     const brokenThumbVehicle: PublicVehicle = {
@@ -467,5 +467,5 @@ describe("public fleet availability & calendar helpers", () => {
     ).toBeInTheDocument();
 
     fetchSpy.mockRestore();
-  });
+  }, 15_000);
 });

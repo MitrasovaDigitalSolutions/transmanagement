@@ -1,5 +1,7 @@
 import "server-only";
+import { getAnalyticsOverview } from "@/features/dashboard/repositories/analytics.repository";
 import { serverApi } from "@/lib/http/server-api";
+import type { AnalyticsOverview } from "@/types/analytics.types";
 import type {
   Attachment,
   Booking,
@@ -43,12 +45,14 @@ export interface DashboardSummary {
   totalRemainingAmount: number;
   expiringDocuments: ExpiringDocumentItem[];
   expiringSims: ExpiringSimItem[];
+  analytics: AnalyticsOverview | null;
   errors: {
     vehicles: boolean;
     crews: boolean;
     daily: boolean;
     bookings: boolean;
     media: boolean;
+    analytics: boolean;
   };
 }
 
@@ -129,12 +133,20 @@ function summarizeBookings(
 export async function getDashboardSummary(
   token: string,
   canViewMedia: boolean,
-  canViewBookings: boolean
+  canViewBookings: boolean,
+  canViewAnalytics: boolean
 ): Promise<DashboardSummary> {
   const today = todayJakarta();
 
-  const [vehiclesRes, crewsCountRes, dailyRes, driversRes, mediaRes, bookingsRes] =
-    await Promise.allSettled([
+  const [
+    vehiclesRes,
+    crewsCountRes,
+    dailyRes,
+    driversRes,
+    mediaRes,
+    bookingsRes,
+    analyticsRes,
+  ] = await Promise.allSettled([
       serverApi.getPaginated<Vehicle>("/vehicles", { token, query: { per_page: 1 } }),
       serverApi.getPaginated<Crew>("/crews", { token, query: { per_page: 1 } }),
       serverApi.getWithMeta<DailyScheduleItem[], DailyScheduleMeta>(
@@ -153,6 +165,9 @@ export async function getDashboardSummary(
             token,
             query: { status: "confirmed", per_page: 100 },
           })
+        : Promise.resolve(null),
+      canViewAnalytics
+        ? getAnalyticsOverview(token)
         : Promise.resolve(null),
     ]);
 
@@ -206,12 +221,15 @@ export async function getDashboardSummary(
     ...bookingStats,
     expiringDocuments,
     expiringSims,
+    analytics:
+      analyticsRes.status === "fulfilled" ? analyticsRes.value : null,
     errors: {
       vehicles: vehiclesRes.status === "rejected",
       crews: crewsCountRes.status === "rejected",
       daily: dailyRes.status === "rejected",
       bookings: bookingsRes.status === "rejected",
       media: mediaRes.status === "rejected",
+      analytics: analyticsRes.status === "rejected",
     },
   };
 }

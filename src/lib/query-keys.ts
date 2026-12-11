@@ -1,6 +1,8 @@
 export const queryKeys = {
   dashboard: {
     all: ["dashboard"] as const,
+    analytics: (query: Record<string, unknown>) =>
+      ["dashboard", "analytics", query] as const,
   },
   vehicleTypes: {
     all: ["vehicle-types"] as const,

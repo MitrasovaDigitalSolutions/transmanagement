@@ -7,9 +7,15 @@ import { Button } from "@/components/ui/button";
 import { fetchScheduleLookupsAction } from "@/features/schedules/actions/schedules.actions";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { queryKeys } from "@/lib/query-keys";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { Crew, Facility, Vehicle } from "@/types/domain.types";
 import { todayJakarta } from "@/utils/date";
+
+interface QuickAddScheduleButtonProps {
+  className?: string;
+  compactOnMobile?: boolean;
+}
 
 interface ScheduleLookupsData {
   vehicles: Vehicle[];
@@ -26,7 +32,10 @@ async function loadScheduleLookups(): Promise<ScheduleLookupsData> {
   return result.data;
 }
 
-export function QuickAddScheduleButton(): React.JSX.Element | null {
+export function QuickAddScheduleButton({
+  className,
+  compactOnMobile = false,
+}: QuickAddScheduleButtonProps): React.JSX.Element | null {
   const { can } = useAuth();
   const canCreate = can("bookings.create");
   const [open, setOpen] = useState(false);
@@ -63,10 +72,20 @@ export function QuickAddScheduleButton(): React.JSX.Element | null {
         }}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
-        className="h-10 w-full justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold sm:h-9 sm:w-auto"
+        className={cn(
+          "h-10 w-full justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold sm:h-9 sm:w-auto",
+          className
+        )}
       >
-        <Plus className="size-3.5" />
-        <span>Buat Booking</span>
+        <Plus className="size-3.5 shrink-0" />
+        {compactOnMobile ? (
+          <>
+            <span className="sm:hidden">Booking</span>
+            <span className="hidden sm:inline">Buat Booking</span>
+          </>
+        ) : (
+          <span>Buat Booking</span>
+        )}
       </Button>
 
       <BookingFormModal
