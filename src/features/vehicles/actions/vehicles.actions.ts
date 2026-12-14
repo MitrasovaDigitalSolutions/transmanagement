@@ -1,14 +1,26 @@
 "use server";
 
 import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
-import { vehiclesRepository } from "@/features/vehicles/repositories/vehicles.repository";
+import {
+  type VehicleListFilters,
+  vehiclesRepository,
+} from "@/features/vehicles/repositories/vehicles.repository";
 import {
   vehicleSchema,
   type VehicleFormInputValues,
 } from "@/features/vehicles/schemas/vehicle.schemas";
 import type { Vehicle } from "@/types/domain.types";
-import type { ActionResult } from "@/types/http.types";
+import type { ActionResult, PaginatedResult } from "@/types/http.types";
 import { formatPlateNumber } from "@/utils/format";
+
+export async function fetchVehiclesPageAction(
+  filters: VehicleListFilters
+): Promise<ActionResult<PaginatedResult<Vehicle>>> {
+  return withAuthAction("vehicles.view", async ({ accessToken }) => ({
+    success: true,
+    data: await vehiclesRepository.list(filters, accessToken),
+  }));
+}
 
 export async function saveVehicleAction(
   id: number | null,

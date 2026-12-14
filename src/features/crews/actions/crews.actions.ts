@@ -1,13 +1,25 @@
 "use server";
 
 import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
-import { crewsRepository } from "@/features/crews/repositories/crews.repository";
+import {
+  type CrewListFilters,
+  crewsRepository,
+} from "@/features/crews/repositories/crews.repository";
 import {
   crewSchema,
   type CrewFormValues,
 } from "@/features/crews/schemas/crew.schemas";
 import type { Crew, SimType } from "@/types/domain.types";
-import type { ActionResult } from "@/types/http.types";
+import type { ActionResult, PaginatedResult } from "@/types/http.types";
+
+export async function fetchCrewsPageAction(
+  filters: CrewListFilters
+): Promise<ActionResult<PaginatedResult<Crew>>> {
+  return withAuthAction("crews.view", async ({ accessToken }) => ({
+    success: true,
+    data: await crewsRepository.list(filters, accessToken),
+  }));
+}
 
 export async function saveCrewAction(
   id: number | null,

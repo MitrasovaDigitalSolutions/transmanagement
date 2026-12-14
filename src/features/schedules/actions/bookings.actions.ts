@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
-import { bookingsRepository } from "@/features/schedules/repositories/bookings.repository";
+import {
+  type BookingListFilters,
+  bookingsRepository,
+} from "@/features/schedules/repositories/bookings.repository";
 import {
   bookingSchema,
   type BookingFormValues,
@@ -10,7 +13,7 @@ import { buildBookingMutationPayload } from "@/features/schedules/utils/booking-
 import { revalidateAppPaths, withAuthAction } from "@/lib/actions/action-runner";
 import { serverApi } from "@/lib/http/server-api";
 import type { Booking, Crew } from "@/types/domain.types";
-import type { ActionResult } from "@/types/http.types";
+import type { ActionResult, PaginatedResult } from "@/types/http.types";
 
 const REVALIDATE_PATHS = [
   "/bookings",
@@ -20,6 +23,15 @@ const REVALIDATE_PATHS = [
   "/jadwal",
   "/embed/jadwal",
 ];
+
+export async function fetchBookingsPageAction(
+  filters: BookingListFilters
+): Promise<ActionResult<PaginatedResult<Booking>>> {
+  return withAuthAction("bookings.view", async ({ accessToken }) => ({
+    success: true,
+    data: await bookingsRepository.list(filters, accessToken),
+  }));
+}
 
 export async function fetchConfirmedBookingsAction(
   vehicleId?: number | null

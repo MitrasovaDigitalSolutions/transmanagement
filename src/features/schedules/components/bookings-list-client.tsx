@@ -11,8 +11,8 @@ import { buildBookingColumns } from "@/features/schedules/components/booking-col
 import { BookingDesktopFilters } from "@/features/schedules/components/booking-desktop-filters";
 import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
-import { BookingMobileCards } from "@/features/schedules/components/booking-mobile-cards";
 import { BookingMobileFilters } from "@/features/schedules/components/booking-mobile-filters";
+import { BookingMobileInfiniteList } from "@/features/schedules/components/booking-mobile-infinite-list";
 import { useBookingsList } from "@/features/schedules/hooks/use-bookings-list";
 import { useBookingDraftStore } from "@/features/schedules/stores/booking-draft.store";
 import { cn } from "@/lib/utils";
@@ -186,8 +186,14 @@ export function BookingsListClient({
         onCreate={vm.openCreate}
       />
 
-      <BookingMobileCards
+      <BookingMobileInfiniteList
         bookings={bookings}
+        meta={meta}
+        initialSearch={initialSearch}
+        initialStatus={initialStatus}
+        initialVehicleId={initialVehicleId}
+        initialMarketingId={initialMarketingId}
+        initialSortKey={initialSortKey}
         selectedIds={vm.canUpdate ? vm.selectedSet : undefined}
         onToggleSelect={vm.canUpdate ? vm.toggleSelect : undefined}
         onSelect={vm.openDetail}
