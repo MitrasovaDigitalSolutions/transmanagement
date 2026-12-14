@@ -14,6 +14,7 @@ interface BookingDetailViewProps {
   contextDateYmd?: string;
 }
 
+/** Balanced 2-column detail body pairing trip + fleet on the left and customer + payment + meta on the right. */
 export function BookingDetailView({
   booking,
   contextVehicle,
@@ -25,20 +26,19 @@ export function BookingDetailView({
   return (
     <div className="space-y-3">
       {hasMissingDriver ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
-          <AlertTriangle className="size-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+          <AlertTriangle className="size-3.5 shrink-0" />
           <span>Sebagian armada belum memiliki driver untuk trip ini.</span>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-12">
         <div className="space-y-3 md:col-span-7">
           <BookingDetailTripCard
             booking={booking}
             contextVehicle={contextVehicle}
             contextDateYmd={contextDateYmd}
           />
-          <BookingDetailCustomerCard booking={booking} />
           <BookingDetailVehiclesCard
             booking={booking}
             highlightVehicleId={contextVehicle?.id}
@@ -46,6 +46,7 @@ export function BookingDetailView({
         </div>
 
         <div className="space-y-3 md:col-span-5">
+          <BookingDetailCustomerCard booking={booking} />
           <BookingDetailPaymentCard booking={booking} />
           <BookingDetailMetaCard booking={booking} />
         </div>

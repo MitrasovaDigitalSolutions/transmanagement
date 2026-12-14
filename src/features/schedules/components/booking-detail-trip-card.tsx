@@ -1,7 +1,6 @@
 "use client";
 
-import { Bus, Calendar, Clock, MapPin, Navigation, Users } from "lucide-react";
-import { InfoRow } from "@/components/ui/info-row";
+import { Bus, Calendar } from "lucide-react";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Booking, Vehicle } from "@/types/domain.types";
 import { formatDateFullId, formatDateId, toDateOnly, toTime } from "@/utils/date";
@@ -19,6 +18,20 @@ function getDayCount(startYmd: string, endYmd: string): number {
   return Math.max(1, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1);
 }
 
+function renderTripField(
+  label: string,
+  value: string,
+  spanFull = false
+): React.JSX.Element {
+  return (
+    <div className={spanFull ? "col-span-2 min-w-0" : "min-w-0"}>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="mt-0.5 truncate text-xs font-semibold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+/** Compact 2-column trip details card inside BookingDetailView. */
 export function BookingDetailTripCard({
   booking,
   contextVehicle,
@@ -33,60 +46,39 @@ export function BookingDetailTripCard({
       : `${formatDateId(start, "d MMM")} – ${formatDateId(end, "d MMM yyyy")}`;
   const timeStr = toTime(booking.departure_time);
 
+  const headerPills = (
+    <div className="flex shrink-0 items-center gap-1.5">
+      {contextVehicle && contextDateYmd ? (
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+          <Bus className="size-3" />
+          <span>{contextVehicle.name}</span>
+        </span>
+      ) : null}
+      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground tabular-nums">
+        {days} hari
+      </span>
+    </div>
+  );
+
   return (
     <SectionCard
       title="Rincian Perjalanan"
-      subtitle={`${days} hari trip`}
       icon={Calendar}
-      action={
-        contextVehicle && contextDateYmd ? (
-          <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-            <Bus className="size-3" />
-            <span>{contextVehicle.name}</span>
-          </span>
-        ) : undefined
-      }
+      action={headerPills}
+      className="p-3 sm:p-3.5"
     >
-      {contextVehicle && contextDateYmd ? (
-        <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-[11px] font-medium text-foreground">
-          Armada dipilih:{" "}
-          <strong className="font-bold">{contextVehicle.name}</strong>{" "}
-          <span className="text-muted-foreground capitalize">
-            ({formatDateFullId(contextDateYmd)})
-          </span>
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <InfoRow icon={Calendar} label="Tanggal" value={dateLabel} />
-        <InfoRow
-          icon={Clock}
-          label="Jam Berangkat"
-          value={timeStr ? `${timeStr} WIB` : "Belum ditentukan"}
-        />
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+        {renderTripField("Tanggal Trip", dateLabel)}
+        {renderTripField("Jam Berangkat", timeStr ? `${timeStr} WIB` : "Belum ditentukan")}
+        {renderTripField("Tujuan", booking.destination ?? "Belum ditentukan")}
+        {renderTripField("Titik Jemput", booking.pickup_point ?? "—")}
+        {booking.passenger_count
+          ? renderTripField("Penumpang", `${booking.passenger_count} orang`)
+          : null}
+        {contextVehicle && contextDateYmd
+          ? renderTripField("Tanggal Dipilih", formatDateFullId(contextDateYmd))
+          : null}
       </div>
-
-      <InfoRow
-        icon={MapPin}
-        label="Tujuan"
-        value={booking.destination ?? "Belum ditentukan"}
-      />
-
-      {booking.pickup_point ? (
-        <InfoRow
-          icon={Navigation}
-          label="Titik Jemput"
-          value={booking.pickup_point}
-        />
-      ) : null}
-
-      {booking.passenger_count ? (
-        <InfoRow
-          icon={Users}
-          label="Penumpang"
-          value={`${booking.passenger_count} orang`}
-        />
-      ) : null}
     </SectionCard>
   );
 }

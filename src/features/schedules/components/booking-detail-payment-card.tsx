@@ -1,8 +1,8 @@
 "use client";
 
 import { Wallet } from "lucide-react";
-import { StatusChip } from "@/components/domain/status-chip";
 import { MoneyText } from "@/components/ui/money-text";
+import { ProgressMeter } from "@/components/ui/progress-meter";
 import { SectionCard } from "@/components/ui/section-card";
 import type { Booking } from "@/types/domain.types";
 
@@ -10,6 +10,7 @@ interface BookingDetailPaymentCardProps {
   booking: Booking;
 }
 
+/** Compact payment breakdown card reusing ProgressMeter for collection status. */
 export function BookingDetailPaymentCard({
   booking,
 }: BookingDetailPaymentCardProps): React.JSX.Element {
@@ -26,11 +27,11 @@ export function BookingDetailPaymentCard({
     <SectionCard
       title="Ringkasan Pembayaran"
       icon={Wallet}
-      action={hasPricing ? <StatusChip status={booking.payment_status} /> : undefined}
+      className="p-3 sm:p-3.5"
     >
       {hasPricing ? (
         <>
-          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border/70 bg-muted/30 p-3">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/70 bg-muted/30 p-2.5">
             <div>
               <p className="text-[11px] text-muted-foreground">Total Tarif</p>
               <MoneyText
@@ -62,23 +63,16 @@ export function BookingDetailPaymentCard({
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>Progres Pembayaran</span>
-              <span className="font-semibold text-foreground tabular-nums">
-                {paidPct}%
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${paidPct}%` }}
-              />
-            </div>
-          </div>
+          <ProgressMeter
+            value={paidPct}
+            label="Progres Pembayaran"
+            valueLabel={`${paidPct}%`}
+            tone={paidPct === 100 ? "emerald" : "primary"}
+            size="xs"
+          />
         </>
       ) : (
-        <div className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
           <Wallet className="size-4 shrink-0" />
           <span>Tarif sewa belum diisi untuk booking ini.</span>
         </div>

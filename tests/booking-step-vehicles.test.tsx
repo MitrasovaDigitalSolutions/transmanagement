@@ -167,6 +167,7 @@ describe("BookingStepVehicles InputOption selector", () => {
 
     expect(screen.queryByRole("button", { name: /Edit Booking/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Tandai Lunas/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Kwitansi/i })).not.toBeInTheDocument();
     expect(screen.getByText("Booking Lunas")).toBeInTheDocument();
 
     const jumpSpy = vi.fn();

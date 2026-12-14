@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Printer } from "lucide-react";
 import { useState } from "react";
 import { StatusChip } from "@/components/domain/status-chip";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
@@ -37,6 +37,41 @@ function formatBookingRange(booking: Booking | null): string {
     : `${formatDateId(start, "d MMM")} – ${formatDateId(end, "d MMM yyyy")}`;
 }
 
+function formatBookingDescription(booking: Booking): string {
+  const range = formatBookingRange(booking);
+  const destination = booking.destination?.trim();
+  return destination ? `${range} · ${destination}` : range;
+}
+
+function renderHeaderTop(params: {
+  booking: Booking | null;
+  scheduleStatus?: Schedule["status"];
+  code: string | null;
+  copied: boolean;
+  hasPricing: boolean;
+  onCopyCode: () => void;
+}): React.JSX.Element {
+  if (!params.booking) {
+    return <StatusChip status={params.scheduleStatus ?? "ready"} />;
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        onClick={params.onCopyCode}
+        title="Salin kode booking"
+        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary hover:bg-primary/15"
+      >
+        <span>{params.code}</span>
+        {params.copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+      </button>
+      <StatusChip status={params.booking.status} />
+      {params.hasPricing ? <StatusChip status={params.booking.payment_status} /> : null}
+    </div>
+  );
+}
+
+/** Responsive dialog/drawer displaying booking details with header Kwitansi print action. */
 export function BookingDetailSheet({
   open,
   onOpenChange,
@@ -82,23 +117,28 @@ export function BookingDetailSheet({
     });
   };
 
-  const headerTop = effectiveBooking ? (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <button
-        type="button"
-        onClick={handleCopyCode}
-        title="Salin kode booking"
-        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary hover:bg-primary/15"
+  const headerTop = renderHeaderTop({
+    booking: effectiveBooking,
+    scheduleStatus: schedule?.status,
+    code,
+    copied,
+    hasPricing,
+    onCopyCode: handleCopyCode,
+  });
+
+  const headerRight =
+    effectiveBooking?.status === "confirmed" ? (
+      <a
+        href={`/api/bookings/${effectiveBooking.id}/kwitansi/pdf`}
+        download
+        title="Cetak Kwitansi PDF"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/8 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 sm:px-3"
       >
-        <span>{code}</span>
-        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-      </button>
-      <StatusChip status={effectiveBooking.status} />
-      {hasPricing ? <StatusChip status={effectiveBooking.payment_status} /> : null}
-    </div>
-  ) : (
-    <StatusChip status={schedule?.status ?? "ready"} />
-  );
+        <Printer className="size-3.5 shrink-0" />
+        <span className="hidden sm:inline">Cetak Kwitansi</span>
+        <span className="sm:hidden">Kwitansi</span>
+      </a>
+    ) : undefined;
 
   const settleTarget = quickActions.settleConfirm.target;
   const cancelTarget = quickActions.cancelConfirm.target;
@@ -110,10 +150,11 @@ export function BookingDetailSheet({
         onOpenChange={onOpenChange}
         size={effectiveBooking ? "3xl" : "md"}
         headerTop={headerTop}
-        title={effectiveBooking ? "Detail Booking" : (effectiveVehicle?.name ?? "Detail Jadwal")}
+        headerRight={headerRight}
+        title={effectiveBooking ? effectiveBooking.customer_name : (effectiveVehicle?.name ?? "Detail Jadwal")}
         description={
           effectiveBooking
-            ? formatBookingRange(effectiveBooking)
+            ? formatBookingDescription(effectiveBooking)
             : formatDateFullId(effectiveDateYmd)
         }
         footer={

@@ -8,6 +8,7 @@ interface BookingDetailMetaCardProps {
   booking: Booking;
 }
 
+/** Compact additional facilities, notes, and bound schedule-days metadata card. */
 export function BookingDetailMetaCard({
   booking,
 }: BookingDetailMetaCardProps): React.JSX.Element | null {
@@ -18,23 +19,21 @@ export function BookingDetailMetaCard({
   if (!hasFacilities && !hasNotes && scheduleDays === 0) return null;
 
   return (
-    <SectionCard title="Fasilitas & Catatan" icon={Sparkles}>
+    <SectionCard
+      title="Fasilitas & Catatan"
+      icon={Sparkles}
+      className="space-y-2 p-3 sm:p-3.5"
+    >
       {hasFacilities ? (
-        <div className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-            <Sparkles className="size-3.5 text-primary" />
-            <span>Fasilitas Tambahan</span>
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {booking.facilities?.map((facility) => (
-              <span
-                key={facility.id}
-                className="rounded-lg border border-primary/25 bg-primary/5 px-2 py-0.5 text-[11px] font-semibold text-foreground"
-              >
-                {facility.name}
-              </span>
-            ))}
-          </div>
+        <div className="flex flex-wrap gap-1.5">
+          {booking.facilities?.map((facility) => (
+            <span
+              key={facility.id}
+              className="rounded-lg border border-primary/25 bg-primary/5 px-2 py-0.5 text-[11px] font-semibold text-foreground"
+            >
+              {facility.name}
+            </span>
+          ))}
         </div>
       ) : null}
 

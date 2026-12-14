@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Download, Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,11 @@ export function BookingDetailFooter({
   const canEditBooking = isConfirmed && !isPaidLocked && canUpdate && Boolean(onEdit);
   const canCancel = isConfirmed && !isPaidLocked && canDelete && Boolean(onRequestCancel);
   const hasMenu = canCancel || Boolean(vehicle);
+  const showPaidLockBadge = isConfirmed && isPaidLocked;
+
+  if (!hasMenu && !canSettle && !canEditBooking && !showPaidLockBadge) {
+    return null;
+  }
 
   const overflowMenu = hasMenu ? (
     <Popover open={menuOpen} onOpenChange={setMenuOpen}>
@@ -136,7 +141,7 @@ export function BookingDetailFooter({
           <span>Edit Booking</span>
         </Button>
       ) : null}
-      {isConfirmed && isPaidLocked ? (
+      {showPaidLockBadge ? (
         <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
           <Lock className="size-3.5" />
           <span>Booking Lunas</span>
@@ -145,21 +150,5 @@ export function BookingDetailFooter({
     </>
   );
 
-  const documentActions = (
-    <div className="flex items-center gap-2">
-      {isConfirmed ? (
-        <a
-          href={`/api/bookings/${booking.id}/kwitansi/pdf`}
-          download
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-        >
-          <Download className="size-3.5" />
-          <span>Kwitansi PDF</span>
-        </a>
-      ) : null}
-      {overflowMenu}
-    </div>
-  );
-
-  return <StickyActionBar left={documentActions} right={primaryActions} />;
+  return <StickyActionBar left={overflowMenu} right={primaryActions} />;
 }
