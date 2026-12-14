@@ -22,6 +22,7 @@ interface ResponsiveSheetProps {
   description?: React.ReactNode;
   headerTop?: React.ReactNode;
   headerRight?: React.ReactNode;
+  headerBottom?: React.ReactNode;
   size?: DialogSize;
   footer?: React.ReactNode;
   viewportRef?: React.Ref<HTMLDivElement>;
@@ -36,6 +37,7 @@ export function ResponsiveSheet({
   description,
   headerTop,
   headerRight,
+  headerBottom,
   size = "lg",
   footer,
   viewportRef,
@@ -55,17 +57,31 @@ export function ResponsiveSheet({
   );
 
   const mobileHeader = (
-    <SheetHeader className="shrink-0 border-b border-border px-4 pt-2.5 pb-3 text-left">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1 space-y-1">
-          {headerTop}
-          <SheetTitle className="text-base font-extrabold">{title}</SheetTitle>
-          {description ? (
-            <SheetDescription className="text-xs">{description}</SheetDescription>
-          ) : null}
-        </div>
+    <SheetHeader className="shrink-0 gap-1 border-b border-border px-4 pt-2.5 pb-3 text-left">
+      <div
+        className={cn(
+          "flex justify-between gap-2",
+          headerTop ? "items-start" : "items-center"
+        )}
+      >
+        {headerTop ? (
+          <div className="min-w-0 flex-1 space-y-0.5">
+            {headerTop}
+            <SheetTitle className="truncate text-base font-bold leading-snug text-foreground">
+              {title}
+            </SheetTitle>
+          </div>
+        ) : (
+          <SheetTitle className="min-w-0 flex-1 truncate text-base font-bold leading-snug text-foreground">
+            {title}
+          </SheetTitle>
+        )}
         {closeActions}
       </div>
+      {description ? (
+        <SheetDescription className="text-xs">{description}</SheetDescription>
+      ) : null}
+      {headerBottom}
     </SheetHeader>
   );
 
@@ -100,14 +116,19 @@ export function ResponsiveSheet({
       onOpenChange={onOpenChange}
       size={size}
       headerRight={headerRight}
+      headerBottom={headerBottom}
       className={className}
       footer={footer}
       viewportRef={viewportRef}
       title={
-        <div className="flex flex-col items-start gap-1">
-          {headerTop}
-          <span>{title}</span>
-        </div>
+        headerTop ? (
+          <div className="flex flex-col items-start gap-1">
+            {headerTop}
+            <span>{title}</span>
+          </div>
+        ) : (
+          title
+        )
       }
       description={description}
     >

@@ -29,6 +29,7 @@ export interface BaseDialogProps {
   title?: React.ReactNode;
   description?: React.ReactNode;
   headerRight?: React.ReactNode;
+  headerBottom?: React.ReactNode;
   size?: DialogSize;
   maxWidth?: string;
   className?: string;
@@ -46,6 +47,7 @@ export function BaseDialog({
   title,
   description,
   headerRight,
+  headerBottom,
   size = "lg",
   maxWidth,
   className,
@@ -70,27 +72,36 @@ export function BaseDialog({
         )}
       >
         {title ? (
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 pt-5 pb-3.5 sm:px-6 sm:pt-6">
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="flex items-center gap-2 text-sm font-bold text-foreground sm:text-base">
-                {title}
-              </DialogTitle>
-              {description ? (
-                <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
-                  {description}
-                </DialogDescription>
-              ) : null}
+          <div className="shrink-0 space-y-2 border-b border-border px-5 pt-4 pb-3.5 sm:px-6 sm:pt-5">
+            <div
+              className={cn(
+                "flex justify-between gap-3",
+                description ? "items-start" : "items-center"
+              )}
+            >
+              <div className="min-w-0 flex-1">
+                <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+                  {title}
+                </DialogTitle>
+                {description ? (
+                  <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
+                    {description}
+                  </DialogDescription>
+                ) : null}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                {headerRight}
+                {showCloseButton ? (
+                  <DialogClose className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
+                    <X className="size-4" />
+                    <span className="sr-only">Tutup</span>
+                  </DialogClose>
+                ) : null}
+              </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              {headerRight}
-              {showCloseButton ? (
-                <DialogClose className="flex size-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted-foreground transition-all hover:bg-muted hover:text-foreground">
-                  <X className="size-4" />
-                  <span className="sr-only">Tutup</span>
-                </DialogClose>
-              ) : null}
-            </div>
+            {headerBottom}
           </div>
         ) : null}
 

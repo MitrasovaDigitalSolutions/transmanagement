@@ -2,7 +2,10 @@
 
 import { Check, Copy, Printer } from "lucide-react";
 import { useState } from "react";
-import { StatusChip } from "@/components/domain/status-chip";
+import {
+  StatusChip,
+  type SemanticStatusKey,
+} from "@/components/domain/status-chip";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
 import { BookingDetailFooter } from "@/features/schedules/components/booking-detail-footer";
@@ -43,7 +46,7 @@ function formatBookingDescription(booking: Booking): string {
   return destination ? `${range} · ${destination}` : range;
 }
 
-function renderHeaderTop(params: {
+function renderHeaderBottom(params: {
   booking: Booking | null;
   scheduleStatus?: Schedule["status"];
   code: string | null;
@@ -52,21 +55,38 @@ function renderHeaderTop(params: {
   onCopyCode: () => void;
 }): React.JSX.Element {
   if (!params.booking) {
-    return <StatusChip status={params.scheduleStatus ?? "ready"} />;
+    return (
+      <div className="pt-0.5">
+        <StatusChip status={params.scheduleStatus ?? "ready"} size="xs" />
+      </div>
+    );
   }
+  let primaryStatus: SemanticStatusKey = "confirmed";
+  if (params.booking.status === "cancelled") {
+    primaryStatus = "cancelled";
+  } else if (params.hasPricing) {
+    primaryStatus = params.booking.payment_status;
+  }
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+      <StatusChip status={primaryStatus} size="xs" />
+      <span className="text-xs text-muted-foreground/40" aria-hidden="true">
+        ·
+      </span>
       <button
         type="button"
         onClick={params.onCopyCode}
         title="Salin kode booking"
-        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary hover:bg-primary/15"
+        className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <span>{params.code}</span>
-        {params.copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+        {params.copied ? (
+          <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+        ) : (
+          <Copy className="size-3 opacity-70" />
+        )}
       </button>
-      <StatusChip status={params.booking.status} />
-      {params.hasPricing ? <StatusChip status={params.booking.payment_status} /> : null}
     </div>
   );
 }
@@ -117,7 +137,7 @@ export function BookingDetailSheet({
     });
   };
 
-  const headerTop = renderHeaderTop({
+  const headerBottom = renderHeaderBottom({
     booking: effectiveBooking,
     scheduleStatus: schedule?.status,
     code,
@@ -132,9 +152,9 @@ export function BookingDetailSheet({
         href={`/api/bookings/${effectiveBooking.id}/kwitansi/pdf`}
         download
         title="Cetak Kwitansi PDF"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/8 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 sm:px-3"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
       >
-        <Printer className="size-3.5 shrink-0" />
+        <Printer className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="hidden sm:inline">Cetak Kwitansi</span>
         <span className="sm:hidden">Kwitansi</span>
       </a>
@@ -149,7 +169,7 @@ export function BookingDetailSheet({
         open={open}
         onOpenChange={onOpenChange}
         size={effectiveBooking ? "3xl" : "md"}
-        headerTop={headerTop}
+        headerBottom={headerBottom}
         headerRight={headerRight}
         title={effectiveBooking ? effectiveBooking.customer_name : (effectiveVehicle?.name ?? "Detail Jadwal")}
         description={
