@@ -12,18 +12,20 @@ interface ReportResultsProps {
   kind: ReportKind;
   vehicleData?: VehicleReport;
   marketingData?: MarketingReport;
+  includeBookings: boolean;
 }
 
 export function ReportResults({
   kind,
   vehicleData,
   marketingData,
+  includeBookings,
 }: ReportResultsProps): React.JSX.Element | null {
   if (kind === "vehicles" && vehicleData) {
-    return <VehicleReportResults report={vehicleData} />;
+    return <VehicleReportResults report={vehicleData} includeBookings={includeBookings} />;
   }
   if (kind === "marketing" && marketingData) {
-    return <MarketingReportResults report={marketingData} />;
+    return <MarketingReportResults report={marketingData} includeBookings={includeBookings} />;
   }
   return null;
 }

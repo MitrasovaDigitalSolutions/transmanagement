@@ -3,13 +3,13 @@
 import { CheckCircle2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
-import { Skeleton } from "@/components/ui/skeleton";
+import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { BookingFormModal } from "@/features/schedules/components/booking-form-modal";
 import { DailyReadyGrid } from "@/features/schedules/components/daily-ready-grid";
+import { DailyScheduleSkeleton } from "@/features/schedules/components/daily-schedule-skeleton";
 import { DailyScheduleTable } from "@/features/schedules/components/daily-schedule-table";
 import { DailyScheduleToolbar } from "@/features/schedules/components/daily-schedule-toolbar";
 import { DailyVehicleCard } from "@/features/schedules/components/daily-vehicle-card";
-import { BookingDetailSheet } from "@/features/schedules/components/booking-detail-sheet";
 import { useDailySchedule } from "@/features/schedules/hooks/use-daily-schedule";
 import type {
   Crew,
@@ -56,18 +56,13 @@ export function DailyScheduleClient({
         onTypeChange={vm.setTypeFilter}
         typeOptions={vm.typeOptions}
         hasActiveFilters={vm.hasActiveFilters}
+        isFetching={vm.isFetching && !vm.isLoading}
         onResetFilters={vm.handleResetFilters}
         canCreate={vm.canCreate}
         onQuickCreate={vm.handleQuickCreate}
       />
 
-      {vm.isLoading ? (
-        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Memuat jadwal armada">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="h-28 rounded-xl" />
-          ))}
-        </div>
-      ) : null}
+      {vm.isLoading ? <DailyScheduleSkeleton /> : null}
 
       {vm.isError ? (
         <ErrorState

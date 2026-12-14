@@ -55,3 +55,21 @@ export function formatRupiah(amount: number): string {
     maximumFractionDigits: 0,
   }).format(Math.round(amount));
 }
+
+/** Formats large Rupiah values into compact readable units (Rb, Jt, M) for KPIs & charts. */
+export function formatCompactRupiah(amount: number): string {
+  if (!Number.isFinite(amount)) {
+    return "Rp 0";
+  }
+  const abs = Math.abs(amount);
+  if (abs >= 1_000_000_000) {
+    return `Rp ${(amount / 1_000_000_000).toFixed(1).replace(/\.0$/, "")} M`;
+  }
+  if (abs >= 1_000_000) {
+    return `Rp ${(amount / 1_000_000).toFixed(1).replace(/\.0$/, "")} Jt`;
+  }
+  if (abs >= 1_000) {
+    return `Rp ${Math.round(amount / 1_000)} Rb`;
+  }
+  return `Rp ${Math.round(amount)}`;
+}

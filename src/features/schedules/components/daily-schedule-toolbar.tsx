@@ -4,6 +4,7 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Plus,
   RotateCcw,
   Search,
@@ -30,6 +31,7 @@ interface DailyScheduleToolbarProps {
   onTypeChange: (val: string) => void;
   typeOptions: OptionItem[];
   hasActiveFilters: boolean;
+  isFetching?: boolean;
   onResetFilters: () => void;
   canCreate: boolean;
   onQuickCreate: () => void;
@@ -78,6 +80,7 @@ export function DailyScheduleToolbar({
   onTypeChange,
   typeOptions,
   hasActiveFilters,
+  isFetching = false,
   onResetFilters,
   canCreate,
   onQuickCreate,
@@ -106,6 +109,12 @@ export function DailyScheduleToolbar({
           <Button type="button" variant="outline" size="sm" onClick={() => { onDateChange(todayJakarta()); }} className="h-9 rounded-xl px-2.5 text-xs font-semibold sm:h-8">
             Hari Ini
           </Button>
+          {isFetching ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+              <Loader2 className="size-3 animate-spin" />
+              <span>Memuat...</span>
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

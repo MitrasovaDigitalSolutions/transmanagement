@@ -1,11 +1,11 @@
 "use client";
 
 import { ErrorState } from "@/components/feedback/error-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MobileDayAgenda } from "@/features/schedules/components/mobile-day-agenda";
 import { MonthCalendarDesktop } from "@/features/schedules/components/month-calendar-desktop";
 import { MonthCalendarMobile } from "@/features/schedules/components/month-calendar-mobile";
 import { ScheduleAgendaList } from "@/features/schedules/components/schedule-agenda-list";
+import { ScheduleCalendarSkeleton } from "@/features/schedules/components/schedule-calendar-skeleton";
 import type { CalendarViewMode } from "@/features/schedules/components/schedule-toolbar";
 import type { Schedule, Vehicle } from "@/types/domain.types";
 import type { CalendarGridDay } from "@/utils/date";
@@ -50,13 +50,7 @@ export function ScheduleCalendarContent({
   onOpenCreate,
 }: ScheduleCalendarContentProps): React.JSX.Element {
   if (isLoading) {
-    return (
-      <div className="space-y-3" aria-label="Memuat kalender jadwal">
-        <Skeleton className="hidden h-[34rem] rounded-2xl md:block" />
-        <Skeleton className="h-52 rounded-2xl md:hidden" />
-        <Skeleton className="h-40 rounded-2xl" />
-      </div>
-    );
+    return <ScheduleCalendarSkeleton viewMode={viewMode} />;
   }
 
   if (isError) {

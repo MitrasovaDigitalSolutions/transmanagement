@@ -44,6 +44,7 @@ export interface UseScheduleCalendarResult {
   canCreate: boolean;
   canUpdate: boolean;
   isLoading: boolean;
+  isFetching: boolean;
   isError: boolean;
   errorMessage?: string;
   refetch: () => void;
@@ -213,6 +214,7 @@ export function useScheduleCalendar({
     canCreate,
     canUpdate,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     errorMessage: query.error?.message,
     refetch: () => {

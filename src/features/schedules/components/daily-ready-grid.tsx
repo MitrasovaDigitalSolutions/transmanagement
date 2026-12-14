@@ -1,11 +1,9 @@
 "use client";
 
-import { Bus, ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
-import { StatusChip } from "@/components/domain/status-chip";
-import { SmartImage } from "@/components/shared/smart-image";
+import { FleetAvailabilityCard } from "@/components/domain/fleet-availability-card";
 import type { DailyScheduleItem } from "@/types/domain.types";
-import { toStorageProxyUrl } from "@/utils/media";
 
 interface DailyReadyGridProps {
   items: DailyScheduleItem[];
@@ -53,58 +51,18 @@ export function DailyReadyGrid({
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const { vehicle, schedule } = item;
-            const thumb = toStorageProxyUrl(vehicle.thumbnail_url);
-
             return (
-              <button
+              <FleetAvailabilityCard
                 key={vehicle.id}
-                type="button"
-                onClick={() => {
-                  onSelect(item);
-                }}
-                className="group relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-border border-l-4 border-l-emerald-500 bg-card p-2.5 text-left shadow-2xs transition-colors hover:border-primary/40 hover:bg-muted/30"
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {thumb ? (
-                    <SmartImage
-                      src={thumb}
-                      alt={vehicle.name}
-                      width={36}
-                      height={36}
-                      className="size-9 shrink-0 rounded-lg border border-border object-cover"
-                    />
-                  ) : (
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
-                      <Bus className="size-4" />
-                    </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold text-foreground">
-                      {vehicle.name}
-                    </p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {vehicle.plate_number} · {vehicle.vehicle_type?.name ?? "Unit"} ·{" "}
-                      {vehicle.seat_capacity} kursi
-                    </p>
-                    {schedule?.driver ? (
-                      <p className="truncate text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                        Standby: {schedule.driver.name}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <StatusChip status="ready" />
-                  {canCreate ? (
-                    <span className="absolute inset-y-0 right-0 flex w-12 translate-x-full items-center justify-center border-l border-primary/15 bg-primary text-primary-foreground opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-                      <Plus className="size-4" />
-                      <span className="sr-only">Buat booking untuk {vehicle.name}</span>
-                    </span>
-                  ) : null}
-                </div>
-              </button>
+                name={vehicle.name}
+                code={vehicle.code}
+                plateNumber={vehicle.plate_number}
+                vehicleType={vehicle.vehicle_type?.name}
+                seatCapacity={vehicle.seat_capacity}
+                thumbnailUrl={vehicle.thumbnail_url}
+                action={canCreate ? "add" : "view"}
+                onClick={() => { onSelect(item); }}
+              />
             );
           })}
         </div>

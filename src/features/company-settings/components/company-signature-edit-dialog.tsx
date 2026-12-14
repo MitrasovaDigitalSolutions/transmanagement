@@ -4,11 +4,11 @@ import { Eraser, Loader2, PenLine, Upload } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { BaseDialog } from "@/components/ui/base-dialog";
 import { Button } from "@/components/ui/button";
+import { uploadCompanyAdminSignatureAction } from "@/features/company-settings/actions/company-settings.actions";
 import {
   CompanySignatureSurface,
   type CompanySignatureSurfaceHandle,
 } from "@/features/company-settings/components/company-signature-surface";
-import { uploadCompanyAdminSignatureAction } from "@/features/company-settings/actions/company-settings.actions";
 import { useCrudMutation } from "@/hooks/use-crud-mutation";
 import { queryKeys } from "@/lib/query-keys";
 import type { CompanySetting } from "@/types/domain.types";
@@ -34,6 +34,7 @@ async function createSignatureFormData(dataUrl: string): Promise<FormData> {
   return formData;
 }
 
+/** Modal canvas dialog to draw and upload the company admin signature. */
 export function CompanySignatureEditDialog({
   open,
   company,
@@ -106,15 +107,15 @@ export function CompanySignatureEditDialog({
         <>
           <PenLine className="size-4 text-primary" />
           {company.admin_signature_url
-            ? "Ubah tanda tangan admin"
-            : "Buat tanda tangan admin"}
+            ? "Ubah Tanda Tangan Admin"
+            : "Buat Tanda Tangan Admin"}
         </>
       }
       description="Tanda tangan ini akan dicetak pada kwitansi dan SPJ."
       size="md"
       showCloseButton={!isSaving}
       footer={
-        <div className="flex flex-col-reverse gap-2 border-t border-border bg-muted/30 p-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-border bg-muted/30 px-4 py-3 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
@@ -122,7 +123,7 @@ export function CompanySignatureEditDialog({
             onClick={() => {
               handleOpenChange(false);
             }}
-            className="h-11 w-full sm:w-auto"
+            className="h-10 w-full rounded-xl sm:h-9 sm:w-auto"
           >
             Batal
           </Button>
@@ -130,14 +131,14 @@ export function CompanySignatureEditDialog({
             type="button"
             disabled={!hasInk || isSaving}
             onClick={handleSave}
-            className="h-11 w-full gap-2 sm:w-auto"
+            className="h-10 w-full gap-1.5 rounded-xl font-semibold sm:h-9 sm:w-auto"
           >
             {isSaving ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Upload className="size-4" />
+              <Upload className="size-3.5" />
             )}
-            {isSaving ? "Menyimpan..." : "Simpan tanda tangan"}
+            <span>{isSaving ? "Menyimpan..." : "Simpan Tanda Tangan"}</span>
           </Button>
         </div>
       }
@@ -145,7 +146,7 @@ export function CompanySignatureEditDialog({
       <div className="space-y-3 pb-1">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            Gambar tanda tangan di area berikut.
+            Gambar tanda tangan di atas garis bantu berikut.
           </p>
           <Button
             type="button"
@@ -157,10 +158,10 @@ export function CompanySignatureEditDialog({
               setHasInk(false);
               setError(null);
             }}
-            className="h-9 shrink-0 gap-1.5 px-3 text-xs"
+            className="h-8 shrink-0 gap-1.5 rounded-lg px-2.5 text-xs"
           >
             <Eraser className="size-3.5" />
-            Bersihkan
+            <span>Bersihkan</span>
           </Button>
         </div>
 
@@ -170,7 +171,7 @@ export function CompanySignatureEditDialog({
           onBeginStroke={handleBeginStroke}
         />
         <p className="text-[11px] text-muted-foreground">
-          Gunakan jari atau stylus. Pastikan hasilnya terbaca sebelum disimpan.
+          Gunakan mouse, stylus, atau jari. Pastikan hasilnya terbaca sebelum disimpan.
         </p>
         {error ? (
           <p role="alert" className="text-xs font-medium text-destructive">

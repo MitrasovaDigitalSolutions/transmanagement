@@ -42,6 +42,7 @@ export interface UseDailyScheduleResult {
   canCreate: boolean;
   canUpdate: boolean;
   isLoading: boolean;
+  isFetching: boolean;
   isError: boolean;
   errorMessage?: string;
   refetch: () => void;
@@ -198,6 +199,7 @@ export function useDailySchedule({
     canCreate,
     canUpdate,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     errorMessage: query.error?.message,
     refetch: () => {

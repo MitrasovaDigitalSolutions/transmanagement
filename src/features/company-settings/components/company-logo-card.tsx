@@ -1,12 +1,12 @@
 "use client";
 
 import imageCompression from "browser-image-compression";
-import { Image as ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
+import { Image as ImageIcon, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { SectionCard } from "@/components/ui/section-card";
 import {
   deleteCompanyLogoAction,
   uploadCompanyLogoAction,
@@ -48,6 +48,77 @@ async function submitLogoUpload(file: File) {
   return uploadCompanyLogoAction(formData);
 }
 
+function renderLogoFooter(params: {
+  pendingFile: File | null;
+  hasLogo: boolean;
+  isBusy: boolean;
+  isUploading: boolean;
+  onClearPending: () => void;
+  onUpload: () => void;
+  onRequestDelete: () => void;
+}): React.JSX.Element {
+  if (params.pendingFile) {
+    return (
+      <div className="flex items-center justify-end gap-2 border-t border-border/70 pt-2.5">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={params.isBusy}
+          onClick={params.onClearPending}
+          className="h-9 gap-1.5 rounded-xl px-3 text-xs"
+        >
+          <X className="size-3.5" />
+          <span>Batal</span>
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          disabled={params.isBusy}
+          onClick={params.onUpload}
+          className="h-9 flex-1 gap-1.5 rounded-xl px-3.5 text-xs font-semibold sm:flex-none"
+        >
+          {params.isUploading ? (
+            <>
+              <Loader2 className="size-3.5 animate-spin" />
+              <span>Mengunggah...</span>
+            </>
+          ) : (
+            <>
+              <Upload className="size-3.5" />
+              <span>Simpan Logo</span>
+            </>
+          )}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+      <span className="truncate text-[11px] text-muted-foreground">
+        {params.hasLogo
+          ? "Logo aktif di aplikasi & jadwal publik."
+          : "Menggunakan ikon armada default."}
+      </span>
+      {params.hasLogo ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={params.isBusy}
+          onClick={params.onRequestDelete}
+          className="h-8 shrink-0 gap-1.5 rounded-lg border-rose-200 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/10"
+        >
+          <Trash2 className="size-3" />
+          <span>Hapus</span>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Company brand logo uploader card with client-side compression and clean actions. */
 export function CompanyLogoCard({
   company,
   onUpdated,
@@ -71,9 +142,7 @@ export function CompanyLogoCard({
     onSuccess: handleSavedSetting,
     onError: (res) => {
       const serverMsg = res.fieldErrors?.logo.at(0);
-      if (serverMsg) {
-        setFileError(serverMsg);
-      }
+      if (serverMsg) setFileError(serverMsg);
     },
   });
 
@@ -104,19 +173,11 @@ export function CompanyLogoCard({
   const isBusy = uploadMutation.isPending || deleteMutation.isPending;
 
   return (
-    <Card className="space-y-2.5 rounded-xl border border-border bg-card p-3 shadow-2xs sm:p-3.5">
-      <div className="flex items-start gap-2">
-        <ImageIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-        <div className="min-w-0">
-          <h2 className="text-sm font-extrabold text-foreground">
-            Logo Perusahaan
-          </h2>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            PNG, JPG, atau WEBP · Maks. 5 MB · Rasio 1:1 disarankan
-          </p>
-        </div>
-      </div>
-
+    <SectionCard
+      title="Logo Perusahaan"
+      subtitle="PNG, JPG, WEBP · Maks. 5 MB · Rasio 1:1"
+      icon={ImageIcon}
+    >
       <ImageUpload
         key={uploadKey}
         value={pendingFile}
@@ -128,7 +189,7 @@ export function CompanyLogoCard({
         aspectHint="1:1"
         disabled={isBusy}
         invalid={Boolean(fileError)}
-        previewClassName="h-20 bg-muted/50"
+        previewClassName="h-28 bg-muted/40"
         onErrorChange={setFileError}
       />
 
@@ -136,50 +197,23 @@ export function CompanyLogoCard({
         <p className="text-xs font-medium text-rose-500">{fileError}</p>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-1.5 border-t border-border pt-2 sm:flex-row sm:items-center sm:justify-between">
-        {company.logo_url ? (
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={isBusy}
-            onClick={() => {
-              setConfirmDelete(true);
-            }}
-            className="h-10 w-full gap-1.5 rounded-lg text-xs font-semibold sm:h-9 sm:w-auto"
-          >
-            <Trash2 className="size-3.5" />
-            <span>Hapus Logo</span>
-          </Button>
-        ) : (
-          <span className="text-[11px] text-muted-foreground">
-            Belum ada logo khusus; ikon armada default digunakan.
-          </span>
-        )}
-
-        <Button
-          type="button"
-          disabled={!pendingFile || isBusy}
-          onClick={() => {
-            if (pendingFile) {
-              uploadMutation.mutate(pendingFile);
-            }
-          }}
-          className="h-10 w-full gap-1.5 rounded-lg px-4 text-xs font-semibold sm:h-9 sm:w-auto"
-        >
-          {uploadMutation.isPending ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" />
-              <span>Mengunggah...</span>
-            </>
-          ) : (
-            <>
-              <Upload className="size-3.5" />
-              <span>Unggah Logo</span>
-            </>
-          )}
-        </Button>
-      </div>
+      {renderLogoFooter({
+        pendingFile,
+        hasLogo: Boolean(company.logo_url),
+        isBusy,
+        isUploading: uploadMutation.isPending,
+        onClearPending: () => {
+          setPendingFile(null);
+          setFileError(null);
+          setUploadKey((k) => k + 1);
+        },
+        onUpload: () => {
+          if (pendingFile) uploadMutation.mutate(pendingFile);
+        },
+        onRequestDelete: () => {
+          setConfirmDelete(true);
+        },
+      })}
 
       <ConfirmDialog
         open={confirmDelete}
@@ -192,6 +226,6 @@ export function CompanyLogoCard({
           deleteMutation.mutate(undefined);
         }}
       />
-    </Card>
+    </SectionCard>
   );
 }

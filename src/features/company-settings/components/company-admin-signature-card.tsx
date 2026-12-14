@@ -4,21 +4,24 @@ import { PenLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { SectionCard } from "@/components/ui/section-card";
+import { deleteCompanyAdminSignatureAction } from "@/features/company-settings/actions/company-settings.actions";
 import { CompanySignatureCurrentPreview } from "@/features/company-settings/components/company-signature-current-preview";
 import { CompanySignatureEditDialog } from "@/features/company-settings/components/company-signature-edit-dialog";
-import { deleteCompanyAdminSignatureAction } from "@/features/company-settings/actions/company-settings.actions";
 import { useCrudMutation } from "@/hooks/use-crud-mutation";
 import { queryKeys } from "@/lib/query-keys";
 import type { CompanySetting } from "@/types/domain.types";
 
 interface CompanyAdminSignatureCardProps {
   company: CompanySetting;
+  adminName?: string | null;
   onUpdated: (next: CompanySetting) => void;
 }
 
+/** Admin digital signature card for printed receipts (Kwitansi) and dispatch orders (SPJ). */
 export function CompanyAdminSignatureCard({
   company,
+  adminName,
   onUpdated,
 }: CompanyAdminSignatureCardProps): React.JSX.Element {
   const [isEditing, setIsEditing] = useState(false);
@@ -37,62 +40,48 @@ export function CompanyAdminSignatureCard({
   });
 
   return (
-    <Card className="space-y-3 rounded-xl border border-border bg-card p-3 shadow-2xs sm:p-3.5">
-      <div className="flex items-start gap-2">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <PenLine className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-extrabold text-foreground">
-            Tanda Tangan Admin
-          </h2>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-            Digunakan pada kwitansi dan SPJ.
-          </p>
-        </div>
-      </div>
+    <SectionCard
+      title="Tanda Tangan Admin"
+      subtitle="Tercetak otomatis pada Kwitansi dan SPJ."
+      icon={PenLine}
+    >
+      <CompanySignatureCurrentPreview
+        src={company.admin_signature_url}
+        adminName={adminName ?? company.admin_name}
+      />
 
-      <div className="min-h-20 rounded-lg border border-border bg-muted/20 p-2.5">
-        {company.admin_signature_url ? (
-          <CompanySignatureCurrentPreview src={company.admin_signature_url} />
-        ) : (
-          <div className="flex min-h-14 flex-col justify-center">
-            <p className="text-xs font-semibold text-foreground">
-              Belum ada tanda tangan
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Buat tanda tangan untuk dokumen cetak.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-2 border-t border-border pt-3">
+      <div className="flex items-center gap-2 border-t border-border/70 pt-2.5">
         <Button
           type="button"
+          variant={company.admin_signature_url ? "outline" : "default"}
+          size="sm"
           disabled={deleteMutation.isPending}
           onClick={() => {
             setIsEditing(true);
           }}
-          className="h-11 w-full gap-2 rounded-lg text-xs font-semibold"
+          className="h-9 flex-1 gap-1.5 rounded-xl text-xs font-semibold"
         >
-          <PenLine className="size-4" />
-          {company.admin_signature_url
-            ? "Ubah tanda tangan"
-            : "Buat tanda tangan"}
+          <PenLine className="size-3.5" />
+          <span>
+            {company.admin_signature_url
+              ? "Ubah Tanda Tangan"
+              : "Buat Tanda Tangan"}
+          </span>
         </Button>
+
         {company.admin_signature_url ? (
           <Button
             type="button"
-            variant="destructive"
+            variant="outline"
+            size="sm"
             disabled={deleteMutation.isPending}
             onClick={() => {
               setConfirmDelete(true);
             }}
-            className="h-10 w-full gap-2 rounded-lg text-xs"
+            className="h-9 shrink-0 gap-1.5 rounded-xl border-rose-200 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/10"
           >
             <Trash2 className="size-3.5" />
-            Hapus tanda tangan
+            <span>Hapus</span>
           </Button>
         ) : null}
       </div>
@@ -106,14 +95,14 @@ export function CompanyAdminSignatureCard({
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        title="Hapus tanda tangan admin?"
+        title="Hapus Tanda Tangan Admin?"
         description="Tanda tangan tidak akan muncul pada dokumen yang dicetak berikutnya."
-        confirmLabel="Hapus tanda tangan"
+        confirmLabel="Hapus Tanda Tangan"
         isLoading={deleteMutation.isPending}
         onConfirm={() => {
           deleteMutation.mutate(undefined);
         }}
       />
-    </Card>
+    </SectionCard>
   );
 }

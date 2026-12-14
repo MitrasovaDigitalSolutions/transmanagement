@@ -1,16 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Pencil, X } from "lucide-react";
+import { Loader2, RotateCcw, Save } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { updateCompanyNameAction } from "@/features/company-settings/actions/company-settings.actions";
 import { CompanyAdminSignatureCard } from "@/features/company-settings/components/company-admin-signature-card";
 import { CompanyLogoCard } from "@/features/company-settings/components/company-logo-card";
-import { CompanyProfileEditor } from "@/features/company-settings/components/company-profile-editor";
-import { CompanyProfileSummary } from "@/features/company-settings/components/company-profile-summary";
+import { CompanyProfileFields } from "@/features/company-settings/components/company-profile-fields";
 import {
   companySettingSchema,
   type CompanySettingFormValues,
@@ -37,16 +35,64 @@ function toFormValues(company: CompanySetting): CompanySettingFormValues {
   };
 }
 
+function renderFloatingSaveBar(params: {
+  isSaving: boolean;
+  onReset: () => void;
+  onSave: () => void;
+}): React.JSX.Element {
+  return (
+    <div className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur-sm md:bottom-5">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="size-2 shrink-0 animate-pulse rounded-full bg-amber-500" />
+        <span className="truncate text-xs font-semibold text-foreground">
+          Perubahan belum disimpan
+        </span>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={params.isSaving}
+          onClick={params.onReset}
+          className="h-8 gap-1 rounded-xl px-2.5 text-xs"
+        >
+          <RotateCcw className="size-3" />
+          <span>Batal</span>
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          disabled={params.isSaving}
+          onClick={params.onSave}
+          className="h-8 gap-1.5 rounded-xl px-3.5 text-xs font-semibold"
+        >
+          {params.isSaving ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : (
+            <Save className="size-3.5" />
+          )}
+          <span>{params.isSaving ? "Menyimpan..." : "Simpan"}</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Always-editable company profile & asset settings with floating unsaved-changes save bar. */
 export function CompanySettingsClient({
   initialSetting,
 }: CompanySettingsClientProps): React.JSX.Element {
   const [company, setCompany] = useState<CompanySetting>(initialSetting);
-  const [isEditing, setIsEditing] = useState(false);
   const methods = useForm<CompanySettingFormValues>({
     resolver: zodResolver(companySettingSchema),
     defaultValues: toFormValues(initialSetting),
   });
   const applyServerErrors = useServerErrors(methods.setError);
+  const watchedAdminName = useWatch({
+    control: methods.control,
+    name: "admin_name",
+  });
 
   const saveMutation = useCrudMutation<CompanySettingFormValues, CompanySetting>({
     mutationFn: updateCompanyNameAction,
@@ -54,82 +100,59 @@ export function CompanySettingsClient({
     onSuccess: (nextCompany) => {
       setCompany(nextCompany);
       methods.reset(toFormValues(nextCompany));
-      setIsEditing(false);
     },
     onError: (result) => {
       applyServerErrors(result.fieldErrors);
     },
   });
 
-  const handleCancel = (): void => {
+  const handleReset = (): void => {
     methods.reset(toFormValues(company));
     methods.clearErrors();
-    setIsEditing(false);
   };
+
   const handleSubmit = methods.handleSubmit((values) => {
     saveMutation.mutate(values);
   });
 
-  return (
-    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
-      <Card className="rounded-xl border border-border bg-card p-3 shadow-2xs sm:p-4">
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Building2 className="size-4" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-sm font-extrabold text-foreground">
-                {isEditing ? "Ubah profil perusahaan" : "Profil perusahaan"}
-              </h2>
-              <p className="hidden text-[11px] text-muted-foreground sm:block">
-                Identitas dan rekening untuk aplikasi serta dokumen.
-              </p>
-            </div>
-          </div>
-          {isEditing ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={saveMutation.isPending}
-              className="h-10 shrink-0 gap-1.5 rounded-lg px-3 text-xs"
-            >
-              <X className="size-3.5" />
-              Batal
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setIsEditing(true);
-              }}
-              className="h-10 shrink-0 gap-1.5 rounded-lg px-3 text-xs"
-            >
-              <Pencil className="size-3.5" />
-              Ubah
-            </Button>
-          )}
-        </div>
+  const isDirty = methods.formState.isDirty;
 
-        {isEditing ? (
-          <CompanyProfileEditor
-            methods={methods}
-            isSaving={saveMutation.isPending}
+  return (
+    <div className="space-y-4 pb-16 md:pb-10">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.85fr)]">
+        <FormProvider {...methods}>
+          <form
             onSubmit={(event) => {
               void handleSubmit(event);
             }}
-          />
-        ) : (
-          <CompanyProfileSummary company={company} />
-        )}
-      </Card>
+          >
+            <CompanyProfileFields
+              isDirty={isDirty}
+              isSaving={saveMutation.isPending}
+              onReset={handleReset}
+            />
+          </form>
+        </FormProvider>
 
-      <div className="grid gap-3">
-        <CompanyLogoCard company={company} onUpdated={setCompany} />
-        <CompanyAdminSignatureCard company={company} onUpdated={setCompany} />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <CompanyLogoCard company={company} onUpdated={setCompany} />
+          <CompanyAdminSignatureCard
+            company={company}
+            adminName={watchedAdminName}
+            onUpdated={setCompany}
+          />
+        </div>
       </div>
+
+      {isDirty
+        ? renderFloatingSaveBar({
+            isSaving: saveMutation.isPending,
+            onReset: handleReset,
+            onSave: () => {
+              void handleSubmit();
+            },
+          })
+        : null}
     </div>
   );
 }

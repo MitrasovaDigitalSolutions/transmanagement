@@ -9,6 +9,7 @@ import type { Schedule } from "@/types/domain.types";
 interface DayAgendaReadySectionProps {
   rows: DayDetailRow[];
   selectedDateYmd: string;
+  canCreate: boolean;
   onSelectSchedule: (schedule: Schedule) => void;
   onCreateForVehicle: (vehicleId: number | null, ymd: string) => void;
 }
@@ -16,6 +17,7 @@ interface DayAgendaReadySectionProps {
 export function DayAgendaReadySection({
   rows,
   selectedDateYmd,
+  canCreate,
   onSelectSchedule,
   onCreateForVehicle,
 }: DayAgendaReadySectionProps): React.JSX.Element {
@@ -58,6 +60,7 @@ export function DayAgendaReadySection({
               vehicle={vehicle}
               schedule={schedule}
               status={status}
+              availabilityAction={canCreate ? "add" : "view"}
               onClick={() => {
                 if (schedule) {
                   onSelectSchedule(schedule);

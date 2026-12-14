@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, MapPin, User } from "lucide-react";
+import { FleetAvailabilityCard } from "@/components/domain/fleet-availability-card";
 import { StatusChip } from "@/components/domain/status-chip";
 import { SCHEDULE_STATUS_META } from "@/features/schedules/utils/schedule-helpers";
 import { isMissingDriverAlert } from "@/features/schedules/utils/schedule-sorting";
@@ -12,6 +13,7 @@ interface MobileAgendaItemProps {
   vehicle: Vehicle;
   schedule: Schedule | null;
   status: ScheduleStatus;
+  availabilityAction?: "add" | "view";
   onClick: () => void;
 }
 
@@ -19,6 +21,7 @@ export function MobileAgendaItem({
   vehicle,
   schedule,
   status,
+  availabilityAction = "add",
   onClick,
 }: MobileAgendaItemProps): React.JSX.Element {
   const meta = SCHEDULE_STATUS_META[status];
@@ -27,26 +30,16 @@ export function MobileAgendaItem({
 
   if (status === "ready") {
     return (
-      <button
-        type="button"
+      <FleetAvailabilityCard
+        name={vehicle.name}
+        code={vehicle.code}
+        plateNumber={vehicle.plate_number}
+        vehicleType={vehicle.vehicle_type?.name}
+        seatCapacity={vehicle.seat_capacity}
+        thumbnailUrl={vehicle.thumbnail_url}
+        action={availabilityAction}
         onClick={onClick}
-        className={cn(
-          "flex w-full items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-2.5 text-left transition-colors hover:border-primary/40 active:bg-muted/50",
-          meta.cardAccentClass
-        )}
-      >
-        <div className="min-w-0">
-          <p className="truncate text-xs font-extrabold text-foreground">
-            {vehicle.name}
-          </p>
-          <p className="truncate text-[11px] text-muted-foreground">
-            <span className="font-mono">{vehicle.plate_number}</span> ·{" "}
-            {vehicle.seat_capacity} kursi
-            {schedule?.driver ? ` · Standby: ${schedule.driver.name}` : ""}
-          </p>
-        </div>
-        <StatusChip status="ready" className="shrink-0" />
-      </button>
+      />
     );
   }
 

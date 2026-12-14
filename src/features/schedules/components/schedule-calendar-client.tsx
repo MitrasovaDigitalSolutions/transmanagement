@@ -83,6 +83,7 @@ export function ScheduleCalendarClient({
         selectedStatus={cal.selectedStatus}
         onStatusChange={cal.setSelectedStatus}
         hasActiveFilters={cal.hasActiveFilters}
+        isFetching={cal.isFetching && !cal.isLoading}
         onResetFilters={cal.handleResetFilters}
         canCreate={cal.canCreate}
         onQuickCreate={() => {

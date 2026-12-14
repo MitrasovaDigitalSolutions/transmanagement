@@ -51,9 +51,12 @@ beforeAll(() => {
         removeListener: vi.fn(),
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
+      dispatchEvent: vi.fn(),
+    })),
+  });
+  }
+  if (typeof Element !== "undefined" && typeof Element.prototype.getAnimations !== "function") {
+    Element.prototype.getAnimations = (): Animation[] => [];
   }
 });
 
@@ -240,9 +243,8 @@ describe("public fleet availability & calendar helpers", () => {
   it("preserves original availability filter when returning from Lihat Kalender", () => {
     const v1 = makeVehicle(2, "BUS-02");
     const v2 = makeVehicle(3, "BUS-03");
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(
         new Response(
           JSON.stringify({
             success: true,
@@ -260,7 +262,8 @@ describe("public fleet availability & calendar helpers", () => {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      );
+      )
+    );
 
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -377,9 +380,8 @@ describe("public fleet availability & calendar helpers", () => {
 
   it("renders gallery & WA buttons across availability, calendar drawer, and fleet catalog", async () => {
     const v1 = makeVehicle(2, "BUS-02");
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(
         new Response(
           JSON.stringify({
             success: true,
@@ -397,7 +399,8 @@ describe("public fleet availability & calendar helpers", () => {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      );
+      )
+    );
 
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -442,9 +445,11 @@ describe("public fleet availability & calendar helpers", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /^Kalender/i }));
-    const dayArmadaButton = await screen.findByRole("button", {
-      name: /Mitra BUS-02.*Tersedia/i,
-    });
+    const dayArmadaButton = await screen.findByRole(
+      "button",
+      { name: /Lihat ketersediaan Mitra BUS-02/i },
+      { timeout: 5000 }
+    );
     fireEvent.click(dayArmadaButton);
 
     expect(

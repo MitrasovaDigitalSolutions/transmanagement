@@ -90,11 +90,15 @@ export const CompanySignatureSurface = forwardRef<
   }, [onBeginStroke, onInkChange]);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-dashed border-border bg-white">
+    <div className="relative overflow-hidden rounded-xl border border-dashed border-border bg-white">
       <canvas
         ref={canvasRef}
         aria-label="Area tanda tangan admin"
-        className="h-28 w-full touch-none sm:h-32"
+        className="h-40 w-full touch-none sm:h-44"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 bottom-7 border-b border-dashed border-slate-300/80"
       />
     </div>
   );

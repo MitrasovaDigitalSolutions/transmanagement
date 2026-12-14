@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/layout/page-header";
 import { ReportsClient } from "@/features/reports/components/reports-client";
 import { getCurrentUser } from "@/lib/auth/auth";
 import { can } from "@/lib/auth/permissions";
@@ -23,13 +22,5 @@ export default async function ReportsPage(): Promise<React.JSX.Element> {
     new Date(Date.UTC(year, month, 0)).getUTCDate()
   ).padStart(2, "0")}`;
 
-  return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Laporan"
-        description="Ringkasan performa armada dan marketing berdasarkan tanggal perjalanan."
-      />
-      <ReportsClient initialFrom={firstDay} initialTo={lastDayOfMonth} />
-    </div>
-  );
+  return <ReportsClient initialFrom={firstDay} initialTo={lastDayOfMonth} />;
 }

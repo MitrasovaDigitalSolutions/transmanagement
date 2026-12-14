@@ -135,6 +135,7 @@ export function MobileDayAgenda({
             <DayAgendaReadySection
               rows={ready}
               selectedDateYmd={selectedDateYmd}
+              canCreate={canCreate}
               onSelectSchedule={onSelectSchedule}
               onCreateForVehicle={onCreateForVehicle}
             />
@@ -156,6 +157,7 @@ export function MobileDayAgenda({
               vehicle={row.vehicle}
               schedule={row.schedule}
               status={row.status}
+              availabilityAction={canCreate ? "add" : "view"}
               onClick={() => {
                 handleRowClick(row);
               }}

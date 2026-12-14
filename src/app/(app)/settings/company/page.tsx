@@ -26,7 +26,7 @@ export default async function CompanySettingsPage(): Promise<React.JSX.Element> 
     <div className="space-y-4">
       <PageHeader
         title="Profil Perusahaan"
-        description="Kelola identitas, kontak, rekening, logo, dan tanda tangan untuk dokumen perusahaan."
+        description="Atur identitas brand, kontak WhatsApp publik, rekening pembayaran, serta aset dokumen cetak."
       />
       {hasError ? (
         <ErrorState message="Gagal memuat profil perusahaan dari server." />
